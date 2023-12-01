@@ -10,7 +10,7 @@
 - [4. Overall Description](#4-overall-description)
   - [4.1. Product Perspective](#41-product-perspective)
   - [4.2. Product Functions](#42-product-functions)
-    - [4.2.1 Blink LED Periodically](#421-blink-led-periodically)
+      - [4.2.1. Blink LED Periodically](#421-blink-led-periodically)
   - [4.3. User Classes and Characteristics](#43-user-classes-and-characteristics)
   - [4.4. Operating Environment](#44-operating-environment)
   - [4.5. Design and Implementation Constraints](#45-design-and-implementation-constraints)
@@ -56,10 +56,12 @@ Later the goal is to easily replace led with the relay.
 # 4. Overall Description	
 ## 4.1. Product Perspective	
 It is a self contained system. No user interaction is needed. The system periodically blinks. So there is no actor and only the system.
-## 4.2. Product Functions	
-### 4.2.1 Blink LED Periodically
+## 4.2. Product Functions
+#### 4.2.1. Blink LED Periodically
 ## 4.3. User Classes and Characteristics	
+For users / programmers that want to see the board working correctly.
 ## 4.4. Operating Environment	
+Any system that supports esp-idf to upload the program to the board.
 ## 4.5. Design and Implementation Constraints	
 ## 4.6. User Documentation	
 ## 4.7. Assumptions and Dependencies
