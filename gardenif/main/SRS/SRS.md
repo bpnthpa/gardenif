@@ -22,8 +22,7 @@
   - [5.3. Software Interfaces](#53-software-interfaces)
   - [5.4. Communications Interfaces](#54-communications-interfaces)
 - [6. System Features](#6-system-features)
-  - [6.1. System Feature 1](#61-system-feature-1)
-  - [6.2. System Feature 2 (and so on)](#62-system-feature-2-and-so-on)
+  - [6.1. Blink LED Periodically](#61-blink-led-periodically)
 - [7. Other Nonfunctional Requirements](#7-other-nonfunctional-requirements)
   - [7.1. Performance Requirements](#71-performance-requirements)
   - [7.2. Safety Requirements](#72-safety-requirements)
@@ -61,20 +60,28 @@ It is a self contained system. No user interaction is needed. The system periodi
 ## 4.3. User Classes and Characteristics	
 For users / programmers that want to see the board working correctly.
 ## 4.4. Operating Environment	
-Any system that supports esp-idf to upload the program to the board.
+The code was developed used ESP-32 Dev Kit 01 board.
 ## 4.5. Design and Implementation Constraints	
+The system is developed using esp-idf.
 ## 4.6. User Documentation	
 ## 4.7. Assumptions and Dependencies
-
+The users system needs esp-idf installed to build and flash the board.
 # 5. External Interface Requirements
 ## 5.1. User Interfaces	
 ## 5.2. Hardware Interfaces	
+- esp32 board Devkit 01
+- led
+- jumper wires
+- breadboard
+- resitor 5000 ohm
 ## 5.3. Software Interfaces
+- ESP-IDF 5.1.2(stable)
 ## 5.4. Communications Interfaces
-
+- USB for UART connection to board
+- GPIO pin and wire
 # 6. System Features	
-## 6.1. System Feature 1	
-## 6.2. System Feature 2 (and so on)
+## 6.1. Blink LED Periodically
+The board will blink an led periodically using its gpio pin.
 
 # 7. Other Nonfunctional Requirements	
 ## 7.1. Performance Requirements	
