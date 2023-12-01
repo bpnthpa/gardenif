@@ -39,13 +39,18 @@
 | ---- | ---- | ------------------ | ------- |
 |      |      |                    |         |
 
-# 3. Introduction	
+# 3. Introduction
 ## 3.1. Purpose	
-## 3.2. Document Conventions	
+The purpose of this document is to describe the Gardenif gardening system. It describes the system, explains the design, the use cases, the features along with constraints to the system and assumptions undertaken.
+## 3.2. Document Conventions
+	
 ## 3.3. Intended Audience and Reading Suggestions	
-## 3.4. Product Scope	
+This document is mainly aimed at users that wish to use the system for their own gardeners and at developers that wish to design a similar system or improve on the current system as well as understand the usage of esp-idf api to exploit board features available.
+## 3.4. Product Scope
+The system is a gardening system that periodically turns an led on and off. This led is a substitution for relay that controls water pump which waters the garden.
+Later the goal is to easily replace led with the relay.
 ## 3.5. References
-
++ [IEEE SRS Template](https://web.cs.dal.ca/~hawkey/3130/srs_template-ieee.doc)
 # 4. Overall Description	
 ## 4.1. Product Perspective	
 ## 4.2. Product Functions	
