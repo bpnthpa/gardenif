@@ -10,6 +10,7 @@
 - [4. Overall Description](#4-overall-description)
   - [4.1. Product Perspective](#41-product-perspective)
   - [4.2. Product Functions](#42-product-functions)
+    - [4.2.1 Blink LED Periodically](#421-blink-led-periodically)
   - [4.3. User Classes and Characteristics](#43-user-classes-and-characteristics)
   - [4.4. Operating Environment](#44-operating-environment)
   - [4.5. Design and Implementation Constraints](#45-design-and-implementation-constraints)
@@ -51,9 +52,12 @@ The system is a gardening system that periodically turns an led on and off. This
 Later the goal is to easily replace led with the relay.
 ## 3.5. References
 + [IEEE SRS Template](https://web.cs.dal.ca/~hawkey/3130/srs_template-ieee.doc)
+
 # 4. Overall Description	
 ## 4.1. Product Perspective	
+It is a self contained system. No user interaction is needed. The system periodically blinks. So there is no actor and only the system.
 ## 4.2. Product Functions	
+### 4.2.1 Blink LED Periodically
 ## 4.3. User Classes and Characteristics	
 ## 4.4. Operating Environment	
 ## 4.5. Design and Implementation Constraints	
