@@ -27,6 +27,7 @@
   - [7.1. Performance Requirements](#71-performance-requirements)
       - [7.1.1. led period drift \< 0.1s](#711-led-period-drift--01s)
   - [7.2. Safety Requirements](#72-safety-requirements)
+      - [7.2.1. Well connected circuit, avoid overcurrent and prevent fire hazards.](#721-well-connected-circuit-avoid-overcurrent-and-prevent-fire-hazards)
   - [7.3. Security Requirements](#73-security-requirements)
   - [7.4. Software Quality Attributes](#74-software-quality-attributes)
       - [7.4.1. Well documented](#741-well-documented)
@@ -90,6 +91,7 @@ The board will blink an led periodically using its gpio pin.
 ## 7.1. Performance Requirements
 #### 7.1.1. led period drift < 0.1s
 ## 7.2. Safety Requirements	
+#### 7.2.1. Well connected circuit, avoid overcurrent and prevent fire hazards.
 ## 7.3. Security Requirements	
 ## 7.4. Software Quality Attributes	
 #### 7.4.1. Well documented
