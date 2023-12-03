@@ -25,9 +25,12 @@
   - [6.1. Blink LED Periodically](#61-blink-led-periodically)
 - [7. Other Nonfunctional Requirements](#7-other-nonfunctional-requirements)
   - [7.1. Performance Requirements](#71-performance-requirements)
+      - [7.1.1. led period drift \< 0.1s](#711-led-period-drift--01s)
   - [7.2. Safety Requirements](#72-safety-requirements)
   - [7.3. Security Requirements](#73-security-requirements)
   - [7.4. Software Quality Attributes](#74-software-quality-attributes)
+      - [7.4.1. Well documented](#741-well-documented)
+      - [7.4.2. Easy to read](#742-easy-to-read)
   - [7.5. Business Rules](#75-business-rules)
 - [8. Other Requirements](#8-other-requirements)
 - [9. Appendix A: Glossary](#9-appendix-a-glossary)
@@ -84,10 +87,13 @@ The users system needs esp-idf installed to build and flash the board.
 The board will blink an led periodically using its gpio pin.
 
 # 7. Other Nonfunctional Requirements	
-## 7.1. Performance Requirements	
+## 7.1. Performance Requirements
+#### 7.1.1. led period drift < 0.1s
 ## 7.2. Safety Requirements	
 ## 7.3. Security Requirements	
 ## 7.4. Software Quality Attributes	
+#### 7.4.1. Well documented
+#### 7.4.2. Easy to read
 ## 7.5. Business Rules
 
 # 8. Other Requirements
