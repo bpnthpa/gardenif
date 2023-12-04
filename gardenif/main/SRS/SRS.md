@@ -39,9 +39,9 @@
 - [11. Appendix C: To Be Determined List](#11-appendix-c-to-be-determined-list)
 
 # 2. Revision History
-| Name | Date | Reason for Changes | version |
-| ---- | ---- | ------------------ | ------- |
-|      |      |                    |         |
+| Name | Date       | Reason for Changes     | version |
+| ---- | ---------- | ---------------------- | ------- |
+| Led  | 2023/02/04 | added led as component | 0.1     |
 
 # 3. Introduction
 ## 3.1. Purpose	
