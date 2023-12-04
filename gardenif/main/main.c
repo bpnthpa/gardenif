@@ -1,7 +1,11 @@
 #include <stdio.h>
+#include "led.h"
 
 #include "driver/gpio.h"
-#include "led.h"
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/timers.h"
+
 
 void app_main(void)
 {
@@ -10,5 +14,11 @@ void app_main(void)
     };
     led_handle_t led_handle = NULL;
     led_new(&led_conf, &led_handle);
-    led_write(led_handle, 1);
+    while (1)
+    {
+        led_write(led_handle, 1);
+        vTaskDelay(1000 / portTICK_PERIOD_MS);
+        led_write(led_handle, 0);
+        vTaskDelay(1000 / portTICK_PERIOD_MS);
+    }
 }
