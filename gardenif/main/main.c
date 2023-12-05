@@ -15,7 +15,7 @@ void app_main(void)
     };
     led_handle_t led_handle = NULL;
     led_new(&led_conf, &led_handle);
-    wifi_init();
+    wifi_connect();
     while (1)
     {
         led_write(led_handle, 1);

@@ -40,7 +40,7 @@ extern "C"
 {
 #endif
 
-    esp_err_t wifi_init(void);
+    esp_err_t wifi_connect(void);
 
 #ifdef __cplusplus
 }

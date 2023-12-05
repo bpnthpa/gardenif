@@ -51,7 +51,7 @@ static void event_handler(void *arg, esp_event_base_t event_base,
     }
 }
 
-esp_err_t wifi_init()
+esp_err_t wifi_connect()
 {
     // Initialize NVS
     esp_err_t ret = nvs_flash_init();
