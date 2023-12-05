@@ -1,11 +1,12 @@
 #include <stdio.h>
-#include "led.h"
 
 #include "driver/gpio.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/timers.h"
 
+#include "led.h"
+#include "wifi.h"
 
 void app_main(void)
 {
@@ -14,6 +15,7 @@ void app_main(void)
     };
     led_handle_t led_handle = NULL;
     led_new(&led_conf, &led_handle);
+    wifi_init();
     while (1)
     {
         led_write(led_handle, 1);
