@@ -7,6 +7,7 @@
 
 #include "led.h"
 #include "wifi.h"
+#include "webserver.h"
 
 void app_main(void)
 {
@@ -16,6 +17,7 @@ void app_main(void)
     led_handle_t led_handle = NULL;
     led_new(&led_conf, &led_handle);
     wifi_connect();
+    webserver_start();
     while (1)
     {
         led_write(led_handle, 1);
