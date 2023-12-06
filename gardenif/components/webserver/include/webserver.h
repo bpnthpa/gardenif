@@ -1,5 +1,13 @@
 #pragma once
 
-#define DEFAULT_WS_PORT 80
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
-void webserver_start(void);
+    esp_err_t webserver_ws_start(uint16_t port, const char *uri, void *handler);
+    esp_err_t webserver_ws_stop(void);
+
+#ifdef __cplusplus
+}
+#endif

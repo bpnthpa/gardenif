@@ -3,6 +3,11 @@
 
 #include "esp_err.h"
 
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
 #define ESP_WIFI_SSID CONFIG_ESP_WIFI_SSID
 #define ESP_WIFI_PASS CONFIG_ESP_WIFI_PASSWORD
 #define ESP_WIFI_MAXIMUM_RETRY CONFIG_ESP_MAXIMUM_RETRY
@@ -34,12 +39,6 @@
 #elif CONFIG_ESP_WIFI_AUTH_WAPI_PSK
 #define ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD WIFI_AUTH_WAPI_PSK
 #endif
-
-#ifdef __cplusplus
-extern "C"
-{
-#endif
-
     esp_err_t wifi_connect(void);
 
 #ifdef __cplusplus
