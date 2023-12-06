@@ -5,6 +5,7 @@
 
 static const char *TAG = "webserver";
 static httpd_handle_t ws_server;
+static httpd_uri_t ws;
 
 esp_err_t webserver_ws_stop()
 {
@@ -38,13 +39,11 @@ esp_err_t webserver_ws_start(uint16_t port, const char *uri, void *handler)
         return ret;
     }
     // Registering the ws handler
-    httpd_uri_t ws = {
-        .uri = uri,
-        .method = HTTP_GET,
-        .handler = handler, // add socket handler here
-        .user_ctx = NULL,
-        .is_websocket = true,
-    };
+    ws.uri = uri;
+    ws.method = HTTP_GET;
+    ws.handler = handler; // add socket handler here
+    ws.user_ctx = NULL;
+    ws.is_websocket = true;
 
     ESP_LOGI(TAG, "Registering URI handlers");
     ret = httpd_register_uri_handler(ws_server, &ws);
