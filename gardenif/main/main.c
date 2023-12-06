@@ -123,10 +123,8 @@ static esp_err_t echo_handler(httpd_req_t *req)
     free(buf);
     return ret;
 }
+/*******************************************/
 
-/******************************************
- *
- */
 
 void app_main(void)
 {
@@ -136,7 +134,7 @@ void app_main(void)
     led_handle_t led_handle = NULL;
     led_new(&led_conf, &led_handle);
     wifi_connect();
-    webserver_ws_start(80, "/ws", echo_handler);
+    webserver_ws_start(80, "/wsecho", echo_handler);
     while (1)
     {
         led_write(led_handle, 1);
