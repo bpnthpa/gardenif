@@ -87,3 +87,49 @@ esp_err_t webserver_ws_start(uint16_t port, const char *uri, void *handler)
 
     return start_webserver_ws();
 }
+
+esp_err_t webserver_ws_receive(httpd_ws_frame_t *frame, httpd_req_t *req)
+{
+    httpd_ws_frame_t ws_pkt;
+    uint8_t *buf = NULL;
+    memset(&ws_pkt, 0, sizeof(httpd_ws_frame_t));
+    ws_pkt.type = HTTPD_WS_TYPE_TEXT;
+    /* Set max_len = 0 to get the frame len */
+    esp_err_t ret = httpd_ws_recv_frame(req, &ws_pkt, 0);
+    if (ret != ESP_OK)
+    {
+        ESP_LOGE(TAG, "httpd_ws_recv_frame failed to get frame len with %d", ret);
+        return ret;
+    }
+    ESP_LOGI(TAG, "frame len is %d", ws_pkt.len);
+    if (ws_pkt.len)
+    {
+        /* ws_pkt.len + 1 is for NULL termination as we are expecting a string */
+        buf = calloc(1, ws_pkt.len + 1);
+        if (buf == NULL)
+        {
+            ESP_LOGE(TAG, "Failed to calloc memory for buf");
+            return ESP_ERR_NO_MEM;
+        }
+        ws_pkt.payload = buf;
+        /* Set max_len = ws_pkt.len to get the frame payload */
+        ret = httpd_ws_recv_frame(req, &ws_pkt, ws_pkt.len);
+        if (ret != ESP_OK)
+        {
+            ESP_LOGE(TAG, "httpd_ws_recv_frame failed with %d", ret);
+            free(buf);
+            return ret;
+        }
+        ESP_LOGI(TAG, "Got packet with message: %s", ws_pkt.payload);
+    }
+    *frame = ws_pkt;
+    return ESP_OK;
+}
+
+esp_err_t webserver_ws_send_message(httpd_ws_frame_t *ws_pkt, httpd_req_t *req, char *msg)
+{
+    ws_pkt->payload = (uint8_t *)msg;
+    ws_pkt->len = strlen(msg);
+    ws_pkt->type = HTTPD_WS_TYPE_TEXT;
+    return httpd_ws_send_frame(req, ws_pkt);
+}
