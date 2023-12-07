@@ -15,8 +15,8 @@
  */
 /* A simple example that demonstrates using websocket echo server
  */
-static const char *TAG = "ws_echo_server";
-
+static const char *TAG = "ws_server_led";
+led_handle_t led_handle;
 /*
  * This handler echos back the received ws data
  * and triggers an async send if certain message received
@@ -49,6 +49,16 @@ static esp_err_t echo_handler(httpd_req_t *req)
             // free(buf);
             ret = webserver_ws_async_send_message(req, "my async message");
         }
+        else if (strcmp((char *)ws_pkt.payload, "LED OFF") == 0)
+        {
+            led_write(led_handle, 0);
+            ret = httpd_ws_send_frame(req, &ws_pkt);
+        }
+        else if (strcmp((char *)ws_pkt.payload, "LED ON") == 0)
+        {
+            led_write(led_handle, 1);
+            ret = httpd_ws_send_frame(req, &ws_pkt);
+        }
         else
         {
             ret = webserver_ws_send_message(req, &ws_pkt, "my message");
@@ -68,15 +78,8 @@ void app_main(void)
     led_config_t led_conf = {
         .pin = GPIO_NUM_23,
     };
-    led_handle_t led_handle = NULL;
+    led_handle = NULL;
     led_new(&led_conf, &led_handle);
     wifi_connect();
     webserver_ws_start(80, "/wsecho", echo_handler);
-    while (1)
-    {
-        led_write(led_handle, 1);
-        vTaskDelay(1000 / portTICK_PERIOD_MS);
-        led_write(led_handle, 0);
-        vTaskDelay(1000 / portTICK_PERIOD_MS);
-    }
 }
