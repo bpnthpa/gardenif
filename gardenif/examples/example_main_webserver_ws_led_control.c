@@ -52,12 +52,31 @@ static esp_err_t echo_handler(httpd_req_t *req)
         else if (strcmp((char *)ws_pkt.payload, "LED OFF") == 0)
         {
             led_write(led_handle, 0);
-            ret = httpd_ws_send_frame(req, &ws_pkt);
+            goto sendstate;
         }
         else if (strcmp((char *)ws_pkt.payload, "LED ON") == 0)
         {
             led_write(led_handle, 1);
-            ret = httpd_ws_send_frame(req, &ws_pkt);
+            goto sendstate;
+        }
+        else if (strcmp((char *)ws_pkt.payload, "LED STATE") == 0)
+        {
+        sendstate:
+            uint8_t level = -1;
+            led_read(led_handle, &level);
+            switch (level)
+            {
+            case 0:
+                ret = webserver_ws_send_message(req, &ws_pkt, "LED OFF");
+                break;
+            case 1:
+                ret = webserver_ws_send_message(req, &ws_pkt, "LED ON");
+                break;
+            case 2:
+            default:
+                ret = webserver_ws_send_message(req, &ws_pkt, "LED ?");
+                break;
+            }
         }
         else
         {
