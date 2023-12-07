@@ -88,7 +88,7 @@ esp_err_t webserver_ws_start(uint16_t port, const char *uri, void *handler)
     return start_webserver_ws();
 }
 
-esp_err_t webserver_ws_receive(httpd_ws_frame_t *frame, httpd_req_t *req)
+esp_err_t webserver_ws_receive_frame(httpd_req_t *req, httpd_ws_frame_t *frame)
 {
     httpd_ws_frame_t ws_pkt;
     uint8_t *buf = NULL;
@@ -126,7 +126,7 @@ esp_err_t webserver_ws_receive(httpd_ws_frame_t *frame, httpd_req_t *req)
     return ESP_OK;
 }
 
-esp_err_t webserver_ws_send_message(httpd_ws_frame_t *ws_pkt, httpd_req_t *req, char *msg)
+esp_err_t webserver_ws_send_message(httpd_req_t *req, httpd_ws_frame_t *ws_pkt, char *msg)
 {
     ws_pkt->payload = (uint8_t *)msg;
     ws_pkt->len = strlen(msg);

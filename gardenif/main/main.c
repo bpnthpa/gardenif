@@ -30,7 +30,7 @@ static esp_err_t echo_handler(httpd_req_t *req)
         return ESP_OK;
     }
     httpd_ws_frame_t ws_pkt;
-    ret = webserver_ws_receive(&ws_pkt, req);
+    ret = webserver_ws_receive_frame(req, &ws_pkt);
     if (ret != ESP_OK)
     {
         ESP_LOGE(TAG, "webserver_ws_receive failed with %d", ret);
@@ -42,17 +42,17 @@ static esp_err_t echo_handler(httpd_req_t *req)
     {
         if (ws_pkt.payload == NULL)
         {
-            ret = webserver_ws_send_message(&ws_pkt, req, "SERVER: Empty string received");
+            ret = webserver_ws_send_message(req, &ws_pkt, "SERVER: Empty string received");
         }
         else if (strcmp((char *)ws_pkt.payload, "Trigger async") == 0)
         {
             // free(buf);
             ret = webserver_ws_async_send_message(req, "my async message");
         }
-    }
-    else
-    {
-        ret = webserver_ws_send_message(&ws_pkt, req, "my message");
+        else
+        {
+            ret = webserver_ws_send_message(req, &ws_pkt, "my message");
+        }
     }
     if (ret != ESP_OK)
     {
