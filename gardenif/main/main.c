@@ -80,7 +80,7 @@ static esp_err_t echo_handler(httpd_req_t *req)
     ret = webserver_ws_receive(&ws_pkt, req);
     if (ret != ESP_OK)
     {
-        ESP_LOGE(TAG, "httpd_ws_receive_frame failed with %d", ret);
+        ESP_LOGE(TAG, "webserver_ws_receive failed with %d", ret);
         return ret;
     }
     ESP_LOGI(TAG, "Packet type: %d", ws_pkt.type);
@@ -88,14 +88,14 @@ static esp_err_t echo_handler(httpd_req_t *req)
         strcmp((char *)ws_pkt.payload, "Trigger async") == 0)
     {
         //free(buf);
-        return trigger_async_send(req->handle, req);
+        return webserver_ws_async_send_message(req, "my async message");
     }
 
     //ret = httpd_ws_send_frame(req, &ws_pkt);
     ret = webserver_ws_send_message(&ws_pkt, req, "my message");
     if (ret != ESP_OK)
     {
-        ESP_LOGE(TAG, "httpd_ws_send_frame failed with %d", ret);
+        ESP_LOGE(TAG, "webserver_ws_send_message failed with %d", ret);
     }
     //free(buf);
     return ret;

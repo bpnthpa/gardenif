@@ -133,3 +133,46 @@ esp_err_t webserver_ws_send_message(httpd_ws_frame_t *ws_pkt, httpd_req_t *req, 
     ws_pkt->type = HTTPD_WS_TYPE_TEXT;
     return httpd_ws_send_frame(req, ws_pkt);
 }
+
+typedef struct ws_async_send_message_arg_s
+{
+    httpd_handle_t hd;
+    int fd;
+    const char *message;
+} ws_async_send_arg_t;
+
+static void ws_async_send(void *arg)
+{
+    ws_async_send_arg_t *resp_arg = arg;
+    httpd_handle_t hd = resp_arg->hd;
+    int fd = resp_arg->fd; // socket descriptor
+    const char *data = resp_arg->message;
+
+    httpd_ws_frame_t ws_pkt;
+    memset(&ws_pkt, 0, sizeof(httpd_ws_frame_t));
+    ws_pkt.payload = (uint8_t *)data;
+    ws_pkt.len = strlen(data);
+    ws_pkt.type = HTTPD_WS_TYPE_TEXT;
+
+    httpd_ws_send_frame_async(hd, fd, &ws_pkt);
+    free(resp_arg);
+}
+
+esp_err_t webserver_ws_async_send_message(httpd_req_t *req, const char *msg)
+{
+    // trigger_async_send(req->handle, req);
+    ws_async_send_arg_t *resp_arg = malloc(sizeof(ws_async_send_arg_t));
+    if (resp_arg == NULL)
+    {
+        return ESP_ERR_NO_MEM;
+    }
+    resp_arg->hd = req->handle;
+    resp_arg->fd = httpd_req_to_sockfd(req);
+    resp_arg->message = msg;
+    esp_err_t ret = httpd_queue_work(req->handle, ws_async_send, resp_arg);
+    if (ret != ESP_OK)
+    {
+        free(resp_arg);
+    }
+    return ret;
+}
