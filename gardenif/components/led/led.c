@@ -22,7 +22,7 @@ esp_err_t led_new(led_config_t *led_conf, led_handle_t *led_handle)
     struct led_impl_s *led_impl = NULL;
     gpio_config_t io_conf = {};
     io_conf.intr_type = GPIO_INTR_DISABLE;
-    io_conf.mode = GPIO_MODE_OUTPUT;
+    io_conf.mode = GPIO_MODE_INPUT_OUTPUT;
     io_conf.pin_bit_mask = 1ULL << led_conf->pin;
     io_conf.pull_down_en = 0;
     io_conf.pull_up_en = 0;
@@ -54,5 +54,12 @@ esp_err_t led_write(led_handle_t led_handle, uint8_t level)
 {
     esp_err_t ret;
     ret = gpio_set_level(led_handle->pin, level);
+    return ret;
+}
+
+esp_err_t led_read(led_handle_t led_handle, uint8_t *level)
+{
+    esp_err_t ret = ESP_OK;
+    *level = gpio_get_level(led_handle->pin);
     return ret;
 }
