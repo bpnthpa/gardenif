@@ -54,19 +54,19 @@ The system is a gardening system that can be used to control an led on or off ov
 
 # 4. Overall Description	
 ## 4.1. Product Perspective	
-It is a system that uses the built-in wifi capability of esp32 board to create a web server that connects to wifi and serves a http page with a led toggle ui used to control the connected led. As a consequence the real time led state should also be shown by the system.
+It is a system that uses the built-in wifi capability of esp32 board to create a web server that connects to wifi and opens a websocket where clients can connect and send messages to control the connected led and also know its status through messages.
 ## 4.2. Product Functions
 ### UC-U-1: control led through webpage
 #### Description: A User should be able to control the connected led through the webpage served by the board over wifi.
- |             |                                                                                                |
- | ----------- | ---------------------------------------------------------------------------------------------- |
- | led.toggle  | The esp32 serves webpage with a led toggle ui. User uses the toggle to turn on or off the led. |
- | led.monitor | The page served should also show current led state                                             |
+ |             |                                                                                                                                                 |
+ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+ | led.toggle  | System opens websocket, client connects to the websocket. client sends led control message, system responds and returns the current led status. |
+ | led.monitor | Client sends message to know the led status. System reads the current state and replies the status.                                             |
 
 ## 4.3. User Classes and Characteristics	
  | User Class | Description                                                                     |
  | ---------- | ------------------------------------------------------------------------------- |
- | User       | controls led through webpage served by board over wifi                          |
+ | User       | controls led connected to the board over wifi through websocket                 |
  | Programmer | that wants to use the code as an example to create their own web server project |
 ## 4.4. Operating Environment	
 The code was developed used ESP-32 Dev Kit 01 board.
@@ -77,10 +77,9 @@ The system is developed using esp-idf.
 The users system needs esp-idf installed to build and flash the board.
 # 5. External Interface Requirements
 ## 5.1. User Interfaces	
-| UI   | Description                                                                                     |
-| ---- | ----------------------------------------------------------------------------------------------- |
-| UI-1 | The page should have a toggle ui for led that allows led toggle while showing current led state |
-| UI-2 | The toggle ui makes user known real current led state                                           |
+| UI   | Description                                              |
+| ---- | -------------------------------------------------------- |
+| UI-1 | websocket messages to control led and know current state |
 ## 5.2. Hardware Interfaces	
 - esp32 board Devkit 01
 - led
@@ -97,15 +96,16 @@ The users system needs esp-idf installed to build and flash the board.
 The board will blink an led periodically using its gpio pin.
 # 7. Other Nonfunctional Requirements	
 ## 7.1. Performance Requirements
-| PE   | Name       | Description                                               |
-| ---- | ---------- | --------------------------------------------------------- |
-| PE.1 | Page load  | system connects to wifi and page can be accessed in <= 1s |
-| PE.2 | led toggle | led toggles and status updated < 0.2s                     |
+| PE   | Name       | Description                                                  |
+| ---- | ---------- | ------------------------------------------------------------ |
+| PE.1 | Page load  | system connects to wifi and websocket can be opened in <= 1s |
+| PE.2 | led toggle | led toggles and status updated < 0.2s                        |
 
 ## 7.2. Safety Requirements	
 | SA   | Name           | Description                                                  |
 | ---- | -------------- | ------------------------------------------------------------ |
 | SA.1 | Led protection | led overcurrent protection using a current limiting resistor |
+| SA.1 | Message check  | board restart due to invalid or null messages 0 times        |
 ## 7.3. Security Requirements
 | SE   | Name        | Description                                       |
 | ---- | ----------- | ------------------------------------------------- |
