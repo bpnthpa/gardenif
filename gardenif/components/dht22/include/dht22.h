@@ -18,8 +18,8 @@
 #include <stdint.h>
 #include "esp_err.h"
 
-#define DHT_PERIOD_SAMPLING_US 2  // us
-#define DHT_PERIOD_TIMEOUT_US 100 // us
+#define DHT_PERIOD_SAMPLING_US 1  // us
+#define DHT_PERIOD_TIMEOUT_US 100000 // us
 #define DHT_N_SAMPLES_TIMEOUT (PERIOD_TIMEOUT / PERIOD_SAMPLING)
 
 #ifdef __cplusplus
@@ -27,24 +27,24 @@ extern "C"
 {
 #endif
 
-    typedef struct dht11_config_s
+    typedef struct dht22_config_s
     {
         uint8_t pin;
-    } dht11_config_t;
+    } dht22_config_t;
 
-    typedef struct dht11_handle_s
+    typedef struct dht22_handle_s
     {
         uint8_t pin;
-    } dht11_handle_t;
+    } dht22_handle_t;
 
-    typedef struct dht11_data_s
+    typedef struct dht22_data_s
     {
         float humidity;
         float temperature;
-    } dht11_data_t;
+    } dht22_data_t;
 
-    esp_err_t dht11_init(dht11_config_t *, dht11_handle_t *);
-    esp_err_t dht11_read(dht11_handle_t *, dht11_data_t *);
+    esp_err_t dht22_init(dht22_config_t *, dht22_handle_t *);
+    esp_err_t dht22_read(dht22_handle_t *, dht22_data_t *);
 
 #ifdef __cplusplus
 }
