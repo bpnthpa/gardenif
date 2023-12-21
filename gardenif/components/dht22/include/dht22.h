@@ -39,8 +39,8 @@ extern "C"
 
     typedef struct dht22_data_s
     {
-        float humidity;
-        float temperature;
+        double humidity;
+        double temperature;
     } dht22_data_t;
 
     esp_err_t dht22_init(dht22_config_t *, dht22_handle_t *);

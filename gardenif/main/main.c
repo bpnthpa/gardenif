@@ -12,7 +12,10 @@ void app_main(void)
     dht22_handle_t dht22 = {-1};
     dht22_init(&dht22_conf, &dht22);
     dht22_data_t dht22_data = {0, 0};
-    vTaskDelay(2000 / portTICK_PERIOD_MS);
-    dht22_read(&dht22, &dht22_data);
-    printf("humidity: %f, temperature: %f\n", dht22_data.humidity, dht22_data.temperature);
+    while (1)
+    {
+        vTaskDelay(3000 / portTICK_PERIOD_MS);
+
+        printf("status: %s, humidity: %f, temperature: %f\n", esp_err_to_name(dht22_read(&dht22, &dht22_data)), dht22_data.humidity, dht22_data.temperature);
+    }
 }

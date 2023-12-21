@@ -34,7 +34,7 @@
         }                               \
     }
 const char *TAG = "dht22";
-int max_count;
+int max_count = 100000;
 int64_t lastReadingTimeUs = -2 * 1000 * 1000; // never read
 dht22_data_t lastReading = {0, 0};
 
@@ -52,16 +52,6 @@ esp_err_t dht22_init(dht22_config_t *conf, dht22_handle_t *handle)
     ERR_CHECK_OR_GOTO(ret, error);
 
     handle->pin = conf->pin;
-
-    // computer timeout cycle count
-    int startTime = esp_timer_get_time();
-    for (int i = 0; i < 10000; ++i)
-    {
-    }
-    int endTime = esp_timer_get_time();
-    int elapsed_us = endTime - startTime;
-    max_count = 10000 / elapsed_us * DHT_PERIOD_TIMEOUT_US;
-
     return ret;
 
 error:
@@ -104,7 +94,7 @@ esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
         int endTime = esp_timer_get_time();
 
         // decide bit based on duration
-        if (endTime - startTime > 30)
+        if (endTime - startTime > 50)
         {
             data_raw |= 1ULL << iBit;
         }
@@ -117,8 +107,8 @@ esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
     uint8_t t_i = (data_raw >> (8 * 2)) & 0xFF;
     uint8_t t_d = (data_raw >> (8 * 1)) & 0xFF;
     uint8_t crc = (data_raw >> (8 * 0)) & 0xFF;
-
-    if (h_i + h_d + t_i + t_d != crc)
+    ESP_LOGI(TAG, "Raw bits %010llx", data_raw);
+    if ((h_i + h_d + t_i + t_d) & 0xFF & !crc)
     {
         return ESP_ERR_INVALID_CRC;
     }
@@ -128,8 +118,6 @@ esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
 
     lastReading = *data;
     lastReadingTimeUs = esp_timer_get_time();
-
-    ESP_LOGI(TAG, "Raw bits %010llx", data_raw);
 
     return ESP_OK;
 }
