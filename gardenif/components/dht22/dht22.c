@@ -91,14 +91,13 @@ esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
     // receive response signal
     EXPECT(0);
     EXPECT(1);
+    EXPECT(0);
 
     // start receiving 40 bits
     uint64_t data_raw = 0; // store 40 bits DHT data
     for (int iBit = 39; iBit >= 0; --iBit)
     {
-        EXPECT(0);
         EXPECT(1);
-
         // monitor the duration signal stays 1
         int startTime = esp_timer_get_time();
         EXPECT(0);
@@ -110,7 +109,6 @@ esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
             data_raw |= 1ULL << iBit;
         }
     }
-    EXPECT(0);
     EXPECT(1);
 
     // parse data
