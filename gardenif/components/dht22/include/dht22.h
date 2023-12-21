@@ -18,7 +18,7 @@
 #include <stdint.h>
 #include "esp_err.h"
 
-#define DHT_PERIOD_SAMPLING_US 1  // us
+#define DHT_PERIOD_SAMPLING_US 1     // us
 #define DHT_PERIOD_TIMEOUT_US 100000 // us
 #define DHT_N_SAMPLES_TIMEOUT (PERIOD_TIMEOUT / PERIOD_SAMPLING)
 
