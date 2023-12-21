@@ -123,11 +123,8 @@ esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
         return ESP_ERR_INVALID_CRC;
     }
 
-    uint16_t h = (h_i << 8) | h_d;
-    uint16_t t = ((t_i & 0b01111111) << 8) | t_d;
-
-    data->humidity = h * 0.1;
-    data->temperature = t * 0.1 * ((t_i & 0b10000000) ? -1.0 : 1.0);
+    data->humidity = ((h_i << 8) | h_d) / 10.0;
+    data->temperature = (((t_i & 0b01111111) << 8) | t_d) / 10.0 * ((t_i & 0b10000000) ? -1.0 : 1.0);
 
     lastReading = *data;
     lastReadingTimeUs = esp_timer_get_time();
