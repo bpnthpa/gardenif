@@ -8,7 +8,7 @@
 
 void app_main(void)
 {
-    dht22_config_t dht22_conf = {GPIO_NUM_22};
+    dht22_config_t dht22_conf = {GPIO_NUM_18};
     dht22_handle_t dht22 = {-1};
     dht22_init(&dht22_conf, &dht22);
     dht22_data_t dht22_data = {0, 0};
