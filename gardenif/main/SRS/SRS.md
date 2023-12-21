@@ -40,9 +40,11 @@
 - [11. Appendix C: To Be Determined List](#11-appendix-c-to-be-determined-list)
 
 # 2. Revision History
-| Name | Date       | Reason for Changes     | version |
-| ---- | ---------- | ---------------------- | ------- |
-| Led  | 2023/02/04 | added led as component | 0.1     |
+| Name  | Date       | Reason for Changes       | version |
+| ----- | ---------- | ------------------------ | ------- |
+| Led   | 2023/12/04 | added led as component   | 0.1     |
+| DHT22 | 2023/12/21 | added dht22 as component | 0.2     |
+
 
 # 3. Introduction
 ## 3.1. Purpose	
