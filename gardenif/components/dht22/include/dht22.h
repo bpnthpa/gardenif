@@ -1,10 +1,10 @@
 /**
- * 5.1k pull up resistor on the sensor input needed
+ * 10k pull up resistor on the sensor input needed
  * SEQUENCE::
- * Start signal: MCU pulls low, waits 18 ms, pulls up, waits 20-40 us
- * Response signal: DHT pulls low, waits 80 us, DHT pulls high, waits 80 us,
- * Data signal: DHL pulls low, waits 50 us, pulls high for 26-27 us if 0, 70 us if 1
- * last bit: DHT pulls down, waits for 50 us, resistor pulls up
+ * Start signal: MCU pulls low, waits >1 ms, pulls up, (waits 20-40 us)
+ * Response signal: DHT pulls low for 80 us, DHT pulls high for 80 us,
+ * Data signal: DHL pulls low for 50 us, pulls high for 26-27 us if 0, 70 us if 1
+ * last bit: DHT pulls down for 50 us, resistor pulls up
  *
  * DATA FORMAT::
  * 40 bits

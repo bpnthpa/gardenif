@@ -8,12 +8,6 @@
 
 #include "dht22.h"
 
-/*
-#define DHT_OUT(x) gpio_set_direction(x, GPIO_MODE_OUTPUT)
-#define DHT_IN(x) gpio_set_direction(x, GPIO_MODE_INPUT)
-#define DHT_LOW(x) gpio_set_level(x, 0)
-#define DHT_HIGH(x) gpio_set_level(x, 1)
-*/
 #define DHT_OUT gpio_set_direction(pin, GPIO_MODE_INPUT_OUTPUT_OD)
 #define DHT_IN gpio_set_direction(pin, GPIO_MODE_INPUT)
 #define DHT_LOW gpio_set_level(pin, 0)
@@ -28,7 +22,19 @@
             goto label;               \
     }
 
+#define EXPECT(x)                       \
+    {                                   \
+        int counter = 0;                \
+        while (DHT_VAL != x)            \
+        {                               \
+            if (counter++ > max_count)  \
+            {                           \
+                return ESP_ERR_TIMEOUT; \
+            }                           \
+        }                               \
+    }
 const char *TAG = "dht22";
+int max_count;
 int64_t lastReadingTimeUs = -2 * 1000 * 1000; // never read
 dht22_data_t lastReading = {0, 0};
 
@@ -46,101 +52,25 @@ esp_err_t dht22_init(dht22_config_t *conf, dht22_handle_t *handle)
     ERR_CHECK_OR_GOTO(ret, error);
 
     handle->pin = conf->pin;
+
+    // computer timeout cycle count
+    int startTime = esp_timer_get_time();
+    for (int i = 0; i < 10000; ++i)
+    {
+    }
+    int endTime = esp_timer_get_time();
+    int elapsed_us = endTime - startTime;
+    max_count = 10000 / elapsed_us * DHT_PERIOD_TIMEOUT_US;
+
     return ret;
 
 error:
     return ret;
-}
-
-esp_err_t dht22_send_start_signal(dht22_handle_t *handle)
-{
-    uint8_t pin = handle->pin;
-    DHT_OUT;
-    DHT_LOW;
-    DHT_WAIT_US(2 * 1000);
-    DHT_IN;
-    DHT_WAIT_US(30);
-    ESP_LOGI(TAG, "start signal sent");
-    return ESP_OK;
-}
-
-esp_err_t dht22_expect_signal(dht22_handle_t *handle, uint8_t expectation, int *elapsed_us)
-{
-    uint8_t pin = handle->pin;
-    for (int i = 0; i < DHT_PERIOD_TIMEOUT_US; i += DHT_PERIOD_SAMPLING_US)
-    {
-        if (DHT_VAL == expectation)
-        {
-            *elapsed_us = i;
-            ESP_LOGI(TAG, "elapsed %d", i);
-            return ESP_OK;
-        }
-        ets_delay_us(DHT_PERIOD_SAMPLING_US);
-    }
-    *elapsed_us = -1;
-    ESP_LOGE(TAG, "error dht22 expecting %d on pin %d", expectation, pin);
-    return ESP_ERR_TIMEOUT;
-}
-
-esp_err_t dht22_receive_response_signal(dht22_handle_t *handle)
-{
-    uint8_t pin = handle->pin;
-    int elapsed_us = 0;
-    DHT_EXPECT(0);
-    // DHT_WAIT_US(80);
-    DHT_EXPECT(1);
-    // DHT_WAIT_US(80);
-    // ESP_LOGI(TAG, "response received");
-    return ESP_OK;
-error:
-    ESP_LOGE(TAG, "error dht22 receive response");
-    return ESP_ERR_INVALID_RESPONSE;
-}
-
-esp_err_t dht22_receive_data_bits(dht22_handle_t *handle, uint64_t *databits)
-{
-    *databits = 0;
-    int elapsed_us = 0;
-    DHT_EXPECT(0);
-    for (int i = 39; i >= 0; --i)
-    {
-        // ESP_LOGI("receivebits", "bit: %d", i);
-        //  eDHT_WAIT_US(50);
-        DHT_EXPECT(1);
-        DHT_EXPECT(0);
-        if (elapsed_us > 40)
-        {
-            *databits |= 1ULL << i;
-        }
-    }
-    // DHT_WAIT_US(50);
-    DHT_EXPECT(1);
-    ESP_LOGI("receivebits", "bits hex: %x", (int)*databits);
-
-    return ESP_OK;
-error:
-    ESP_LOGE(TAG, "error dht22 receive databits, bit");
-    return ESP_ERR_INVALID_RESPONSE;
-}
-
-esp_err_t dht22_parse_data_bits(uint64_t *databits, dht22_data_t *dht22data)
-{
-    uint8_t r_i = (*databits >> (8 * 4)) | 0xF;
-    uint8_t r_d = (*databits >> (8 * 3)) | 0xF;
-    uint8_t t_i = (*databits >> (8 * 2)) | 0xF;
-    uint8_t t_d = (*databits >> (8 * 1)) | 0xF;
-    uint8_t crc = (*databits >> (8 * 0)) | 0xF;
-    if (r_i + r_d + t_i + t_d != crc)
-    {
-        return ESP_ERR_INVALID_CRC;
-    }
-    dht22data->humidity = 1.0 * r_i + (r_d / 1000.0);
-    dht22data->temperature = 1.0 * t_i + (t_d / 1000.0);
-    return ESP_OK;
 }
 
 esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
 {
+    // if reading too early send the previous result
     int64_t currentTime = esp_timer_get_time();
     if (currentTime - lastReadingTimeUs < 2 * 1000 * 1000)
     {
@@ -149,43 +79,62 @@ esp_err_t dht22_read(dht22_handle_t *handle, dht22_data_t *data)
         return ESP_OK;
     }
 
-    uint8_t pin = handle->pin;
-    uint64_t data_raw = 0;
-    int i = 0;
-    int elapsed_us = 0;
+    uint8_t pin = handle->pin; // dht pin
 
-    int expected = 0;
-
+    // send start signal
     DHT_OUT;
     DHT_LOW;
     DHT_WAIT_US(2 * 1000);
-    DHT_IN;
+    DHT_IN; // release pin control (pulled up by resistor)
 
-    while (DHT_VAL != 0)
-        ;
-    while (DHT_VAL != 1)
-        ;
-    int startTime = 0;
-    int endTime = 0;
+    // start receiving signals //
+    // receive response signal
+    EXPECT(0);
+    EXPECT(1);
+
+    // start receiving 40 bits
+    uint64_t data_raw = 0; // store 40 bits DHT data
     for (int iBit = 39; iBit >= 0; --iBit)
     {
-        while (DHT_VAL != 0)
-            ;
-        while (DHT_VAL != 1)
-            ;
-        startTime = esp_timer_get_time();
-        while (DHT_VAL == 1)
-            ;
-        endTime = esp_timer_get_time();
+        EXPECT(0);
+        EXPECT(1);
+
+        // monitor the duration signal stays 1
+        int startTime = esp_timer_get_time();
+        EXPECT(0);
+        int endTime = esp_timer_get_time();
+
+        // decide bit based on duration
         if (endTime - startTime > 30)
         {
             data_raw |= 1ULL << iBit;
         }
     }
-    while (DHT_VAL != 0)
-        ;
-    while (DHT_VAL != 1)
-        ;
+    EXPECT(0);
+    EXPECT(1);
+
+    // parse data
+    uint8_t h_i = (data_raw >> (8 * 4)) & 0xFF;
+    uint8_t h_d = (data_raw >> (8 * 3)) & 0xFF;
+    uint8_t t_i = (data_raw >> (8 * 2)) & 0xFF;
+    uint8_t t_d = (data_raw >> (8 * 1)) & 0xFF;
+    uint8_t crc = (data_raw >> (8 * 0)) & 0xFF;
+
+    if (h_i + h_d + t_i + t_d != crc)
+    {
+        return ESP_ERR_INVALID_CRC;
+    }
+
+    uint16_t h = (h_i << 8) | h_d;
+    uint16_t t = ((t_i & 0b01111111) << 8) | t_d;
+
+    data->humidity = h * 0.1;
+    data->temperature = t * 0.1 * ((t_i & 0b10000000) ? -1.0 : 1.0);
+
+    lastReading = *data;
+    lastReadingTimeUs = esp_timer_get_time();
+
     ESP_LOGI(TAG, "Raw bits %010llx", data_raw);
+
     return ESP_OK;
 }
