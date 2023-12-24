@@ -18,8 +18,7 @@ const char *TAG = "CSMS";
 
 struct csms_config_s
 {
-    adc_unit_t adc_unit;
-    adc_channel_t adc_channel;
+    uint8_t pin;
 };
 
 struct csms_handle_s
@@ -37,18 +36,24 @@ struct csms_data_s
 esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
 {
     esp_err_t ret = ESP_OK;
-    adc_oneshot_unit_handle_t adc_handle;
+
+    int io_num = csms_config->pin;
+    adc_unit_t unit_id;
+    adc_channel_t channel;
+    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_io_to_channel(io_num, &unit_id, &channel), "gpio not valid adc pad", error);
+
     adc_oneshot_unit_init_cfg_t init_cfg = {
-        .unit_id = csms_config->adc_unit,
+        .unit_id = unit_id,
         .ulp_mode = ADC_ULP_MODE_DISABLE,
     };
+    adc_oneshot_unit_handle_t adc_handle;
     ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_new_unit(&init_cfg, &adc_handle), "adc_oneshot_new_unit", error);
 
     adc_oneshot_chan_cfg_t chan_cfg = {
         .bitwidth = ADC_BITWIDTH_DEFAULT,
         .atten = ADC_ATTEN_DB_11,
     };
-    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_config_channel(adc_handle, csms_config->adc_channel, &chan_cfg), "adc_oneshot_config_channel", error);
+    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_config_channel(adc_handle, channel, &chan_cfg), "adc_oneshot_config_channel", error);
 
     bool calibrated = false;
     adc_cali_handle_t adc_cali_handle;
