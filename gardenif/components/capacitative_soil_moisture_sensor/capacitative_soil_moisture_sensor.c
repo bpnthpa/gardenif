@@ -25,6 +25,7 @@ struct csms_config_s
 struct csms_handle_s
 {
     adc_oneshot_unit_handle_t adc_unit_handle;
+    adc_channel_t adc_channel;
     bool is_calibrated;
     adc_cali_handle_t adc_cali_handle;
 };
@@ -82,6 +83,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     }
 
     csms_handle->adc_unit_handle = adc_handle;
+    csms_handle->adc_channel = csms_config->adc_channel;
     csms_handle->is_calibrated = calibrated;
     csms_handle->adc_cali_handle = adc_cali_handle;
 
@@ -92,7 +94,18 @@ error:
     return ret;
 }
 
-esp_err_t csms_read(csms_handle_t *, csms_data_t *)
+esp_err_t csms_read(csms_handle_t *csms_handle, csms_data_t *csms_data)
 {
-    return ESP_OK;
+    esp_err_t ret = ESP_OK;
+
+    adc_oneshot_unit_handle_t handle = csms_handle->adc_unit_handle;
+    adc_channel_t chan = csms_handle->adc_channel;
+    int out_raw;
+
+    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_read(handle, chan, &out_raw), "adc_oneshot_read", error);
+
+    return ret;
+error:
+    ESP_LOGE(TAG, "could not read with error : %s", esp_err_to_name(ret));
+    return ret;
 }
