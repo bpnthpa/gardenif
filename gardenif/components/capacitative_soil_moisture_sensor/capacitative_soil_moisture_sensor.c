@@ -30,6 +30,8 @@ struct csms_handle_s
 };
 struct csms_data_s
 {
+    int raw;
+    int calibrated;
     double moisture;
 };
 
@@ -40,7 +42,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     int io_num = csms_config->pin;
     adc_unit_t unit_id;
     adc_channel_t channel;
-    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_io_to_channel(io_num, &unit_id, &channel), "gpio not valid adc pad", error);
+    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_io_to_channel(io_num, &unit_id, &channel), "gpio not valid adc pin", error);
 
     adc_oneshot_unit_init_cfg_t init_cfg = {
         .unit_id = unit_id,
@@ -62,8 +64,8 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
 #if ADC_CALI_SCHEME_CURVE_FITTING_SUPPORTED
     ESP_LOGI(TAG, "calibration scheme used: %s", "Curve Fitting");
     adc_cali_curve_fitting_config_t cali_config = {
-        .unit_id = init_cfg.unit_id,
-        .chan = csms_config->adc_channel,
+        .unit_id = unit_id,
+        .chan = channel,
         .atten = chan_cfg.atten,
         .bitwidth = chan_cfg.bitwidth,
     };
@@ -71,7 +73,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
 #elif ADC_CALI_SCHEME_LINE_FITTING_SUPPORTED
     ESP_LOGI(TAG, "calibration scheme used: %s", "Curve Fitting");
     adc_cali_line_fitting_config_t cali_config = {
-        .unit_id = init_cfg.unit_id,
+        .unit_id = unit_id,
         .atten = chan_cfg.atten,
         .bitwidth = chan_cfg.bitwidth,
     };
@@ -88,7 +90,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     }
 
     csms_handle->adc_unit_handle = adc_handle;
-    csms_handle->adc_channel = csms_config->adc_channel;
+    csms_handle->adc_channel = channel;
     csms_handle->is_calibrated = calibrated;
     csms_handle->adc_cali_handle = adc_cali_handle;
 
@@ -106,8 +108,18 @@ esp_err_t csms_read(csms_handle_t *csms_handle, csms_data_t *csms_data)
     adc_oneshot_unit_handle_t handle = csms_handle->adc_unit_handle;
     adc_channel_t chan = csms_handle->adc_channel;
     int out_raw;
-
     ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_read(handle, chan, &out_raw), "adc_oneshot_read", error);
+    csms_data->raw = out_raw;
+
+    csms_data->calibrated = -1;
+    if (csms_handle->is_calibrated)
+    {
+        adc_cali_handle_t cali_handle = csms_handle->adc_cali_handle;
+        int cali_result;
+        ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_get_calibrated_result(handle, cali_handle, chan, &cali_result), "adc_oneshot_get_calibrated_result", error);
+        csms_data->calibrated = cali_result;
+    }
+    
 
     return ret;
 error:
