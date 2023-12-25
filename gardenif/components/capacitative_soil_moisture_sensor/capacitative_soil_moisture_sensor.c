@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "esp_log.h"
-#include "esp_adc\adc_oneshot.h"
 
 #include "capacitative_soil_moisture_sensor.h"
 
@@ -15,25 +14,6 @@
     }
 
 const char *TAG = "CSMS";
-
-struct csms_config_s
-{
-    uint8_t pin;
-};
-
-struct csms_handle_s
-{
-    adc_oneshot_unit_handle_t adc_unit_handle;
-    adc_channel_t adc_channel;
-    bool is_calibrated;
-    adc_cali_handle_t adc_cali_handle;
-};
-struct csms_data_s
-{
-    int raw;
-    int calibrated;
-    double moisture;
-};
 
 esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
 {
@@ -68,10 +48,11 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
         .chan = channel,
         .atten = chan_cfg.atten,
         .bitwidth = chan_cfg.bitwidth,
+        .default_vref = 0,
     };
     ret = adc_cali_create_scheme_curve_fitting(&cali_config, &adc_cali_handle);
 #elif ADC_CALI_SCHEME_LINE_FITTING_SUPPORTED
-    ESP_LOGI(TAG, "calibration scheme used: %s", "Curve Fitting");
+    ESP_LOGI(TAG, "calibration scheme used: %s", "Line Fitting");
     adc_cali_line_fitting_config_t cali_config = {
         .unit_id = unit_id,
         .atten = chan_cfg.atten,
@@ -95,7 +76,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     csms_handle->adc_cali_handle = adc_cali_handle;
 
     ESP_LOGI(TAG, "initialized");
-    return ret;
+    return ESP_OK;
 error:
     ESP_LOGE(TAG, "could not initialize with error : %s", esp_err_to_name(ret));
     return ret;
