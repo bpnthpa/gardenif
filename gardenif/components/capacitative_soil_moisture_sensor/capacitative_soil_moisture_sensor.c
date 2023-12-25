@@ -74,7 +74,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     {
         if (cali_val == ADC_CALI_LINE_FITTING_EFUSE_VAL_DEFAULT_VREF)
         {
-            ESP_LOGI(TAG, "eFuse not burnt");
+            ESP_LOGI(TAG, "eFuse not burnt, using nominal 1100mV");
             cali_config.default_vref = 1100;
         }
     }
@@ -131,6 +131,7 @@ error:
 
 esp_err_t csms_deinit(csms_handle_t *csms_handle)
 {
+    esp_err_t ret = ESP_OK;
     /*struct csms_handle_s
     {
         adc_oneshot_unit_handle_t adc_unit_handle;
@@ -138,7 +139,9 @@ esp_err_t csms_deinit(csms_handle_t *csms_handle)
         bool is_calibrated;
         adc_cali_handle_t adc_cali_handle;
     };*/
-
-    
-
+    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_del_unit(csms_handle->adc_unit_handle) | adc_cali_delete_scheme_line_fitting(csms_handle->adc_cali_handle), "something went wrong", error);
+    return ret;
+error:
+    ESP_LOGE(TAG, "something went wrong in csms_deinit() : %s", esp_err_to_name(ret));
+    return ret;
 }
