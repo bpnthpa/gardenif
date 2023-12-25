@@ -74,9 +74,8 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     {
         if (cali_val == ADC_CALI_LINE_FITTING_EFUSE_VAL_DEFAULT_VREF)
         {
-            ESP_LOGI(TAG,"eFuse not burnt");
+            ESP_LOGI(TAG, "eFuse not burnt");
             cali_config.default_vref = 1100;
-
         }
     }
     ret = adc_cali_create_scheme_line_fitting(&cali_config, &adc_cali_handle);
@@ -132,5 +131,14 @@ error:
 
 esp_err_t csms_deinit(csms_handle_t *csms_handle)
 {
+    /*struct csms_handle_s
+    {
+        adc_oneshot_unit_handle_t adc_unit_handle;
+        adc_channel_t adc_channel;
+        bool is_calibrated;
+        adc_cali_handle_t adc_cali_handle;
+    };*/
+
     
+
 }
