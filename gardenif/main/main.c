@@ -23,6 +23,6 @@ void app_main(void)
         {
             return;
         }
-        printf("reading raw:%d, isCalibrated: %d, calibrated: %d\n", data.raw, csms.is_calibrated, data.calibrated);
+        printf("reading raw:%d, converted:%d isCalibrated: %d, calibrated: %d\n", data.raw, data.raw * 3300 / 4096, csms.is_calibrated, data.calibrated);
     }
 }

@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include "esp_log.h"
-
 #include "capacitative_soil_moisture_sensor.h"
 
 #define ESP_ERR_CHECK_LOG_GOTO(func, message, label) \
@@ -31,6 +30,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     adc_oneshot_unit_handle_t adc_handle;
     ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_new_unit(&init_cfg, &adc_handle), "adc_oneshot_new_unit", error);
 
+    // ESP_LOGI(TAG,|);
     adc_oneshot_chan_cfg_t chan_cfg = {
         .bitwidth = ADC_BITWIDTH_DEFAULT,
         .atten = ADC_ATTEN_DB_11,
@@ -41,6 +41,18 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     adc_cali_handle_t adc_cali_handle;
     ret = ESP_FAIL;
 
+    adc_cali_scheme_ver_t scheme;
+    scheme = ADC_CALI_SCHEME_VER_LINE_FITTING;
+    ESP_LOGI(
+        TAG,
+        "scheme check:: line: %s",
+        esp_err_to_name(adc_cali_check_scheme(&scheme)));
+    scheme = ADC_CALI_SCHEME_VER_CURVE_FITTING;
+    ESP_LOGI(
+        TAG,
+        "scheme check:: curve: %s",
+        esp_err_to_name(adc_cali_check_scheme(&scheme)));
+
 #if ADC_CALI_SCHEME_CURVE_FITTING_SUPPORTED
     ESP_LOGI(TAG, "calibration scheme used: %s", "Curve Fitting");
     adc_cali_curve_fitting_config_t cali_config = {
@@ -48,7 +60,6 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
         .chan = channel,
         .atten = chan_cfg.atten,
         .bitwidth = chan_cfg.bitwidth,
-        .default_vref = 0,
     };
     ret = adc_cali_create_scheme_curve_fitting(&cali_config, &adc_cali_handle);
 #elif ADC_CALI_SCHEME_LINE_FITTING_SUPPORTED
@@ -58,6 +69,16 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
         .atten = chan_cfg.atten,
         .bitwidth = chan_cfg.bitwidth,
     };
+    adc_cali_line_fitting_efuse_val_t cali_val;
+    if (adc_cali_scheme_line_fitting_check_efuse(&cali_val) == ESP_OK)
+    {
+        if (cali_val == ADC_CALI_LINE_FITTING_EFUSE_VAL_DEFAULT_VREF)
+        {
+            ESP_LOGI(TAG,"eFuse not burnt");
+            cali_config.default_vref = 1100;
+
+        }
+    }
     ret = adc_cali_create_scheme_line_fitting(&cali_config, &adc_cali_handle);
 #endif
     if (ret == ESP_OK)
@@ -101,9 +122,15 @@ esp_err_t csms_read(csms_handle_t *csms_handle, csms_data_t *csms_data)
             adc_cali_raw_to_voltage(cali_handle, out_raw, &cali_result),
             "adc_cali_raw_to_voltage",
             error);
+        csms_data->calibrated = cali_result;
     }
     return ret;
 error:
     ESP_LOGE(TAG, "could not read with error : %s", esp_err_to_name(ret));
     return ret;
+}
+
+esp_err_t csms_deinit(csms_handle_t *csms_handle)
+{
+    
 }

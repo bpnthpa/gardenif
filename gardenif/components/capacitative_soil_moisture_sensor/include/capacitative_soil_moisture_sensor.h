@@ -33,6 +33,7 @@ extern "C"
 
     esp_err_t csms_init(csms_config_t *, csms_handle_t *);
     esp_err_t csms_read(csms_handle_t *, csms_data_t *);
+    esp_err_t csms_deinit(csms_handle_t *);
 
 #ifdef __cplusplus
 }
