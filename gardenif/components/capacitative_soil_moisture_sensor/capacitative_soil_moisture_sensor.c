@@ -116,11 +116,11 @@ esp_err_t csms_read(csms_handle_t *csms_handle, csms_data_t *csms_data)
     {
         adc_cali_handle_t cali_handle = csms_handle->adc_cali_handle;
         int cali_result;
-        ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_get_calibrated_result(handle, cali_handle, chan, &cali_result), "adc_oneshot_get_calibrated_result", error);
-        csms_data->calibrated = cali_result;
+        ESP_ERR_CHECK_LOG_GOTO(
+            adc_cali_raw_to_voltage(cali_handle, out_raw, &cali_result),
+            "adc_cali_raw_to_voltage",
+            error);
     }
-    
-
     return ret;
 error:
     ESP_LOGE(TAG, "could not read with error : %s", esp_err_to_name(ret));
