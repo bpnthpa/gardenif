@@ -4,18 +4,25 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/timers.h"
 
-#include "dht22.h"
+#include "capacitative_soil_moisture_sensor.h"
 
 void app_main(void)
 {
-    dht22_config_t dht22_conf = {GPIO_NUM_18};
-    dht22_handle_t dht22 = {-1};
-    dht22_init(&dht22_conf, &dht22);
-    dht22_data_t dht22_data = {0, 0};
+    esp_err_t ret = ESP_OK;
+    csms_config_t csms_conf = {GPIO_NUM_34};
+    csms_handle_t csms;
+    if (csms_init(&csms_conf, &csms) != ESP_OK)
+    {
+        return;
+    }
+    csms_data_t data;
     while (1)
     {
-        vTaskDelay(3000 / portTICK_PERIOD_MS);
-
-        printf("status: %s, humidity: %f, temperature: %f\n", esp_err_to_name(dht22_read(&dht22, &dht22_data)), dht22_data.humidity, dht22_data.temperature);
+        vTaskDelay(2000 / portTICK_PERIOD_MS);
+        if (csms_read(&csms, &data) != ESP_OK)
+        {
+            return;
+        }
+        printf("reading raw:%d, converted:%d isCalibrated: %d, calibrated: %d\n", data.raw, data.raw * 3300 / 4096, csms.is_calibrated, data.calibrated);
     }
 }
