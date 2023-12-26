@@ -60,7 +60,7 @@
 ## 3.1. Purpose	
 The purpose of this document is to describe the Gardenif gardening system. It describes the system, explains the design, the use cases, the features along with constraints to the system and assumptions undertaken.
 ## 3.2. Document Conventions
-	
+
 ## 3.3. Intended Audience and Reading Suggestions	
 This document is mainly aimed at users that wish to use the system for their own gardens and at developers that wish to design a similar system or improve on the current system as well as understand the usage of esp-idf api to exploit board features available. The esp-idf api have been wrapped in easier to use libraries/drivers as components so that users can use individual components in their own projects.
 ## 3.4. Product Scope
