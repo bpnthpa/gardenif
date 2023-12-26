@@ -53,7 +53,7 @@
 | -------------------- | ---------- | --------------------------------------- | ------- |
 | Led                  | 2023/12/04 | added led as component                  | 0.1     |
 | DHT22                | 2023/12/21 | added dht22 as component                | 0.2     |
-| Soil moisture sensor |            | added soil moisture sensor as component | 0.3     |
+| Soil moisture sensor | 2023/12/26 | added soil moisture sensor as component | 0.3     |
 
 
 # 3. Introduction
