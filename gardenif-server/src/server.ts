@@ -96,6 +96,9 @@ wsServer.on(
                             break;
                     }
                 }
+                else{
+                    socket.close();
+                }
             }
         );
     }
