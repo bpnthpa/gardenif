@@ -238,17 +238,3 @@ app.delete(
     }
 );
 
-app.post(
-    "/device/monitor",
-    async (inRequest: Request, inResponse: Response) => {
-        try {
-            //validate tokens
-            //check device exists
-            //register as monitoring 
-        }
-        catch (err) {
-
-        }
-    }
-);
-
