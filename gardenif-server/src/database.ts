@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const pool = mariadb.createPool({
+export const pool = mariadb.createPool({
     host: process.env.DB_HOST,
     port: parseInt(process.env.DB_PORT || ""),
     user: process.env.DB_USER,
@@ -11,4 +11,6 @@ const pool = mariadb.createPool({
     database: process.env.DB_DATABASE
 });
 
-export = pool;
+export function verifyDeviceId(id: string): Boolean {
+
+}
