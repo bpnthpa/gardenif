@@ -96,7 +96,7 @@ wsServer.on(
                             Array
                                 .from(deviceMonitoringSocketMap.entries())
                                 .filter((entry) => entry[1] === id)
-                                .forEach((entry) => entry[0].send(inMsg));
+                                .forEach((entry) => entry[0].send(inMsg.toString()));
                             break;
                         default:
                             break;
