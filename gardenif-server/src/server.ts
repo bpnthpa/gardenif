@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import path from "path";
-import express, { Express } from "express";
+import express, { Express, Request, Response } from "express";
 import WebSocket from "ws";
 import mariadb from "mariadb";
 
@@ -25,8 +25,7 @@ const wsServer = new WebSocket.Server(
     }
 );
 
-const socketMap = new Map();
-
+const deviceMonitoringSocketMap = new Map<WebSocket, string>();
 
 wsServer.on(
     "connection",
@@ -38,6 +37,7 @@ wsServer.on(
                 const msgParts: string[] = inMsg.toString().split("_");
                 const from: string = msgParts[0];
                 const id: string = msgParts[1];
+                const type: string = msgParts[2];
                 if (from === "device") {
                     //verify id else close connection, also obtain client id
                     let conn;
@@ -49,9 +49,13 @@ wsServer.on(
                             [id]
                         );
                         console.log(JSON.stringify(device));
-                        if (device.length != 1) {
-                            throw new Error("multiple/no users per device");
+                        if (device.length == 0) {
+                            throw new Error("device not found");
                         }
+                        else if (device.length > 1) {
+                            throw new Error("database error: multiple device found");
+                        }
+                        else;
                         user = device[0].user;
                         conn.release();
                     }
@@ -60,7 +64,6 @@ wsServer.on(
                         socket.close();
                         return;
                     }
-                    const type: string = msgParts[2];
                     switch (type) {
                         case "update":
                             const timestamp: number = parseInt(msgParts[3]);
@@ -69,8 +72,7 @@ wsServer.on(
                             const waterLevel: number = parseFloat(msgParts[6]);
                             const temperature: number = parseFloat(msgParts[7]);
                             const relativeHumidity: number = parseFloat(msgParts[8]);
-
-                            //save to database
+                            //validate values
                             try {
                                 conn = await pool.getConnection();
                                 await conn.query(
@@ -91,12 +93,29 @@ wsServer.on(
                                 console.log(err);
                             }
                             //if client connected through ws, send client new data
+                            Array
+                                .from(deviceMonitoringSocketMap.entries())
+                                .filter((entry) => entry[1] === id)
+                                .forEach((entry) => entry[0].send(inMsg));
                             break;
                         default:
                             break;
                     }
                 }
-                else{
+                else if (from === "user") {
+                    switch (type) {
+                        case "auth":
+                            //validate accessToken
+                            //check device id exists
+                            //set as device monitoring socket
+                            deviceMonitoringSocketMap.set(socket, id);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+                else {
+                    console.log("unrecognized message");
                     socket.close();
                 }
             }
@@ -108,6 +127,9 @@ wsServer.on(
 
 
 const app: Express = express();
+
+app.use(express.json());
+
 app.use(
     "/",
     express.static(
@@ -117,9 +139,116 @@ app.use(
         )
     )
 );
+
 app.listen(
     80,
     () => {
         console.log("Gardenif server ready");
     }
 );
+
+app.post(
+    "/register",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            const { username, email, password } = inRequest.body.json();
+            //validate username email password
+
+            //check if user email already exists
+            //check if username already taken
+
+            //insert into database
+            //send success response
+        }
+        catch (err) {
+            //send error code and message response
+        }
+    }
+);
+
+app.post(
+    "/login",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens, check does not exist or expired else give already logged in message
+            const { email, password } = inRequest.body.json();
+            //validate email, password
+            //check user exists  and get user
+            //generate accessToken and refreshToken
+            //send success with accessToken and refreshToken
+        }
+        catch (err) {
+            //send error code and message response
+        }
+    }
+);
+
+app.delete(
+    "/logout",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens, check exists and not expired else give already logged out message
+            //remove token
+        }
+        catch (err) {
+
+        }
+    }
+);
+
+app.get(
+    "/devices",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens
+            //retrieve all device ids associated to user
+        }
+        catch (err) {
+
+        }
+    }
+);
+
+app.post(
+    "/device/add",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens
+            //generate a new device id
+            //insert device id
+            //send device id
+        }
+        catch (err) {
+
+        }
+    }
+);
+
+app.delete(
+    "/device/remove",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens
+            //check device exists
+            //remove device
+        }
+        catch (err) {
+
+        }
+    }
+);
+
+app.post(
+    "/device/monitor",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens
+            //check device exists
+            //register as monitoring 
+        }
+        catch (err) {
+
+        }
+    }
+);
+
