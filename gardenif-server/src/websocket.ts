@@ -1,5 +1,5 @@
 import WebSocket from "ws";
-import pool from "./database";
+import {pool} from "./database";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -27,7 +27,6 @@ wsServer.on(
                 if (from === "device") {
                     //verify id else close connection, also obtain client id
                     let conn;
-                    let user;
                     try {
                         conn = await pool.getConnection();
                         const device = await conn.query(
@@ -42,7 +41,6 @@ wsServer.on(
                             throw new Error("database error: multiple device found");
                         }
                         else;
-                        user = device[0].user;
                         conn.release();
                     }
                     catch (err) {
