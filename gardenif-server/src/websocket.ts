@@ -132,7 +132,9 @@ wsServer.on(
                 else {
                     console.log("unrecognized message");
                     socket.close();
+                    return;
                 }
+                return;
             }
         );
     }
