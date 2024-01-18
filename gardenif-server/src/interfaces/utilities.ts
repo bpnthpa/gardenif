@@ -7,7 +7,14 @@ export function createParameterToVerify(value: any, as: string): IParameterToVer
     return { value: value, as: as };
 }
 
+export interface IParameterVerificationResult {
+    result: boolean,
+    message: string
+}
 
+export function createParameterVerificationResult(result: boolean, message: string): IParameterVerificationResult {
+    return { result, message } as IParameterVerificationResult;
+}
 
 export interface IVerificationResult {
     result: boolean,
@@ -20,4 +27,10 @@ export function createVerificationResult(result: boolean, message: string, rows?
 }
 
 
+export function testAndSetWhen<T>(test: boolean, toSet: T, setAs: T, when: boolean) {
+    if (test === when) toSet = setAs;
+}
 
+export function testAndSetWhenFalse<T>(test: boolean, toSet: T, setAs: T) {
+    testAndSetWhen(test, toSet, setAs, false);
+}

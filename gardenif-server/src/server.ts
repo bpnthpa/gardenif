@@ -1,6 +1,8 @@
 import path from "path";
 import express, { Express, Request, Response } from "express";
 import "./websocket";
+import { verifyParameters } from "./utilities";
+import { createParameterToVerify } from "./interfaces/utilities";
 
 const app: Express = express();
 
@@ -23,8 +25,14 @@ app.post(
         try {
             const { username, email, password } = inRequest.body.json();
             //validate username email password
+            if (!verifyParameters([
+                createParameterToVerify(username, "username"),
+                createParameterToVerify(email, "email"),
+                createParameterToVerify(password, "password")
+            ])) return inResponse.sendStatus(400).json({ message: "invalid parameters" });
 
             //check if user email already exists
+            
             //check if username already taken
 
             //insert into database
@@ -33,6 +41,7 @@ app.post(
         catch (err) {
             //send error code and message response
         }
+        return;
     }
 );
 
@@ -42,6 +51,10 @@ app.post(
         try {
             //validate tokens, check does not exist or expired else give already logged in message
             const { email, password } = inRequest.body.json();
+            if (!verifyParameters([
+                createParameterToVerify(email, "email"),
+                createParameterToVerify(password, "password")
+            ])) inResponse.sendStatus(400).send()
             //validate email, password
             //check user exists  and get user
             //generate accessToken and refreshToken
