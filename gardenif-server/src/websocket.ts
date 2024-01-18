@@ -1,9 +1,10 @@
 import WebSocket from "ws";
 import dotenv from "dotenv";
-import { insertDeviceData, pool, verifyDeviceIdExists } from "./database";
-import { verifyParameters } from "./utilities";
+import { insertDeviceData, pool, verifyDeviceBelongsToUser, verifyDeviceIdExists } from "./database";
+import { verifyParameter, verifyParameters } from "./utilities";
 import { createDeviceData } from "./interfaces/database";
 import { createParameterToVerify } from "./interfaces/utilities";
+import { verifyAccessToken } from "./auth";
 
 dotenv.config();
 
@@ -89,11 +90,38 @@ wsServer.on(
                                 createParameterToVerify(msgParts[3], "string")
                             ])) {
                                 socket.send("invalid parameters");
+                                socket.close();
+                                return;
+                            }
+                            const accessToken = msgParts[3];
+                            const tokenVerificationResult = verifyAccessToken(accessToken);
+                            if (tokenVerificationResult.result === false) {
+                                socket.send("unauthorized: " + tokenVerificationResult.message);
+                                socket.close();
+                            }
+
+                            //verify decoded token 
+                            const decodedToken = tokenVerificationResult.decodedAccessToken;
+                            if (decodedToken === undefined) {
+                                socket.send("decoded token not found");
+                                socket.close();
+                                return;
+                            }
+                            const uid = decodedToken.id;
+                            if (!verifyParameter(createParameterToVerify(uid, "uuid"))) {
+                                socket.send("invalid parameters");
+                                socket.close();
                                 return;
                             }
 
+                            //verify device belongs to user
+                            const deviceBelongsToUserVerificationResult = await verifyDeviceBelongsToUser(id, uid);
+                            if (deviceBelongsToUserVerificationResult.result === false) {
+                                socket.send(deviceBelongsToUserVerificationResult.message);
+                                socket.close();
+                                return;
+                            }
 
-                            //check device id exists
                             //set as device monitoring socket
                             deviceMonitoringSocketMap.set(socket, id);
                             break;

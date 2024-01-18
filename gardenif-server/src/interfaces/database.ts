@@ -1,14 +1,3 @@
-export interface IVerificationResult {
-    result: boolean,
-    message: string
-}
-
-export function createVerificationResult(result: boolean, message: string): IVerificationResult {
-    return { result, message } as IVerificationResult;
-}
-
-
-
 
 
 
@@ -21,7 +10,10 @@ export function createQueryResult(result: boolean, message: string) {
     return { result, message } as IQueryResult;
 }
 
-
+export interface IDevicesTableData {
+    id: string,
+    user: string
+}
 
 
 

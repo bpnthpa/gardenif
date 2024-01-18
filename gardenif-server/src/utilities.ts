@@ -1,5 +1,5 @@
 import validator from "validator";
-import { IParameterToVerify } from "./interfaces/utilities";
+import { IParameterToVerify, createParameterToVerify } from "./interfaces/utilities";
 
 export function verifyParameter(param: IParameterToVerify): boolean {
     let value = param.value;
@@ -15,19 +15,24 @@ export function verifyParameter(param: IParameterToVerify): boolean {
 
     value = value.toLocaleLowerCase();
     switch (as.toLocaleLowerCase()) {
-        case "string":
-            break;
         case "number":
         case "timestamp":
             result = validator.isNumeric(value);
             break;
         case "uuid":
+        case "id":
             result = validator.isUUID(value);
             break;
+        case "email":
+            result = validator.isEmail(value);
+        case "string":
+        case "password":
+        case "username":
+            break;
         default:
+            result = false;
             break;
     }
-
     return result;
 }
 
