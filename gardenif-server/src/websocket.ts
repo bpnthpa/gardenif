@@ -87,7 +87,7 @@ wsServer.on(
                         case "auth":
                             //validate accessToken
                             if (!verifyParameters([
-                                createParameterToVerify(msgParts[3], "string")
+                                createParameterToVerify(msgParts[3], "jwt")
                             ])) {
                                 socket.send("invalid parameters");
                                 socket.close();

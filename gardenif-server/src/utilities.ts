@@ -25,9 +25,16 @@ export function verifyParameter(param: IParameterToVerify): boolean {
             break;
         case "email":
             result = validator.isEmail(value);
+            break;
+        case "jwt":
+        case "token":
+            result = validator.isJWT(value);
+            break;
+        case "username":
+            result = /^[A-Za-z][A-Za-z0-9_]{7,29}$/.test(value);
+            break;
         case "string":
         case "password":
-        case "username":
             break;
         default:
             result = false;
