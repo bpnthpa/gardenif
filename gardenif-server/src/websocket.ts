@@ -4,7 +4,7 @@ import { insertDeviceData, pool, verifyDeviceBelongsToUser, verifyDeviceIdExists
 import { verifyParameter, verifyParameters } from "./utilities";
 import { createDeviceData } from "./interfaces/database";
 import { createParameterToVerify } from "./interfaces/utilities";
-import {decodeAccessToken } from "./auth";
+import { authorizeUsingAccessToken, decodeAccessToken } from "./auth";
 import { IDecodedAccessToken } from "./interfaces/auth";
 
 dotenv.config();
@@ -90,33 +90,14 @@ wsServer.on(
                     switch (type) {
                         case "auth":
                             //validate accessToken
-                            if (!verifyParameters([
-                                createParameterToVerify(msgParts[3], "jwt")
-                            ])) {
-                                socket.send("invalid parameters");
-                                socket.close();
-                                return;
-                            }
-                            const accessToken = msgParts[3];
-                            const tokenVerificationResult =decodeAccessToken(accessToken);
-                            if (tokenVerificationResult.success === false) {
-                                socket.send("unauthorized: " + tokenVerificationResult.message);
-                                socket.close();
-                            }
+                            const authorizationResult = await authorizeUsingAccessToken(msgParts[3]);
 
-                            //verify decoded token 
-                            const decodedToken = tokenVerificationResult.decodedAccessToken;
-                            if (decodedToken === undefined) {
-                                socket.send("decoded token not found");
+                            if (!authorizationResult.success) {
+                                socket.send("could not authorize : " + authorizationResult.message);
                                 socket.close();
-                                return;
                             }
-                            const uid = (decodedToken as IDecodedAccessToken).id;
-                            if (!verifyParameter(createParameterToVerify(uid, "uuid"))) {
-                                socket.send("invalid parameters");
-                                socket.close();
-                                return;
-                            }
+                            const user = authorizationResult.user!;
+                            const uid = user.id;
 
                             //verify device belongs to user
                             const deviceBelongsToUserVerificationResult = await verifyDeviceBelongsToUser(id, uid);
