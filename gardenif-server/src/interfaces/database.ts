@@ -5,10 +5,10 @@ export interface IQueryResult {
     error: boolean,
     success: boolean,
     message: string,
-    result?: Object,
+    result?: Object[],
 }
 
-export function createQueryResult(error: boolean, success: boolean, message: string, result?: Object) {
+export function createQueryResult(error: boolean, success: boolean, message: string, result?: Object[]) {
     return { error, success, message, result } as IQueryResult;
 }
 
@@ -83,4 +83,11 @@ export interface IValueExistsVerificationResult {
 
 export function createValueExistsVerificationResult(errorOccurred: boolean, exists: boolean, message: string, rows?: Object[]): IValueExistsVerificationResult {
     return { errorOccurred, exists, message, rows };
+}
+
+export interface UserModel {
+    id: string, //uuid
+    username: string, //username 
+    email: string, //email normalzed
+    password: string //salted hashed password
 }

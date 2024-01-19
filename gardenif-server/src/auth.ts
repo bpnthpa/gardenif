@@ -2,7 +2,7 @@ import jwt, { JsonWebTokenError } from "jsonwebtoken";
 import { randomBytes } from "crypto";
 
 import dotenv from "dotenv";
-import { ITokenVerificationResult, createTokenVerificationResult } from "./interfaces/auth";
+import { IJwtPayload, ITokenVerificationResult, createTokenVerificationResult } from "./interfaces/auth";
 dotenv.config();
 
 export function verifyAccessToken(token: string): ITokenVerificationResult {
@@ -14,4 +14,8 @@ export function verifyAccessToken(token: string): ITokenVerificationResult {
         return createTokenVerificationResult(false, "verify access token failed with " + (err as JsonWebTokenError).message);
     }
     return createTokenVerificationResult(true, "decoded successfully", decodedAccessToken);
+}
+
+export function generateAccessToken(payload: IJwtPayload): string {
+    return jwt.sign(payload, process.env.JWT_SECRET || randomBytes(10).toString(), { expiresIn: process.env.JWT_EXPIRY || 0 });
 }

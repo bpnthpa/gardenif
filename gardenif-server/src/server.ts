@@ -4,9 +4,14 @@ import "./websocket";
 import { verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
 import { insertUser, verifyValueExistsInColumnOfTable } from "./database";
-import { createUserData } from "./interfaces/database";
+import { UserModel, createUserData } from "./interfaces/database";
 import validator from "validator";
 import bcrypt from "bcrypt";
+import { generateAccessToken } from "./auth";
+import { createJwtPayload } from "./interfaces/auth";
+
+
+
 
 const app: Express = express();
 
@@ -39,13 +44,13 @@ app.post(
 
             //check if user email already exists
             const emailExistsVerificationResult = await verifyValueExistsInColumnOfTable(email, "email", "users");
-            if (emailExistsVerificationResult.errorOccurred) return inResponse.status(500).json({ message: "error during email verification" });
-            if (emailExistsVerificationResult.exists) return inResponse.status(400).json({ message: "email already exists" });
+            if (emailExistsVerificationResult.error) return inResponse.status(500).json({ message: "error during email verification" });
+            if (emailExistsVerificationResult.success) return inResponse.status(400).json({ message: "email already exists" });
 
             //check if username already exists
             const usernameExistsVerificationResult = await verifyValueExistsInColumnOfTable(username, "username", "users");
-            if (usernameExistsVerificationResult.errorOccurred) return inResponse.status(500).json({ message: "error during username verification" });
-            if (usernameExistsVerificationResult.exists) return inResponse.status(400).json({ message: "username already exists" });
+            if (usernameExistsVerificationResult.error) return inResponse.status(500).json({ message: "error during username verification" });
+            if (usernameExistsVerificationResult.success) return inResponse.status(400).json({ message: "username already exists" });
 
             let salt: string;
             let hashedPassword: string;
@@ -67,7 +72,6 @@ app.post(
             console.log(err);
             return inResponse.status(500).json({ message: "something went wrong! unknown state" });
         }
-        return;
     }
 );
 
@@ -75,22 +79,52 @@ app.post(
     "/user/login",
     async (inRequest: Request, inResponse: Response) => {
         try {
-            //validate tokens, check does not exist or expired else give already logged in message
-            const { email, password } = inRequest.body.json();
+            inResponse.clearCookie("accessToken");
+            let { email, password } = inRequest.body;
+            //validate username email password
             if (!verifyParameters([
                 createParameterToVerify(email, "email"),
                 createParameterToVerify(password, "password")
-            ])) inResponse.sendStatus(400).send("i")
-            //validate email, password
-            //check user exists  and get user
-            //generate accessToken and refreshToken
-            //send success with accessToken and refreshToken
+            ])) return inResponse.status(400).json({ message: "invalid parameters" });
+
+            email = validator.normalizeEmail(email);
+
+            //verify email exists
+            const emailExistsVerificationResult = await verifyValueExistsInColumnOfTable(email, "email", "users");
+            if (emailExistsVerificationResult.error) return inResponse.status(500).json({ message: "error during email verification" });
+            if (emailExistsVerificationResult.result!.length > 1) return inResponse.status(500).json({ message: "database error: multiple users" });
+            if (!emailExistsVerificationResult.success) return inResponse.status(400).json({ message: "user does not exist" });
+
+            const user: UserModel = emailExistsVerificationResult.result![0] as UserModel;
+
+            //verify password
+            try {
+                if (!(await bcrypt.compare(password, user.password))) {
+                    return inResponse.status(400).json({ message: "wrong password" });
+                }
+            }
+            catch (e) {
+                return inResponse.status(500).json({ message: "could not compare password" });
+            }
+
+            //generate accessToken
+            try {
+                const accessToken = generateAccessToken(createJwtPayload(user.id));
+                return inResponse.status(200).cookie("accessToken", accessToken).json({ message: "logged in successfully" });
+            }
+            catch (e) {
+                return inResponse.status(500).json({ message: "could not generate access token" });
+            }
+
         }
         catch (err) {
             //send error code and message response
+            console.log(err);
+            return inResponse.status(500).json({ message: "something went wrong! unknown state" });
         }
     }
 );
+
 
 app.delete(
     "/user/logout",

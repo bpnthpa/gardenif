@@ -13,3 +13,10 @@ export function createTokenVerificationResult(result: boolean, message: string, 
     return { result, message, decodedAccessToken } as ITokenVerificationResult;
 }
 
+export interface IJwtPayload {
+    id: string
+}
+
+export function createJwtPayload(id: string): IJwtPayload {
+    return { id: id }
+}
