@@ -112,7 +112,7 @@ export async function insertDeviceData(deviceData: IDeviceData): Promise<IQueryR
         conn = await pool.getConnection();
     }
     catch (e) {
-        return createQueryResult(true, false, "getConnection failed");
+        return createQueryResult(true, false, "getConnection failed", []);
     }
 
     let result;
@@ -123,7 +123,7 @@ export async function insertDeviceData(deviceData: IDeviceData): Promise<IQueryR
         );
     }
     catch (e) {
-        return createQueryResult(true, false, "insert device data query failed");
+        return createQueryResult(true, false, "insert device data query failed", []);
     }
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
 
@@ -138,7 +138,7 @@ export async function verifyValueExistsInColumnOfTable(value: any, column: strin
         conn = await pool.getConnection();
     }
     catch (e) {
-        return createQueryResult(true, false, "getConnection failed");
+        return createQueryResult(true, false, "getConnection failed", []);
     }
 
     //query database
@@ -151,15 +151,15 @@ export async function verifyValueExistsInColumnOfTable(value: any, column: strin
     }
     catch (e) {
         conn.release();
-        return createQueryResult(true, false, "select query failed");
+        return createQueryResult(true, false, "select query failed", []);
     }
 
     //release connetion
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
 
     //verify only one device found
-    if (queryResult.length == 0) {
-        return createQueryResult(false, false, "no results");
+    if (queryResult.length === 0) {
+        return createQueryResult(false, false, "no results", []);
     }
 
     return createQueryResult(false, true, "results found", queryResult);
@@ -185,7 +185,7 @@ export async function insertUser(userData: IUserData): Promise<IQueryResult> {
         conn = await pool.getConnection();
     }
     catch (e) {
-        return createQueryResult(true, false, "getConnection failed");
+        return createQueryResult(true, false, "getConnection failed", []);
     }
 
     let result;
@@ -197,7 +197,7 @@ export async function insertUser(userData: IUserData): Promise<IQueryResult> {
     }
     catch (e) {
         console.log(e);
-        return createQueryResult(true, false, "insert user data query failed");
+        return createQueryResult(true, false, "insert user data query failed", []);
     }
 
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
@@ -214,7 +214,7 @@ export async function verifyUserLoginInfo(email: string, hashedPassword: string)
         conn = await pool.getConnection();
     }
     catch (e) {
-        return createQueryResult(true, false, "getConnection failed");
+        return createQueryResult(true, false, "getConnection failed", []);
     }
 
     //query database
@@ -227,7 +227,7 @@ export async function verifyUserLoginInfo(email: string, hashedPassword: string)
     }
     catch (e) {
         conn.release();
-        return createQueryResult(true, false, "select query failed");
+        return createQueryResult(true, false, "select query failed", []);
     }
 
     //release connetion
@@ -235,7 +235,7 @@ export async function verifyUserLoginInfo(email: string, hashedPassword: string)
 
     //verify only one device found
     if (queryResult.length == 0) {
-        return createQueryResult(false, false, "no results");
+        return createQueryResult(false, false, "no results", []);
     }
 
     return createQueryResult(false, true, "results found", queryResult);

@@ -1,16 +1,18 @@
-import { IVerificationResult } from "./utilities";
+import { JwtPayload } from "jsonwebtoken";
 
-type IDecodedAccessToken = any;
-/*export interface IDecodedAccessToken {
+//type IDecodedAccessToken = string | JwtPayload;
+export interface IDecodedAccessToken extends JwtPayload {
     id: string,
-}*/
-
-export interface ITokenVerificationResult extends IVerificationResult {
-    decodedAccessToken?: IDecodedAccessToken
 }
 
-export function createTokenVerificationResult(result: boolean, message: string, decodedAccessToken?: IDecodedAccessToken) {
-    return { result, message, decodedAccessToken } as ITokenVerificationResult;
+export interface ITokenVerificationResult {
+    success: boolean,
+    message: string,
+    decodedAccessToken?: string | JwtPayload | IDecodedAccessToken
+}
+
+export function createTokenVerificationResult(success: boolean, message: string, decodedAccessToken?: string | JwtPayload | IDecodedAccessToken) {
+    return { success, message, decodedAccessToken } as ITokenVerificationResult;
 }
 
 export interface IJwtPayload {
@@ -18,5 +20,5 @@ export interface IJwtPayload {
 }
 
 export function createJwtPayload(id: string): IJwtPayload {
-    return { id: id }
+    return { id }
 }

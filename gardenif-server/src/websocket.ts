@@ -5,6 +5,7 @@ import { verifyParameter, verifyParameters } from "./utilities";
 import { createDeviceData } from "./interfaces/database";
 import { createParameterToVerify } from "./interfaces/utilities";
 import { verifyAccessToken } from "./auth";
+import { IDecodedAccessToken } from "./interfaces/auth";
 
 dotenv.config();
 
@@ -98,7 +99,7 @@ wsServer.on(
                             }
                             const accessToken = msgParts[3];
                             const tokenVerificationResult = verifyAccessToken(accessToken);
-                            if (tokenVerificationResult.result === false) {
+                            if (tokenVerificationResult.success === false) {
                                 socket.send("unauthorized: " + tokenVerificationResult.message);
                                 socket.close();
                             }
@@ -110,7 +111,7 @@ wsServer.on(
                                 socket.close();
                                 return;
                             }
-                            const uid = decodedToken.id;
+                            const uid = (decodedToken as IDecodedAccessToken).id;
                             if (!verifyParameter(createParameterToVerify(uid, "uuid"))) {
                                 socket.send("invalid parameters");
                                 socket.close();
