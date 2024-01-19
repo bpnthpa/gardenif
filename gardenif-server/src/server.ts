@@ -3,8 +3,8 @@ import express, { Express, Request, Response } from "express";
 import "./websocket";
 import { verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
-import { insertUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
-import { UserModel, createUserData } from "./interfaces/database";
+import { getRowsWithValueInColumnOfTable, insertUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
+import { DeviceModel, IQueryResult, UserModel, createUserData } from "./interfaces/database";
 import validator from "validator";
 import bcrypt from "bcrypt";
 import { authorizeUsingAccessToken, generateAccessToken } from "./auth";
@@ -133,8 +133,8 @@ app.post("/user/testAPI",
         if (!authorizationResult.success) {
             return inResponse.status(401).json({ message: authorizationResult.message });
         }
-        const user = authorizationResult.user!;
-        return inResponse.status(200).json({ username: user.username, email: user.email });
+        const id = authorizationResult.id!;
+        return inResponse.status(200).json({ message: "your id is " + id });
     }
 );
 
@@ -149,11 +149,20 @@ app.delete(
 );
 
 app.get(
-    "/devices",
+    "/user/devices",
     async (inRequest: Request, inResponse: Response) => {
         try {
-            //validate tokens
-            //retrieve all device ids associated to user
+            const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
+            if (!authorizationResult.success) {
+                return inResponse.status(401).json({ message: authorizationResult.message });
+            }
+            const userId = authorizationResult.id!;            //retrieve all device ids associated to user
+            const queryResult: IQueryResult = await getRowsWithValueInColumnOfTable(userId, "user", "devices");
+            if (queryResult.error || !queryResult.success) {
+                return inResponse.status(500).json({ message: "database error: " + queryResult.message });
+            }
+            const rows = queryResult.result as DeviceModel[];
+            return inResponse.status(200).json({ devices: rows.map(v => v.id) });
         }
         catch (err) {
 

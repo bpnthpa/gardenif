@@ -38,15 +38,15 @@ export async function authorizeUsingAccessToken(accessToken: any): Promise<IAuth
 
     //verify payload in the decoded token
     const userId = (accessTokenVerificationResult.decodedAccessToken as IDecodedAccessToken).id;
-    if (!verifyParameter(createParameterToVerify(userId, "uuid"))) {
+    /*if (!verifyParameter(createParameterToVerify(userId, "uuid"))) {
         return createAuthorizationResult(false, "invalid payload. Login again!");
-    }
+    }*/
 
-    //retrieve user
+    /*//retrieve user
     const userExistsVerification = await verifyUniqueValueExistsInColumnOfTable(userId, "id", "users");
     if (userExistsVerification.error || !userExistsVerification.success || !userExistsVerification.result) {
         return createAuthorizationResult(false, "user retreive error");
-    }
+    }*/
 
-    return createAuthorizationResult(true, "accessToken Valid", userExistsVerification.result[0] as UserModel);
+    return createAuthorizationResult(true, "accessToken Valid", userId);
 }

@@ -91,3 +91,8 @@ export interface UserModel {
     email: string, //email normalzed
     password: string //salted hashed password
 }
+
+export interface DeviceModel {
+    id: string //device id
+    user: string //user id
+}

@@ -27,9 +27,9 @@ export function createJwtPayload(id: string): IJwtPayload {
 export interface IAuthorizationResult {
     success: boolean,
     message: string,
-    user?: UserModel
+    id?: string,
 }
 
-export function createAuthorizationResult(success: boolean, message: string, user?: UserModel): IAuthorizationResult {
-    return { success, message, user };
+export function createAuthorizationResult(success: boolean, message: string, id?: string): IAuthorizationResult {
+    return { success, message, id };
 }

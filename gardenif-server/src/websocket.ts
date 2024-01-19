@@ -97,8 +97,7 @@ wsServer.on(
                                 socket.close();
                                 return;
                             }
-                            const user = authorizationResult.user!;
-                            const uid = user.id;
+                            const uid = authorizationResult.id!;
 
                             //verify device belongs to user
                             const deviceBelongsToUserVerificationResult = await verifyDeviceBelongsToUser(id, uid);
