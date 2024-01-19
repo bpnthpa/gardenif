@@ -135,7 +135,6 @@ app.post("/user/testAPI",
         }
         const user = authorizationResult.user!;
         return inResponse.status(200).json({ username: user.username, email: user.email });
-
     }
 );
 
@@ -143,13 +142,9 @@ app.post("/user/testAPI",
 app.delete(
     "/user/logout",
     async (inRequest: Request, inResponse: Response) => {
-        try {
-            //validate tokens, check exists and not expired else give already logged out message
-            //remove token
-        }
-        catch (err) {
 
-        }
+        return inResponse.status(200).clearCookie("accessToken").json({ message: "logged out" });
+
     }
 );
 
