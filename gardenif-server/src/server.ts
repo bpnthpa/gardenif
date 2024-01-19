@@ -92,7 +92,7 @@ app.post(
             email = validator.normalizeEmail(email);
 
             //verify email exists
-            const emailExistsVerificationResult = await verifyValueExistsInColumnOfTable(email, "email", "users");
+            const emailExistsVerificationResult = await verifyUniqueValueExistsInColumnOfTable(email, "email", "users");
             if (emailExistsVerificationResult.error) return inResponse.status(500).json({ message: "error during email verification" });
             if (emailExistsVerificationResult.result!.length > 1) return inResponse.status(500).json({ message: "database error: multiple users" });
             if (!emailExistsVerificationResult.success) return inResponse.status(400).json({ message: "user does not exist" });
