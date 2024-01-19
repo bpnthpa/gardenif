@@ -1,5 +1,5 @@
 import mariadb from "mariadb";
-import { IDeviceData, IDevicesTableData, IQueryResult, IUserData, IValueExistsVerificationResult, createQueryResult, createValueExistsVerificationResult } from "./interfaces/database";
+import { DeviceModel, IDeviceData, IDevicesTableData, IQueryResult, IUserData, IValueExistsVerificationResult, createQueryResult, createValueExistsVerificationResult } from "./interfaces/database";
 import { IVerificationResult, createVerificationResult } from "./interfaces/utilities";
 
 import dotenv from "dotenv";
@@ -128,6 +128,33 @@ export async function insertDeviceData(deviceData: IDeviceData): Promise<IQueryR
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
 
     return createQueryResult(false, true, "inserted successfully", result);
+}
+export async function createNewDeviceForUser(userId: string): Promise<IQueryResult> {
+    let conn;
+
+    //get connection
+    try {
+        conn = await pool.getConnection();
+    }
+    catch (e) {
+        return createQueryResult(true, false, "getConnection failed", []);
+    }
+
+    let result;
+    let duuid;
+    try {
+        duuid = await conn.query("SELECT UUID()").then(row => { return row[0]['UUID()'] as string });
+        result = await conn.query(
+            "INSERT INTO devices VALUES (?,?);",
+            [duuid, userId]
+        );
+    }
+    catch (e) {
+        return createQueryResult(true, false, "insert device query failed", []);
+    }
+    await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
+
+    return createQueryResult(false, true, "inserted successfully", [{ duuid : duuid, userId : userId }]);
 }
 
 export async function getRowsWithValueInColumnOfTable(value: any, column: string, table: string): Promise<IQueryResult> {

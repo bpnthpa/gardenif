@@ -1,9 +1,9 @@
 import path from "path";
-import express, { Express, Request, Response } from "express";
+import express, { Express, Request, Response, query } from "express";
 import "./websocket";
 import { verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
-import { getRowsWithValueInColumnOfTable, insertUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
+import { createNewDeviceForUser, getRowsWithValueInColumnOfTable, insertUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
 import { DeviceModel, IQueryResult, UserModel, createUserData } from "./interfaces/database";
 import validator from "validator";
 import bcrypt from "bcrypt";
@@ -165,22 +165,34 @@ app.get(
             return inResponse.status(200).json({ devices: rows.map(v => v.id) });
         }
         catch (err) {
-
+            console.log(err);
+            return inResponse.status(500).json({ message: "something went wrong! unknown state" });
         }
     }
 );
 
 app.post(
-    "/device/add",
+    "/user/device/add",
     async (inRequest: Request, inResponse: Response) => {
         try {
             //validate tokens
-            //generate a new device id
-            //insert device id
-            //send device id
+            const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
+            if (!authorizationResult.success) {
+                return inResponse.status(401).json({ message: authorizationResult.message });
+            }
+            const userId = authorizationResult.id!;            //retrieve all device ids associated to user
+
+            const queryResult = await createNewDeviceForUser(userId);
+            if (queryResult.error || !queryResult.success) {
+                console.log(queryResult.message);
+                return inResponse.status(500).json({ message: "could not generate device id" });
+            }
+
+            return inResponse.status(200).json({ message: "inserted successfully", deviceId: queryResult.result[0] });
         }
         catch (err) {
-
+            console.log(err);
+            return inResponse.status(500).json({ message: "something went wrong! unknown state" });
         }
     }
 );
@@ -194,7 +206,8 @@ app.delete(
             //remove device
         }
         catch (err) {
-
+            console.log(err);
+            return inResponse.status(500).json({ message: "something went wrong! unknown state" });
         }
     }
 );
