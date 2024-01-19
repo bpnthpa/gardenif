@@ -1,5 +1,5 @@
 import mariadb from "mariadb";
-import { IDeviceData, IDevicesTableData, IQueryResult, createQueryResult } from "./interfaces/database";
+import { IDeviceData, IDevicesTableData, IQueryResult, IUserData, IValueExistsVerificationResult, createQueryResult, createValueExistsVerificationResult } from "./interfaces/database";
 import { IVerificationResult, createVerificationResult } from "./interfaces/utilities";
 
 import dotenv from "dotenv";
@@ -112,15 +112,86 @@ export async function insertDeviceData(deviceData: IDeviceData): Promise<IQueryR
         conn = await pool.getConnection();
     }
     catch (e) {
-        return createQueryResult(false, "getConnection failed");
+        return createQueryResult(true, false, "getConnection failed");
     }
 
-    await conn.query(
-        "INSERT INTO devicedata VALUES (UUID(),?,?,?,?,?,?,?);",
-        Object.values(deviceData)
-    ).catch(e => { return createQueryResult(false, "insert device data query failed") });
+    let result;
+    try {
+        result = await conn.query(
+            "INSERT INTO devicedata VALUES (UUID(),?,?,?,?,?,?,?);",
+            Object.values(deviceData)
+        );
+    }
+    catch (e) {
+        return createQueryResult(true, false, "insert device data query failed");
+    }
+    await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
+
+    return createQueryResult(false, true, "inserted successfully", result);
+}
+
+export async function verifyValueExistsInColumnOfTable(value: any, column: string, table: string): Promise<IValueExistsVerificationResult> {
+    let conn;
+
+    //get connection
+    try {
+        conn = await pool.getConnection();
+    }
+    catch (e) {
+        return createValueExistsVerificationResult(true, false, "getConnection failed");
+    }
+
+    //query database
+    let queryResult;
+    try {
+        queryResult = await conn.query(
+            `SELECT * from ${table} where ${column} = (?);`,
+            [value]
+        );
+    }
+    catch (e) {
+        conn.release();
+        return createValueExistsVerificationResult(true, false, "select query failed");
+    }
+
+    //release connetion
+    await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
+
+    //verify only one device found
+    if (queryResult.length == 0) {
+        return createValueExistsVerificationResult(false, false, "no results");
+    }
+
+    return createValueExistsVerificationResult(false, true, "results found", queryResult);
+}
+
+
+
+export async function insertUser(userData: IUserData): Promise<IQueryResult> {
+    let conn;
+
+    //get connection
+    try {
+        conn = await pool.getConnection();
+    }
+    catch (e) {
+        return createQueryResult(true, false, "getConnection failed");
+    }
+
+    let result;
+    try {
+        result = await conn.query(
+            "INSERT INTO users VALUES (UUID(),?,?,?);",
+            [userData.username, userData.email, userData.password]
+        )
+    }
+    catch (e) {
+        console.log(e);
+        return createQueryResult(true, false, "insert user data query failed");
+    }
 
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
 
-    return createQueryResult(true, "inserted successfully");
+    //console.log(JSON.stringify(result, (_, v) => typeof v === 'bigint' ? v.toString() : v, 2));
+    return createQueryResult(false, true, "inserted successfully", result);
 }

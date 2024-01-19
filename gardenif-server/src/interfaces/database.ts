@@ -2,12 +2,14 @@
 
 
 export interface IQueryResult {
-    result: boolean,
-    message: string
+    error: boolean,
+    success: boolean,
+    message: string,
+    result?: Object,
 }
 
-export function createQueryResult(result: boolean, message: string) {
-    return { result, message } as IQueryResult;
+export function createQueryResult(error: boolean, success: boolean, message: string, result?: Object) {
+    return { error, success, message, result } as IQueryResult;
 }
 
 export interface IDevicesTableData {
@@ -50,6 +52,35 @@ export function createDeviceData(
 }
 
 
+export interface IUserData {
+    username: string,
+    email: string,
+    password: string
+}
+
+export function createUserData(
+    username: string,
+    email: string,
+    password: string
+): IUserData {
+    return {
+        username,
+        email,
+        password,
+    } as IUserData;
+}
 
 
 
+
+
+export interface IValueExistsVerificationResult {
+    errorOccurred: boolean
+    exists: boolean,
+    message: string,
+    rows?: Object[]
+}
+
+export function createValueExistsVerificationResult(errorOccurred: boolean, exists: boolean, message: string, rows?: Object[]): IValueExistsVerificationResult {
+    return { errorOccurred, exists, message, rows };
+}

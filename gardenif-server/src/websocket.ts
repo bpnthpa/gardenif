@@ -67,11 +67,12 @@ wsServer.on(
                             const relativeHumidity: number = parseFloat(msgParts[8]);
 
                             const dataInsertion = await insertDeviceData(createDeviceData(id, timestamp, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
-                            if (dataInsertion.result === false) {
+                            if (dataInsertion.error || !dataInsertion.success) {
                                 socket.send("error: " + dataInsertion.message);
                                 socket.close();
                                 return;
                             }
+
                             //if client connected through ws, send client new data
                             Array
                                 .from(deviceMonitoringSocketMap.entries())
@@ -79,6 +80,8 @@ wsServer.on(
                                 .forEach((entry) => entry[0].send(inMsg.toString()));
                             break;
                         default:
+                            socket.send("unknown message type");
+                            socket.close();
                             break;
                     }
                 }
