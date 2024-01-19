@@ -1,14 +1,14 @@
 import path from "path";
 import express, { Express, Request, Response } from "express";
 import "./websocket";
-import { verifyParameter, verifyParameters } from "./utilities";
+import { verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
 import { insertUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
 import { UserModel, createUserData } from "./interfaces/database";
 import validator from "validator";
 import bcrypt from "bcrypt";
-import { generateAccessToken, verifyAccessToken } from "./auth";
-import { IDecodedAccessToken, createJwtPayload } from "./interfaces/auth";
+import { authorizeUsingAccessToken, generateAccessToken } from "./auth";
+import { createJwtPayload } from "./interfaces/auth";
 import cookieParser from "cookie-parser";
 
 
@@ -127,40 +127,17 @@ app.post(
     }
 );
 
-/*app.post("/user/testAPI",
+app.post("/user/testAPI",
     async (inRequest: Request, inResponse: Response) => {
-
-        //verify accessToken a valid string 
-        const accessToken = inRequest.cookies.accessToken;
-        if (!verifyParameter(createParameterToVerify(accessToken, "string"))) {
-            return inResponse.status(400).json({ message: "invalid parameter. Login again!" });
+        const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
+        if (!authorizationResult.success) {
+            return inResponse.status(401).json({ message: authorizationResult.message });
         }
-
-        //verify accessToken signature
-        const accessTokenVerificationResult = verifyAccessToken(accessToken);
-        if (!accessTokenVerificationResult.success) {
-            return inResponse.status(400).clearCookie("accessToken").json({ message: "invalid accessToken Login again!" });
-        }
-
-        //verify payload in the token
-        const userId = (accessTokenVerificationResult.decodedAccessToken as IDecodedAccessToken).id;
-        if (!verifyParameter(createParameterToVerify(userId, "uuid"))) {
-            return inResponse.status(400).json({ message: "invalid accessToken. Login again!" });
-        }
-
-        //retrieve user
-        const userExistsVerification = await verifyUniqueValueExistsInColumnOfTable(userId, "id", "users");
-        if (userExistsVerification.error || !userExistsVerification.success || !userExistsVerification.result) {
-            return inResponse.status(500).json({ message: "user retreive error" });
-        }
-
-        const user = userExistsVerification.result![0] as UserModel;
-
-
+        const user = authorizationResult.user!;
         return inResponse.status(200).json({ username: user.username, email: user.email });
 
     }
-);*/
+);
 
 
 app.delete(

@@ -4,7 +4,7 @@ import { insertDeviceData, pool, verifyDeviceBelongsToUser, verifyDeviceIdExists
 import { verifyParameter, verifyParameters } from "./utilities";
 import { createDeviceData } from "./interfaces/database";
 import { createParameterToVerify } from "./interfaces/utilities";
-import { verifyAccessToken } from "./auth";
+import {decodeAccessToken } from "./auth";
 import { IDecodedAccessToken } from "./interfaces/auth";
 
 dotenv.config();
@@ -98,7 +98,7 @@ wsServer.on(
                                 return;
                             }
                             const accessToken = msgParts[3];
-                            const tokenVerificationResult = verifyAccessToken(accessToken);
+                            const tokenVerificationResult =decodeAccessToken(accessToken);
                             if (tokenVerificationResult.success === false) {
                                 socket.send("unauthorized: " + tokenVerificationResult.message);
                                 socket.close();
