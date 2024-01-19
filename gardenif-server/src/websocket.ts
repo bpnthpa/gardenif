@@ -88,13 +88,14 @@ wsServer.on(
                 }
                 else if (from === "user") {
                     switch (type) {
-                        case "auth":
+                        case "monitor":
                             //validate accessToken
                             const authorizationResult = await authorizeUsingAccessToken(msgParts[3]);
 
                             if (!authorizationResult.success) {
                                 socket.send("could not authorize : " + authorizationResult.message);
                                 socket.close();
+                                return;
                             }
                             const user = authorizationResult.user!;
                             const uid = user.id;
@@ -111,11 +112,14 @@ wsServer.on(
                             deviceMonitoringSocketMap.set(socket, id);
                             break;
                         default:
+                            socket.send("unrecognized message type");
+                            socket.close();
                             break;
                     }
+                    return;
                 }
                 else {
-                    console.log("unrecognized message");
+                    socket.send("unrecognized message");
                     socket.close();
                     return;
                 }
