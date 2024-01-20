@@ -29,6 +29,9 @@ app.use(
 );
 
 
+/**
+ * receives {username, email, password} in request body
+ */
 
 app.post(
     "/user/register",
@@ -77,6 +80,9 @@ app.post(
     }
 );
 
+/**
+ * receives {email, password} in request body
+ */
 app.post(
     "/user/login",
     async (inRequest: Request, inResponse: Response) => {
@@ -127,6 +133,7 @@ app.post(
     }
 );
 
+
 app.post("/user/testAPI",
     async (inRequest: Request, inResponse: Response) => {
         const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
@@ -162,7 +169,11 @@ app.get(
                 return inResponse.status(500).json({ message: "database error: " + queryResult.message });
             }
             const rows = queryResult.result as DeviceModel[];
-            return inResponse.status(200).json({ devices: rows.map(v => v.id) });
+            return inResponse.status(200).json({
+                devices: rows.map(v => {
+                    return { deviceId: v.id, deviceName: v.name }
+                })
+            });
         }
         catch (err) {
             console.log(err);
@@ -171,11 +182,15 @@ app.get(
     }
 );
 
+/**
+ * receives devicename in body 
+ */
+
 app.post(
     "/user/device/add",
     async (inRequest: Request, inResponse: Response) => {
         try {
-            const deviceName = inRequest.body.name;
+            const deviceName = inRequest.body.devicename;
             if (!verifyParameter(createParameterToVerify(deviceName, "devicename"))) {
                 return inResponse.status(400).json({ message: "invalid parameters" });
             }
@@ -201,6 +216,10 @@ app.post(
         }
     }
 );
+
+/**
+ * receives deviceId in body 
+ */
 
 app.delete(
     "/user/device/remove",
@@ -239,6 +258,52 @@ app.delete(
         }
     }
 );
+
+/**
+ * receives deviceId and deviceName in body
+ */
+app.post(
+    "/user/device/rename",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens
+            const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
+            if (!authorizationResult.success) {
+                return inResponse.status(401).json({ message: authorizationResult.message });
+            }
+            const userId = authorizationResult.id!;
+
+            //check device exists
+            const { deviceId, devicename } = inRequest.body;
+            if (!verifyParameters([
+                createParameterToVerify(deviceId, "uuid"),
+                createParameterToVerify(devicename, "devicename")
+            ])) {
+                return inResponse.status(400).json({ message: "invalid parameters" });
+            }
+
+            //remove device
+            const renameResult = await queryDatabase(
+                "UPDATE devices SET name = (?)  WHERE id = (?) AND user = (?);",
+                [devicename, deviceId, userId]
+            );
+
+            if (!renameResult.success) {
+                console.log(renameResult.message);
+                return inResponse.status(500).json({ message: "rename failed" });
+            }
+
+            return inResponse.status(200).json({ message: `rows renamed successfully: ${renameResult.result["affectedRows"]}` })
+
+        }
+        catch (err) {
+            console.log(err);
+            return inResponse.status(500).json({ message: "something went wrong! unknown state" });
+        }
+    }
+);
+
+
 
 app.listen(
     80,
