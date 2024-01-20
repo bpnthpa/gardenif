@@ -93,6 +93,7 @@ export interface UserModel {
 }
 
 export interface DeviceModel {
-    id: string //device id
-    user: string //user id
+    id: string, //device id
+    user: string, //user id
+    name: string
 }
