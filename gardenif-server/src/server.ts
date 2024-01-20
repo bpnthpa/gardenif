@@ -3,7 +3,7 @@ import express, { Express, Request, Response, query } from "express";
 import "./websocket";
 import { verifyParameter, verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
-import { createNewDeviceForUser, getRowsWithValueInColumnOfTable, insertUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
+import { createNewDeviceForUser, getRowsWithValueInColumnOfTable, insertUser, queryDatabase, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
 import { DeviceModel, IQueryResult, UserModel, createUserData } from "./interfaces/database";
 import validator from "validator";
 import bcrypt from "bcrypt";
@@ -203,12 +203,35 @@ app.post(
 );
 
 app.delete(
-    "/device/remove",
+    "/user/device/remove",
     async (inRequest: Request, inResponse: Response) => {
         try {
             //validate tokens
+            const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
+            if (!authorizationResult.success) {
+                return inResponse.status(401).json({ message: authorizationResult.message });
+            }
+            const userId = authorizationResult.id!;
+
             //check device exists
+            const deviceId = inRequest.body.deviceId as string;
+            if (!verifyParameter(createParameterToVerify(deviceId, "string"))) {
+                return inResponse.status(400).json({ message: "invalid parameter" });
+            }
+
             //remove device
+            const deleteResult = await queryDatabase(
+                "DELETE FROM devices WHERE id = (?) AND user = (?);",
+                [deviceId, userId]
+            );
+
+            if (!deleteResult.success) {
+                console.log(deleteResult.message);
+                return inResponse.status(500).json({ message: "delete failed" });
+            }
+
+            return inResponse.status(200).json({ message: `rows deleted successfully: ${deleteResult.result["affectedRows"]}` })
+
         }
         catch (err) {
             console.log(err);

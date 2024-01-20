@@ -13,6 +13,8 @@ export const pool = mariadb.createPool({
     database: process.env.DB_DATABASE
 });
 
+
+
 export async function verifyDeviceIdExists(id: string): Promise<IVerificationResult> {
     let conn;
 
@@ -50,6 +52,8 @@ export async function verifyDeviceIdExists(id: string): Promise<IVerificationRes
 
     return createVerificationResult(true, "device found, id verified", device);
 }
+
+
 
 export async function verifyUserIdExists(id: string): Promise<IVerificationResult> {
     let conn;
@@ -128,8 +132,11 @@ export async function insertDeviceData(deviceData: IDeviceData): Promise<IQueryR
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
 
     return createQueryResult(false, true, "inserted successfully", result);
-    
+
 }
+
+
+
 export async function createNewDeviceForUser(userId: string, devicename: string): Promise<IQueryResult> {
     let conn;
 
@@ -157,6 +164,9 @@ export async function createNewDeviceForUser(userId: string, devicename: string)
 
     return createQueryResult(false, true, "inserted successfully", [{ duuid: duuid, userId: userId }]);
 }
+
+
+
 
 export async function getRowsWithValueInColumnOfTable(value: any, column: string, table: string): Promise<IQueryResult> {
     let conn;
@@ -186,7 +196,6 @@ export async function getRowsWithValueInColumnOfTable(value: any, column: string
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
     return createQueryResult(false, true, "query executed successfully", queryResult);
 }
-
 
 
 export async function verifyValueExistsInColumnOfTable(value: any, column: string, table: string): Promise<IQueryResult> {
@@ -226,6 +235,7 @@ export async function verifyValueExistsInColumnOfTable(value: any, column: strin
 
 
 
+
 export async function verifyUniqueValueExistsInColumnOfTable(uniqueValue: any, column: string, table: string): Promise<IQueryResult> {
 
     const uniqueValueExistsResult = await verifyValueExistsInColumnOfTable(uniqueValue, column, table);
@@ -233,8 +243,6 @@ export async function verifyUniqueValueExistsInColumnOfTable(uniqueValue: any, c
 
     return uniqueValueExistsResult;
 }
-
-
 
 
 
@@ -267,6 +275,9 @@ export async function insertUser(userData: IUserData): Promise<IQueryResult> {
     return createQueryResult(false, true, "inserted successfully", result);
 }
 
+
+
+
 export async function verifyUserLoginInfo(email: string, hashedPassword: string): Promise<IQueryResult> {
     let conn;
 
@@ -297,6 +308,42 @@ export async function verifyUserLoginInfo(email: string, hashedPassword: string)
     //verify only one device found
     if (queryResult.length == 0) {
         return createQueryResult(false, false, "no results", []);
+    }
+
+    return createQueryResult(false, true, "results found", queryResult);
+}
+
+export async function queryDatabase(query: string, values?: any[]): Promise<IQueryResult> {
+    let conn;
+
+    //get connection
+    try {
+        conn = await pool.getConnection();
+    }
+    catch (e) {
+        return createQueryResult(true, false, "getConnection failed", []);
+    }
+
+    //query database
+    let queryResult;
+    try {
+        queryResult = await conn.query(
+            query,
+            values
+        );
+    }
+    catch (e) {
+        console.log((e as Error).message);
+        conn.release();
+        return createQueryResult(true, false, "query failed", []);
+    }
+
+    //release connection
+    try {
+        await conn.release();
+    }
+    catch (e) {
+        return createQueryResult(true, true, "connection release failed", []);
     }
 
     return createQueryResult(false, true, "results found", queryResult);

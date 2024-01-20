@@ -5,7 +5,7 @@ export interface IQueryResult {
     error: boolean,
     success: boolean,
     message: string,
-    result: Object[],
+    result: any,
 }
 
 export function createQueryResult(error: boolean, success: boolean, message: string, result: Object[]) {
