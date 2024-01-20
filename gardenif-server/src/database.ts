@@ -128,8 +128,9 @@ export async function insertDeviceData(deviceData: IDeviceData): Promise<IQueryR
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
 
     return createQueryResult(false, true, "inserted successfully", result);
+    
 }
-export async function createNewDeviceForUser(userId: string): Promise<IQueryResult> {
+export async function createNewDeviceForUser(userId: string, devicename: string): Promise<IQueryResult> {
     let conn;
 
     //get connection
@@ -145,8 +146,8 @@ export async function createNewDeviceForUser(userId: string): Promise<IQueryResu
     try {
         duuid = await conn.query("SELECT UUID()").then(row => { return row[0]['UUID()'] as string });
         result = await conn.query(
-            "INSERT INTO devices VALUES (?,?);",
-            [duuid, userId]
+            "INSERT INTO devices VALUES (?,?,?);",
+            [duuid, userId, devicename]
         );
     }
     catch (e) {
@@ -154,7 +155,7 @@ export async function createNewDeviceForUser(userId: string): Promise<IQueryResu
     }
     await conn.release();//.catch(e => { return createVerificationResult(false, "connection release failed") });
 
-    return createQueryResult(false, true, "inserted successfully", [{ duuid : duuid, userId : userId }]);
+    return createQueryResult(false, true, "inserted successfully", [{ duuid: duuid, userId: userId }]);
 }
 
 export async function getRowsWithValueInColumnOfTable(value: any, column: string, table: string): Promise<IQueryResult> {

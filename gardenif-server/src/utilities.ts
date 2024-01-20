@@ -33,6 +33,9 @@ export function verifyParameter(param: IParameterToVerify): boolean {
         case "username":
             result = /^[A-Za-z][A-Za-z0-9_]{7,29}$/.test(value);
             break;
+        case "devicename":
+            result = /^[A-Za-z][A-Za-z0-9_]{0,29}$/.test(value);
+            break;
         case "string":
         case "password":
             break;

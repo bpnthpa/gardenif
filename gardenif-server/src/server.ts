@@ -1,7 +1,7 @@
 import path from "path";
 import express, { Express, Request, Response, query } from "express";
 import "./websocket";
-import { verifyParameters } from "./utilities";
+import { verifyParameter, verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
 import { createNewDeviceForUser, getRowsWithValueInColumnOfTable, insertUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
 import { DeviceModel, IQueryResult, UserModel, createUserData } from "./interfaces/database";
@@ -175,6 +175,11 @@ app.post(
     "/user/device/add",
     async (inRequest: Request, inResponse: Response) => {
         try {
+            const deviceName = inRequest.body.name;
+            if (!verifyParameter(createParameterToVerify(deviceName, "devicename"))) {
+                return inResponse.status(400).json({ message: "invalid parameters" });
+            }
+
             //validate tokens
             const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
             if (!authorizationResult.success) {
@@ -182,9 +187,9 @@ app.post(
             }
             const userId = authorizationResult.id!;            //retrieve all device ids associated to user
 
-            const queryResult = await createNewDeviceForUser(userId);
+            const queryResult = await createNewDeviceForUser(userId, deviceName);
             if (queryResult.error || !queryResult.success) {
-                console.log(queryResult.message);
+                //console.log(queryResult.message);
                 return inResponse.status(500).json({ message: "could not generate device id" });
             }
 
