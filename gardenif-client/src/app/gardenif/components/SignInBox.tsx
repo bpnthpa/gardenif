@@ -5,7 +5,7 @@ export default function SignInBox() {
             <h2 className="text-center font-extrabold mb-10">
                 Sign in to your account
             </h2>
-            <form className="flex flex-col bg-gray-200 rounded p-5">
+            <form className="flex flex-col">
                 <label>Email Address</label>
                 <input className="rounded" type="text" placeholder=""></input>
                 <label>Password</label>
