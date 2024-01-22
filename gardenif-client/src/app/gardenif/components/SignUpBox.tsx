@@ -47,7 +47,7 @@ export default function SignInBox(this: any) {
                         Username
                     </label>
                     <input
-                        className="rounded invalid:bg-gray-300"
+                        className="rounded invalid:text-red-600"
                         type="text"
                         placeholder=""
                         required
@@ -57,7 +57,7 @@ export default function SignInBox(this: any) {
                     </input>
                     <label>Email Address</label>
                     <input
-                        className="rounded invalid:bg-gray-300"
+                        className="rounded invalid:text-red-600"
                         type="email"
                         placeholder=""
                         required
@@ -68,7 +68,7 @@ export default function SignInBox(this: any) {
                         Password
                     </label>
                     <input
-                        className="rounded invalid:bg-gray-300"
+                        className="rounded invalid:text-red-600"
                         type="password"
                         placeholder=""
                         required
