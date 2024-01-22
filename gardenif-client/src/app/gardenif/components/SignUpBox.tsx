@@ -1,24 +1,87 @@
+'use client'
 
-export default function SignInBox() {
+import { ChangeEvent, FormEvent, useState } from "react"
+
+export default function SignInBox(this: any) {
+    const [username, setUsername] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+
+
+
+
+    function handleUsernameChange(event: ChangeEvent<HTMLInputElement>): void {
+        event.preventDefault();
+        setUsername(event.target.value);
+    }
+
+    function handleEmailChange(event: ChangeEvent<HTMLInputElement>): void {
+        event.preventDefault();
+        setEmail(event.target.value);
+    }
+
+    function handlePasswordChange(event: ChangeEvent<HTMLInputElement>): void {
+        event.preventDefault();
+        setPassword(event.target.value);
+    }
+
+
+
+    function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+        event.preventDefault();
+
+    }
+
     return (
-        <div className="flex flex-1 flex-col justify-center items-center">
-            <h2 className="text-center font-extrabold mb-10">
+        <div
+            className="flex flex-1 flex-col justify-center items-center">
+            <h2
+                className="text-center font-extrabold mb-10">
                 Create your account
             </h2>
-            <form className="flex flex-col">
-                <label>Username</label>
-                <input className="rounded" type="text" placeholder=""></input>
+            <form
+                className="flex flex-col"
+                onSubmit={handleSubmit}>
+                <label>
+                    Username
+                </label>
+                <input
+                    className="rounded"
+                    type="text"
+                    placeholder=""
+                    value={username}
+                    onChange={handleUsernameChange}>
+                </input>
                 <label>Email Address</label>
-                <input className="rounded" type="text" placeholder=""></input>
-                <label>Password</label>
-                <input className="rounded" type="password" placeholder="" />
-                <button className="ustify-center rounded bg-blue-500   font-semibold  text-white  hover:bg-blue-600 m-2" type="submit">
+                <input
+                    className="rounded"
+                    type="text"
+                    placeholder=""
+                    value={email}
+                    onChange={handleEmailChange}
+                />
+                <label>
+                    Password
+                </label>
+                <input
+                    className="rounded"
+                    type="password"
+                    placeholder=""
+                    value={password}
+                    onChange={handlePasswordChange}
+                />
+                <button
+                    className="justify-center rounded bg-blue-500   font-semibold  text-white  hover:bg-blue-600 m-2"
+                    type="submit">
                     Sign up
                 </button>
             </form>
-            <p className="text-center">
+            <p
+                className="text-center">
                 Already registered?{' '}
-                <a href="#" className="font-semibold text-blue-500 hover:text-blue-600">
+                <a
+                    href="#"
+                    className="font-semibold text-blue-500 hover:text-blue-600">
                     Sign in
                 </a>
             </p>
