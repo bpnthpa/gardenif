@@ -27,9 +27,11 @@ export default function SignInBox(this: any) {
 
 
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
         //validate username, email, password
+        const res =  await fetch('')
+
     }
 
     return (
@@ -47,7 +49,7 @@ export default function SignInBox(this: any) {
                         Username
                     </label>
                     <input
-                        className="rounded invalid:text-red-600"
+                        className="rounded invalid:text-gray-500"
                         type="text"
                         placeholder=""
                         required
@@ -57,7 +59,7 @@ export default function SignInBox(this: any) {
                     </input>
                     <label>Email Address</label>
                     <input
-                        className="rounded invalid:text-red-600"
+                        className="rounded invalid:text-gray-500"
                         type="email"
                         placeholder=""
                         required
@@ -68,7 +70,7 @@ export default function SignInBox(this: any) {
                         Password
                     </label>
                     <input
-                        className="rounded invalid:text-red-600"
+                        className="rounded invalid:text-gray-500"
                         type="password"
                         placeholder=""
                         required
