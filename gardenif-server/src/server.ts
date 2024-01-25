@@ -23,7 +23,7 @@ app.use(
     express.static(
         path.join(
             __dirname,
-            "../../gardenif-client/dist"
+            "../../gardenif-client/build"
         )
     )
 );
