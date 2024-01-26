@@ -1,14 +1,12 @@
 'use client'
 
 import { ChangeEvent, FormEvent, useState } from "react"
+import { EnumUiTypes, IPropsSignUpBox } from "./interfaces";
 
-export default function SignInBox(this: any) {
+export default function SignUpBox(prop:IPropsSignUpBox) {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-
-
-
 
     function handleUsernameChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -88,6 +86,7 @@ export default function SignInBox(this: any) {
                     Already registered?{' '}
                     <a
                         href="#"
+                        onClick={()=>prop.setUi(EnumUiTypes.UI_SIGNIN)}
                         className="font-semibold text-blue-500 hover:text-blue-600">
                         Sign in
                     </a>

@@ -1,5 +1,6 @@
+import { EnumUiTypes, IPropsSignInBox } from "./interfaces";
 
-export default function SignInBox() {
+export default function SignInBox(prop: IPropsSignInBox) {
     return (
         <div className="flex flex-1 flex-col justify-center items-center">
             <h2 className="text-center font-extrabold mb-10">
@@ -16,7 +17,7 @@ export default function SignInBox() {
             </form>
             <p className="text-center">
                 Not registered?{' '}
-                <a href="#" className="font-semibold text-blue-500 hover:text-blue-600">
+                <a href='#' onClick={()=>prop.setUi(EnumUiTypes.UI_SIGNUP)} >
                     Create account
                 </a>
             </p>
