@@ -11,4 +11,6 @@ test('renders learn react link', () => {
 
 */
 
+import App from './App';
+
 test('true true', () => expect(true).toBe(true));
