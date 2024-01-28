@@ -13,14 +13,11 @@ console.log(JSON.stringify(stringToKeyValuePair(document.cookie, ";", "="), null
 
 function App() {
   const cookies = stringToKeyValuePair(document.cookie, ";", "=");
-
-
-
   return (
     <>
       <BrowserRouter>
         <Routes>
-          <Route path='/' element={<Dashboard />} />
+          <Route path='/' element={<Layout />} />
           <Route path='dashboard' element={<Dashboard />} />
           <Route path='signin' element={<SignInBox />} />
           <Route path='signup' element={<SignUpBox />} />
