@@ -23,7 +23,7 @@ app.use(
     express.static(
         path.join(
             __dirname,
-            "../../gardenif-client/dist"
+            "../../gardenif-client/build"
         )
     )
 );
@@ -34,7 +34,7 @@ app.use(
  */
 
 app.post(
-    "/user/register",
+    "/api/user/register",
     async (inRequest: Request, inResponse: Response) => {
         try {
             let { username, email, password } = inRequest.body;
@@ -84,7 +84,7 @@ app.post(
  * receives {email, password} in request body
  */
 app.post(
-    "/user/login",
+    "/api/user/login",
     async (inRequest: Request, inResponse: Response) => {
         try {
             inResponse.clearCookie("accessToken");
@@ -134,7 +134,7 @@ app.post(
 );
 
 
-app.post("/user/testAPI",
+app.post("/api/user/testAPI",
     async (inRequest: Request, inResponse: Response) => {
         const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
         if (!authorizationResult.success) {
@@ -147,7 +147,7 @@ app.post("/user/testAPI",
 
 
 app.delete(
-    "/user/logout",
+    "/api/user/logout",
     async (inRequest: Request, inResponse: Response) => {
 
         return inResponse.status(200).clearCookie("accessToken").json({ message: "logged out" });
@@ -156,7 +156,7 @@ app.delete(
 );
 
 app.get(
-    "/user/devices",
+    "/api/user/devices",
     async (inRequest: Request, inResponse: Response) => {
         try {
             const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
@@ -187,7 +187,7 @@ app.get(
  */
 
 app.post(
-    "/user/device/add",
+    "/api/user/device/add",
     async (inRequest: Request, inResponse: Response) => {
         try {
             const deviceName = inRequest.body.devicename;
@@ -222,7 +222,7 @@ app.post(
  */
 
 app.delete(
-    "/user/device/remove",
+    "/api/user/device/remove",
     async (inRequest: Request, inResponse: Response) => {
         try {
             //validate tokens
@@ -263,7 +263,7 @@ app.delete(
  * receives deviceId and deviceName in body
  */
 app.post(
-    "/user/device/rename",
+    "/api/user/device/rename",
     async (inRequest: Request, inResponse: Response) => {
         try {
             //validate tokens

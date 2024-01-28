@@ -37,7 +37,9 @@ export function verifyParameter(param: IParameterToVerify): boolean {
             result = /^[A-Za-z][A-Za-z0-9_]{0,29}$/.test(value);
             break;
         case "string":
+		break;
         case "password":
+		result = value.length >= 8
             break;
         default:
             result = false;
