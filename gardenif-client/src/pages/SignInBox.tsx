@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useState } from "react";
-import { EnumUiTypes, IPropsSignInBox } from "../interfaces";
+import { EnumUiTypes, IPropsSignInBox, ISignInInfo } from "../interfaces";
 import { Link } from "react-router-dom";
 
 export default function SignInBox() {
@@ -19,7 +19,26 @@ export default function SignInBox() {
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
         //validate username, email, password
-        const res = await fetch('');
+        const body: ISignInInfo = {
+            email: email,
+            password: password
+        };
+
+        const res = await fetch(
+            'http://localhost:80/api/user/login',
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            }
+        );
+        //console.log(JSON.stringify(await res.json(), null, 2));
+        //console.log(JSON.stringify(body));
+        if (!res.ok) {
+            alert(`Sign in failed: ${(await res.json()).message}. Try again!`);
+        }
     }
 
     return (
@@ -57,7 +76,7 @@ export default function SignInBox() {
                     <button
                         className="justify-center rounded bg-blue-500   font-semibold  text-white  hover:bg-blue-600 m-2"
                         type="submit">
-                        Sign up
+                        Sign in
                     </button>
                 </form>
                 <p
