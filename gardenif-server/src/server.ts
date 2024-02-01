@@ -1,5 +1,5 @@
 import path from "path";
-import express, { Express, Request, Response, query } from "express";
+import express, { Express, NextFunction, Request, Response, query } from "express";
 import "./websocket";
 import { verifyParameter, verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
@@ -12,6 +12,8 @@ import { createJwtPayload } from "./interfaces/auth";
 import cookieParser from "cookie-parser";
 
 
+import dotenv from "dotenv";
+dotenv.config();
 
 
 const app: Express = express();
@@ -28,6 +30,21 @@ app.use(
     )
 );
 
+/*
+if (process.env.NODE_ENV === "development") {
+    app.use(function (inRequest: Request, inResponse: Response,
+        inNext: NextFunction) {
+        inResponse.header("Access-Control-Allow-Origin", "*");
+        inResponse.header("Access-Control-Allow-Methods",
+            "GET,POST,DELETE,OPTIONS"
+        );
+        inResponse.header("Access-Control-Allow-Headers",
+            "Origin,X-Requested-With,Content-Type,Accept"
+        );
+        inNext();
+    });
+}
+*/
 
 /**
  * receives {username, email, password} in request body
@@ -304,8 +321,8 @@ app.post(
 );
 
 // Handles any requests that don't match the ones above
-app.get('*', (req,res) =>{
-    res.sendFile(path.join(__dirname+'../../../gardenif-client/build/index.html'));
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname + '../../../gardenif-client/build/index.html'));
 });
 
 app.listen(
