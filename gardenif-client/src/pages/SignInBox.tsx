@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useState } from "react";
-import { EnumUiTypes, IPropsSignInBox, ISignInInfo } from "../interfaces";
+import { ISignInInfo } from "../interfaces";
 import { Link } from "react-router-dom";
 import Header from "./Header";
 
