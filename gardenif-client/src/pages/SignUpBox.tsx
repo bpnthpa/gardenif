@@ -1,13 +1,15 @@
 'use client'
 
 import { ChangeEvent, FormEvent, useState } from "react"
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header";
+import { ISignUpInfo } from "../interfaces";
 
 export default function SignUpBox() {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const navigate = useNavigate();
 
     function handleUsernameChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -29,12 +31,36 @@ export default function SignUpBox() {
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
         //validate username, email, password
-        const res = await fetch('');
+        const body: ISignUpInfo = {
+            username: username,
+            email: email,
+            password: password
+        };
+
+        const res = await fetch(
+            'http://localhost:80/api/user/register',
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            }
+        );
+        //console.log(JSON.stringify(await res.json(), null, 2));
+        //console.log(JSON.stringify(body));
+        if (!res.ok) {
+            alert(`Sign up failed: ${(await res.json()).message}. Try again!`);
+        }
+        else {
+            alert('Registered succesfully. You can sign in');
+            navigate("/signin");
+        }
     }
 
     return (
         <>
-        <Header/>
+            <Header />
             <div
                 className="flex flex-1 flex-col justify-center items-center">
                 <h2

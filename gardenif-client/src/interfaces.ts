@@ -17,7 +17,11 @@ export interface IPropsSignUpBox {
     setUi: (ui: EnumUiTypes) => void
 }
 
-export interface ISignInInfo{
+export interface ISignInInfo {
     email: string,
     password: string
+}
+
+export interface ISignUpInfo extends ISignInInfo {
+    username: string
 }

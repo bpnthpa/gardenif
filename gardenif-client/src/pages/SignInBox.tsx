@@ -1,11 +1,12 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { ISignInInfo } from "../interfaces";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Header from "./Header";
 
 export default function SignInBox() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const navigate = useNavigate();
 
     function handleEmailChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -40,11 +41,14 @@ export default function SignInBox() {
         if (!res.ok) {
             alert(`Sign in failed: ${(await res.json()).message}. Try again!`);
         }
+        else {
+            navigate('/dashboard');
+        }
     }
 
     return (
         <>
-        <Header />
+            <Header />
             <div
                 className="flex flex-1 flex-col justify-center items-center">
                 <h2
