@@ -22,7 +22,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "dev": "node ./node_modules/nodemon/bin/nodemon.js -e ts --exec \"npm run build || exit 1\""
+    "dev": "node ./node_modules/nodemon/bin/nodemon.js -e ts,tsx --exec \"npm run build || exit 1\""
   },
   "eslintConfig": {
     "extends": [
