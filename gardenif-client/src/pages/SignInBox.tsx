@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { EnumUiTypes, IPropsSignInBox, ISignInInfo } from "../interfaces";
 import { Link } from "react-router-dom";
+import Header from "./Header";
 
 export default function SignInBox() {
     const [email, setEmail] = useState('');
@@ -43,6 +44,7 @@ export default function SignInBox() {
 
     return (
         <>
+        <Header />
             <div
                 className="flex flex-1 flex-col justify-center items-center">
                 <h2

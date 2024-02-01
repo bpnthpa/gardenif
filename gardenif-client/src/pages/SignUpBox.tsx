@@ -1,8 +1,8 @@
 'use client'
 
 import { ChangeEvent, FormEvent, useState } from "react"
-import { EnumUiTypes, IPropsSignUpBox } from "../interfaces";
 import { Link } from "react-router-dom";
+import Header from "./Header";
 
 export default function SignUpBox() {
     const [username, setUsername] = useState('');
@@ -34,6 +34,7 @@ export default function SignUpBox() {
 
     return (
         <>
+        <Header/>
             <div
                 className="flex flex-1 flex-col justify-center items-center">
                 <h2

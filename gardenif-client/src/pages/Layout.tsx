@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
+import Header from "./Header";
 
 export function Layout() {
     return (
         <>
+            <Header />
             <h1>Welcome to Gardenif!</h1>
             <ul>
                 <li>
