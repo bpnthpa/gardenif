@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Header from "./Header";
 import { useNavigate } from "react-router-dom";
 import { IDeviceInfo } from "../interfaces";
+import DeviceList from "./DeviceList";
 
 export default function Dashboard() {
 
@@ -34,15 +35,7 @@ export default function Dashboard() {
             <Header />
             <h1>Dashboard</h1>
             <h2>Devices</h2>
-            <ol>
-                {
-                    devices.map(device => {
-                        return (
-                            <li>Name: {device.deviceName} id: {device.deviceId}</li>
-                        )
-                    })
-                }
-            </ol >
+            <DeviceList devices={devices} />
         </>
     )
 }
