@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import { IDeviceInfo } from "../interfaces";
 
 interface IDeviceListProps {
@@ -16,12 +15,10 @@ export default function DeviceList(props: IDeviceListProps) {
             <ol>
                 {
                     devices.map(device => {
-
                         return (
                             <li>
                                 Name: {device.deviceName} id: {device.deviceId}
-                                <button id={device.deviceId} onClick={() => removeDevice(device.deviceId)}>-</button>
-
+                                <button onClick={() => removeDevice(device.deviceId)}>remove</button>
                             </li>
                         )
                     })
