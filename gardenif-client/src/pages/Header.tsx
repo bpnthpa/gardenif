@@ -6,7 +6,6 @@ export default function Header() {
 
     function handleTitleClick(event: React.MouseEvent<HTMLHeadingElement, MouseEvent>): void {
         event.preventDefault();
-        console.log("clicked");
         navigate("/")
     }
 
