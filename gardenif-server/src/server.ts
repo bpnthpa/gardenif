@@ -10,7 +10,6 @@ import bcrypt from "bcrypt";
 import { authorizeUsingAccessToken, generateAccessToken } from "./auth";
 import { createJwtPayload } from "./interfaces/auth";
 import cookieParser from "cookie-parser";
-import bodyParser from "body-parser";
 
 
 
