@@ -12,7 +12,6 @@ console.log(document.cookie);
 console.log(JSON.stringify(stringToKeyValuePair(document.cookie, ";", "="), null, 2));
 
 function App() {
-  const cookies = stringToKeyValuePair(document.cookie, ";", "=");
   return (
     <>
       <BrowserRouter>

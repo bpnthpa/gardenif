@@ -19,6 +19,12 @@ export function Layout() {
                         Sign In
                     </Link>
                 </li>
+                <li>
+                    <Link
+                        to="/dashboard">
+                        Dashboard
+                    </Link>
+                </li>
             </ul>
         </>
     )

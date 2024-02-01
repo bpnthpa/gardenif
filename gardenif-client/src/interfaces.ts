@@ -25,3 +25,8 @@ export interface ISignInInfo {
 export interface ISignUpInfo extends ISignInInfo {
     username: string
 }
+
+export interface IDeviceInfo {
+    deviceId: string,
+    deviceName: string
+}
