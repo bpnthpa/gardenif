@@ -52,6 +52,9 @@ export default function DeviceDashboard() {
         else {
             await fetchDevices();
         }
+        
+        setNewDeviceName('');
+
         return;
     }
 
@@ -120,7 +123,7 @@ export default function DeviceDashboard() {
             <h2>Devices</h2>
             <DeviceList devices={devices} removeDevice={handleRemoveDevice} renameDevice={handleRenameDevice} />
             <form onSubmit={handleSubmitAddDevice}>
-                <label>New device name:
+                <label>Name your new device:
                     <input
                         type="text"
                         placeholder=""

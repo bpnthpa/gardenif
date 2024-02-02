@@ -48,6 +48,10 @@ wsServer.on(
                     }
                     switch (type) {
                         case "update":
+                            /**
+                             * Device data format:
+                             * device_deviceId_update_<timestamp>_<pump>_<soilmoisture>_<waterlevel>_<temperature>_<humidity>
+                             */
                             if (!verifyParameters([
                                 createParameterToVerify(msgParts[3], "number"),
                                 createParameterToVerify(msgParts[4], "number"),
@@ -89,6 +93,11 @@ wsServer.on(
                 else if (from === "user") {
                     switch (type) {
                         case "monitor":
+                            /**
+                             * Expected websocket message format:
+                             * user_<deviceId>_monitor_<accessToken>
+                             * 
+                             **/
                             //validate accessToken
                             const authorizationResult = await authorizeUsingAccessToken(msgParts[3]);
 
