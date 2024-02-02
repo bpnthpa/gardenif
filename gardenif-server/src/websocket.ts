@@ -21,6 +21,8 @@ const deviceMonitoringSocketMap = new Map<WebSocket, string>();
 wsServer.on(
     "connection",
     (socket: WebSocket) => {
+        //console.log(`connected sockets : ${wsServer.clients.size}`)
+
         socket.on(
             "message",
             async (inMsg: string) => {
