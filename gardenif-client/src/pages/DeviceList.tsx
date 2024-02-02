@@ -18,6 +18,11 @@ export default function DeviceList(props: IDeviceListProps) {
         newDeviceName: ''
     });
 
+    const [removeDeviceStates, setRemoveDeviceStates] = useState({
+        enabled: false,
+        id: '',
+        name: ''
+    })
 
     function handleNewNameChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -31,7 +36,12 @@ export default function DeviceList(props: IDeviceListProps) {
     function handleRenameFormSubmit(event: FormEvent<HTMLFormElement>): void {
         event.preventDefault();
         renameDevice(renameStates.deviceIdToRename, renameStates.newDeviceName);
-        setRenameStates({enabled:false, deviceIdToRename:'', newDeviceName:''});
+        setRenameStates({ enabled: false, deviceIdToRename: '', newDeviceName: '' });
+    }
+    function handleRemoveFormSubmit(event: FormEvent<HTMLFormElement>): void {
+        event.preventDefault();
+        removeDevice(removeDeviceStates.id);
+        setRemoveDeviceStates({ enabled: false, id: '', name: '' });
     }
 
 
@@ -65,14 +75,41 @@ export default function DeviceList(props: IDeviceListProps) {
                     <button onClick={() => setRenameStates({ enabled: false, deviceIdToRename: '', newDeviceName: '' })}>Cancel</button>
                 </form>
             </dialog>
+            <dialog open={removeDeviceStates.enabled}>
+                <form method="dialog" onSubmit={handleRemoveFormSubmit}>
+                    <p>Confirm remove device?</p>
+                    <label>
+                        id:
+                        <input
+                            type="text"
+                            required
+                            disabled
+                            placeholder="Device id to remove"
+                            value={removeDeviceStates.id}
+                        />
+                    </label>
+                    <label>
+                        name:
+                        <input
+                            type="text"
+                            required
+                            disabled
+                            placeholder="Device name to remove"
+                            value={removeDeviceStates.name}
+                        />
+                    </label>
+                    <button type="submit">Remove</button>
+                    <button type="button" onClick={() => setRemoveDeviceStates({ enabled: false, id: '', name: '' })}>Cancel</button>
+                </form>
+            </dialog>
             <ol>
                 {
                     devices.map(device => {
                         return (
                             <li>
                                 Name: {device.deviceName} id: {device.deviceId}
-                                <button onClick={() => removeDevice(device.deviceId)}>remove</button>
-                                <button onClick={() => { setRenameStates({ enabled: true, deviceIdToRename: device.deviceId, newDeviceName: '' }) }}>rename</button>
+                                <button onClick={() => setRemoveDeviceStates({ enabled: true, id: device.deviceId, name: device.deviceName })}>remove</button>
+                                <button type="button" onClick={() => { setRenameStates({ enabled: true, deviceIdToRename: device.deviceId, newDeviceName: device.deviceName }) }}>rename</button>
                             </li>
                         )
                     })
