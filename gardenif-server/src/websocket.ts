@@ -50,7 +50,7 @@ wsServer.on(
                         case "update":
                             /**
                              * Device data format:
-                             * device_deviceId_update_<timestamp>_<pump>_<soilmoisture>_<waterlevel>_<temperature>_<humidity>
+                             * device_deviceId_update_<unixtime>_<pump>_<soilmoisture>_<waterlevel>_<temperature>_<humidity>
                              */
                             if (!verifyParameters([
                                 createParameterToVerify(msgParts[3], "number"),
