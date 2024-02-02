@@ -1,5 +1,6 @@
 import { ChangeEvent, FormEvent, useState } from "react";
 import { IDeviceInfo } from "../interfaces";
+import { Link } from "react-router-dom";
 
 interface IDeviceListProps {
     devices: IDeviceInfo[],
@@ -42,6 +43,11 @@ export default function DeviceList(props: IDeviceListProps) {
         event.preventDefault();
         removeDevice(removeDeviceStates.id);
         setRemoveDeviceStates({ enabled: false, id: '', name: '' });
+    }
+
+    function handleMonitorButtonClick(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): void {
+        event.preventDefault();
+
     }
 
 
@@ -110,6 +116,10 @@ export default function DeviceList(props: IDeviceListProps) {
                                 Name: {device.deviceName} id: {device.deviceId}
                                 <button onClick={() => setRemoveDeviceStates({ enabled: true, id: device.deviceId, name: device.deviceName })}>remove</button>
                                 <button type="button" onClick={() => { setRenameStates({ enabled: true, deviceIdToRename: device.deviceId, newDeviceName: device.deviceName }) }}>rename</button>
+
+                                <Link to="device/monitor" state={{ deviceId: device.deviceId }}>
+                                    monitor
+                                </Link>
                             </li>
                         )
                     })

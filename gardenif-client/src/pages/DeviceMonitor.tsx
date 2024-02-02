@@ -1,22 +1,23 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { stringToKeyValuePair } from "../utilities";
 import Header from "./Header";
+import { useLocation } from "react-router-dom";
 
-interface IDeviceMonitorProps {
-    deviceId: string
-}
 
-export default function DeviceMonitor(props: IDeviceMonitorProps) {
+export default function DeviceMonitor() {
 
     const [connectionState, setConnectionState] = useState('');
     const [lastMessage, setLastMessage] = useState('');
-
-    const cookies = stringToKeyValuePair(document.cookie, ";", "=");
-
-    const ws = new WebSocket("ws://localhost:8080");
+    const [accessToken, ] = useState(stringToKeyValuePair(document.cookie, ";", "=").accessToken)
+    const [deviceId, ] = useState(useLocation().state.deviceId);
+    const [ws, ] = useState(new WebSocket("ws://localhost:8080"));
+    console.log(deviceId + ' ' + accessToken);
 
     ws.onopen = (e) => {
         setConnectionState("opened");
+        console.log(`user_${deviceId}_monitor_${accessToken}`)
+        ws.send(`user_${deviceId}_monitor_${accessToken}`);
+
     }
 
     ws.onclose = (e) => {
@@ -36,11 +37,6 @@ export default function DeviceMonitor(props: IDeviceMonitorProps) {
         setLastMessage(e.data);
     }
 
-
-
-
-
-    ws.send(`user_${props.deviceId}_monitor_${cookies.accessToken}`);
 
     return (
         <>

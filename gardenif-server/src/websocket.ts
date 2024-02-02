@@ -99,7 +99,12 @@ wsServer.on(
                              * 
                              **/
                             //validate accessToken
-                            const authorizationResult = await authorizeUsingAccessToken(msgParts[3]);
+                            /**
+                             * make shift workaround*
+                             * accessToken contains _ which is used as array splitter
+                             * so the last elements are joined again using _ as seperator
+                             */
+                            const authorizationResult = await authorizeUsingAccessToken(msgParts.slice(3).join('_'));
 
                             if (!authorizationResult.success) {
                                 socket.send("could not authorize : " + authorizationResult.message);
