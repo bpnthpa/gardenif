@@ -28,7 +28,7 @@ wsServer.on(
             async (inMsg: string) => {
                 //console.log(inMsg.toString());
 
-                const msgParts: string[] = inMsg.toString().split("_");
+                const msgParts: string[] = inMsg.toString().split(";");
                 const from: string = msgParts[0];
                 const id: string = msgParts[1];
                 const type: string = msgParts[2];
@@ -41,6 +41,9 @@ wsServer.on(
                     return;
                 }
                 if (from === "device") {
+
+
+
                     //verify id else close connection, also obtain client id
                     const deviceVerification = await verifyDeviceIdExists(id);
                     if (deviceVerification.result === false) {
