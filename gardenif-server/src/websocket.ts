@@ -80,14 +80,14 @@ wsServer.on(
                                 return;
                             }
 
-                            const timestamp: number = parseInt(msgParts[3]);
+                            const unixtime: number = parseInt(msgParts[3]);
                             const pump: number = parseInt(msgParts[4]);
                             const soilMoisture: number = parseFloat(msgParts[5]);
                             const waterLevel: number = parseFloat(msgParts[6]);
                             const temperature: number = parseFloat(msgParts[7]);
                             const relativeHumidity: number = parseFloat(msgParts[8]);
 
-                            const dataInsertion = await insertDeviceData(createDeviceData(did, timestamp, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
+                            const dataInsertion = await insertDeviceData(createDeviceData(did, unixtime, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
                             if (dataInsertion.error || !dataInsertion.success) {
                                 socket.send("error: " + dataInsertion.message);
                                 //return;
@@ -97,7 +97,7 @@ wsServer.on(
                             Array
                                 .from(deviceMonitoringSocketMap.entries())
                                 .filter((entry) => entry[1] === did)
-                                .forEach((entry) => entry[0].send(msgParts.slice(3).join(';')));
+                                .forEach((entry) => entry[0].send(msgParts.slice(2).join(';')));
                             break;
                         default:
                             socket.send("unknown message type");
