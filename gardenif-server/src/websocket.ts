@@ -34,10 +34,11 @@ wsServer.on(
                 const type: string = msgParts[2];
                 if (!verifyParameters([
                     createParameterToVerify(from, "string"),
-                    createParameterToVerify(token, "uuid"),
+                    createParameterToVerify(token, "string"),
                     createParameterToVerify(type, "string"),
                 ])) {
                     socket.send("invalid parameters");
+                    //socket.close()
                     return;
                 }
                 if (from === "device") {
@@ -52,7 +53,7 @@ wsServer.on(
                     }
 
                     const did = authorizationResult.id!;
-                    //verify id else close connection, also obtain client id
+                    //verify device exists
                     const deviceVerification = await verifyDeviceIdExists(did);
                     if (deviceVerification.result === false) {
                         socket.send("error: " + deviceVerification.message);
@@ -89,14 +90,13 @@ wsServer.on(
                             const dataInsertion = await insertDeviceData(createDeviceData(did, timestamp, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
                             if (dataInsertion.error || !dataInsertion.success) {
                                 socket.send("error: " + dataInsertion.message);
-                                socket.close();
-                                return;
+                                //return;
                             }
 
                             //if client connected through ws, send client new data
                             Array
                                 .from(deviceMonitoringSocketMap.entries())
-                                .filter((entry) => entry[1] === token)
+                                .filter((entry) => entry[1] === did)
                                 .forEach((entry) => entry[0].send(msgParts.slice(3).join(';')));
                             break;
                         default:
