@@ -1,17 +1,12 @@
-'use client'
+import { ChangeEvent, FormEvent, useState } from "react";
+import { ISignInInfo } from "../interfaces";
+import { Link, useNavigate } from "react-router-dom";
+import Header from "./Header";
 
-import { ChangeEvent, FormEvent, useState } from "react"
-import { EnumUiTypes, IPropsSignUpBox } from "./interfaces";
-
-export default function SignUpBox(prop:IPropsSignUpBox) {
-    const [username, setUsername] = useState('');
+export default function SignInBox() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-
-    function handleUsernameChange(event: ChangeEvent<HTMLInputElement>): void {
-        event.preventDefault();
-        setUsername(event.target.value);
-    }
+    const navigate = useNavigate();
 
     function handleEmailChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -23,37 +18,46 @@ export default function SignUpBox(prop:IPropsSignUpBox) {
         setPassword(event.target.value);
     }
 
-
-
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
         //validate username, email, password
-        const res =  await fetch('');
+        const body: ISignInInfo = {
+            email: email,
+            password: password
+        };
+
+        const res = await fetch(
+            'http://localhost:80/api/user/login',
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            }
+        );
+        //console.log(JSON.stringify(await res.json(), null, 2));
+        //console.log(JSON.stringify(body));
+        if (!res.ok) {
+            alert(`Sign in failed: ${(await res.json()).message}. Try again!`);
+        }
+        else {
+            navigate('/dashboard');
+        }
     }
 
     return (
         <>
+            <Header />
             <div
                 className="flex flex-1 flex-col justify-center items-center">
                 <h2
                     className="text-center font-extrabold mb-10">
-                    Create your account
+                    Sign in to your account
                 </h2>
                 <form
                     className="flex flex-col"
                     onSubmit={handleSubmit}>
-                    <label>
-                        Username
-                    </label>
-                    <input
-                        className="rounded invalid:text-gray-500"
-                        type="text"
-                        placeholder=""
-                        required
-                        pattern="^[A-Za-z][A-Za-z0-9_]{7,29}$"
-                        value={username}
-                        onChange={handleUsernameChange}>
-                    </input>
                     <label>Email Address</label>
                     <input
                         className="rounded invalid:text-gray-500"
@@ -78,18 +82,16 @@ export default function SignUpBox(prop:IPropsSignUpBox) {
                     <button
                         className="justify-center rounded bg-blue-500   font-semibold  text-white  hover:bg-blue-600 m-2"
                         type="submit">
-                        Sign up
+                        Sign in
                     </button>
                 </form>
                 <p
                     className="text-center">
-                    Already registered?{' '}
-                    <a
-                        href="#"
-                        onClick={()=>prop.setUi(EnumUiTypes.UI_SIGNIN)}
-                        className="font-semibold text-blue-500 hover:text-blue-600">
-                        Sign in
-                    </a>
+                    Not registered?{' '}
+                    <Link
+                        to="/signup">
+                        Sign Up
+                    </Link>
                 </p>
             </div>
         </>

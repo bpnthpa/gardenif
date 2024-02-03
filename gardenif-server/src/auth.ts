@@ -24,6 +24,10 @@ export function generateAccessToken(payload: IJwtPayload): string {
     return jwt.sign(payload, process.env.JWT_SECRET || randomBytes(10).toString(), { expiresIn: process.env.JWT_EXPIRY || 0 });
 }
 
+export function generateDeviceAccessToken(payload: IJwtPayload): string {
+    return jwt.sign(payload, process.env.JWT_SECRET || randomBytes(10).toString());
+}
+
 
 export async function authorizeUsingAccessToken(accessToken: any): Promise<IAuthorizationResult> {
     if (!verifyParameter(createParameterToVerify(accessToken, "string"))) {
