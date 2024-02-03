@@ -30,11 +30,11 @@ wsServer.on(
 
                 const msgParts: string[] = inMsg.toString().split(";");
                 const from: string = msgParts[0];
-                const id: string = msgParts[1];
+                const token: string = msgParts[1];
                 const type: string = msgParts[2];
                 if (!verifyParameters([
                     createParameterToVerify(from, "string"),
-                    createParameterToVerify(id, "uuid"),
+                    createParameterToVerify(token, "uuid"),
                     createParameterToVerify(type, "string"),
                 ])) {
                     socket.send("invalid parameters");
@@ -42,20 +42,30 @@ wsServer.on(
                 }
                 if (from === "device") {
 
+                    //validate accessToken
+                    const authorizationResult = await authorizeUsingAccessToken(token);
 
+                    if (!authorizationResult.success) {
+                        socket.send("could not authorize : " + authorizationResult.message);
+                        socket.close();
+                        return;
+                    }
 
+                    const did = authorizationResult.id!;
                     //verify id else close connection, also obtain client id
-                    const deviceVerification = await verifyDeviceIdExists(id);
+                    const deviceVerification = await verifyDeviceIdExists(did);
                     if (deviceVerification.result === false) {
                         socket.send("error: " + deviceVerification.message);
                         socket.close();
                         return;
                     }
+
                     switch (type) {
                         case "update":
                             /**
                              * Device data format:
                              * device_deviceId_update_<unixtime>_<pump>_<soilmoisture>_<waterlevel>_<temperature>_<humidity>
+                             * device;<deviceAccessToken>;update;<unixtime>;<pump>;<soilmoisture>;<waterlevel>;<temperature>;<humidity>
                              */
                             if (!verifyParameters([
                                 createParameterToVerify(msgParts[3], "number"),
@@ -76,7 +86,7 @@ wsServer.on(
                             const temperature: number = parseFloat(msgParts[7]);
                             const relativeHumidity: number = parseFloat(msgParts[8]);
 
-                            const dataInsertion = await insertDeviceData(createDeviceData(id, timestamp, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
+                            const dataInsertion = await insertDeviceData(createDeviceData(did, timestamp, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
                             if (dataInsertion.error || !dataInsertion.success) {
                                 socket.send("error: " + dataInsertion.message);
                                 socket.close();
@@ -86,8 +96,8 @@ wsServer.on(
                             //if client connected through ws, send client new data
                             Array
                                 .from(deviceMonitoringSocketMap.entries())
-                                .filter((entry) => entry[1] === id)
-                                .forEach((entry) => entry[0].send(inMsg.toString()));
+                                .filter((entry) => entry[1] === token)
+                                .forEach((entry) => entry[0].send(msgParts.slice(3).join(';')));
                             break;
                         default:
                             socket.send("unknown message type");
@@ -99,17 +109,11 @@ wsServer.on(
                     switch (type) {
                         case "monitor":
                             /**
-                             * Expected websocket message format:
-                             * user_<deviceId>_monitor_<accessToken>
-                             * 
+                             * Expected websocket message format:                             * 
+                             * user;<accessToken>;monitor;<deviceId>
                              **/
                             //validate accessToken
-                            /**
-                             * make shift workaround*
-                             * accessToken contains _ which is used as array splitter
-                             * so the last elements are joined again using _ as seperator
-                             */
-                            const authorizationResult = await authorizeUsingAccessToken(msgParts.slice(3).join('_'));
+                            const authorizationResult = await authorizeUsingAccessToken(token);
 
                             if (!authorizationResult.success) {
                                 socket.send("could not authorize : " + authorizationResult.message);
@@ -117,9 +121,10 @@ wsServer.on(
                                 return;
                             }
                             const uid = authorizationResult.id!;
+                            const did = msgParts[3];
 
                             //verify device belongs to user
-                            const deviceBelongsToUserVerificationResult = await verifyDeviceBelongsToUser(id, uid);
+                            const deviceBelongsToUserVerificationResult = await verifyDeviceBelongsToUser(did, uid);
                             if (deviceBelongsToUserVerificationResult.result === false) {
                                 socket.send(deviceBelongsToUserVerificationResult.message);
                                 socket.close();
@@ -127,7 +132,7 @@ wsServer.on(
                             }
 
                             //set as device monitoring socket
-                            deviceMonitoringSocketMap.set(socket, id);
+                            deviceMonitoringSocketMap.set(socket, did);
                             break;
                         default:
                             socket.send("unrecognized message type");
