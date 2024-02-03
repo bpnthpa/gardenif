@@ -15,9 +15,8 @@ export default function DeviceMonitor() {
 
     ws.onopen = (e) => {
         setConnectionState("opened");
-        console.log(`user_${deviceId}_monitor_${accessToken}`)
-        ws.send(`user_${deviceId}_monitor_${accessToken}`);
-
+        ws.send(`user;${accessToken};monitor;${deviceId}`);
+        //console.log(`user;${accessToken}_monitor_${deviceId}`)
     }
 
     ws.onclose = (e) => {
@@ -34,11 +33,12 @@ export default function DeviceMonitor() {
          * user_<deviceId>_monitor_<accessToken>
          * otherwise error message and connection closed
          */
+        setLastMessage(e.data.toString());
         const msgParts: string[] = e.data.toString().split("_");
         const from: string = msgParts[0];
         const id: string = msgParts[1];
         const type: string = msgParts[2];
-        
+
     }
 
 

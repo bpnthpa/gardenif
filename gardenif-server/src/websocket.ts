@@ -120,6 +120,13 @@ wsServer.on(
                                 socket.close();
                                 return;
                             }
+
+                            if (!verifyParameter(createParameterToVerify(msgParts[3], "string"))) {
+
+                                socket.send("invalid parameters: deviceId");
+                                return;
+                            }
+
                             const uid = authorizationResult.id!;
                             const did = msgParts[3];
 
