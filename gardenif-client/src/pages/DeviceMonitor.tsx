@@ -8,9 +8,9 @@ export default function DeviceMonitor() {
 
     const [connectionState, setConnectionState] = useState('');
     const [lastMessage, setLastMessage] = useState('');
-    const [accessToken, ] = useState(stringToKeyValuePair(document.cookie, ";", "=").accessToken)
-    const [deviceId, ] = useState(useLocation().state.deviceId);
-    const [ws, ] = useState(new WebSocket("ws://localhost:8080"));
+    const [accessToken,] = useState(stringToKeyValuePair(document.cookie, ";", "=").accessToken)
+    const [deviceId,] = useState(useLocation().state.deviceId);
+    const [ws,] = useState(new WebSocket("ws://localhost:8080"));
     console.log(deviceId + ' ' + accessToken);
 
     ws.onopen = (e) => {
@@ -34,7 +34,11 @@ export default function DeviceMonitor() {
          * user_<deviceId>_monitor_<accessToken>
          * otherwise error message and connection closed
          */
-        setLastMessage(e.data);
+        const msgParts: string[] = e.data.toString().split("_");
+        const from: string = msgParts[0];
+        const id: string = msgParts[1];
+        const type: string = msgParts[2];
+        
     }
 
 

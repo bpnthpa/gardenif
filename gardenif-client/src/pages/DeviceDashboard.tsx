@@ -18,7 +18,7 @@ export default function DeviceDashboard() {
                 alert('Unauthorized. Login again!');
                 navigate('/signin');
             }
-            else { alert(`Something went wrong! : ${(await res.json()).message}. Try again!`); }
+            else { alert(`Something went wrong! : ${(await res.json()).message}. Try refreshing page!`); }
         }
         else {
             setDevices((await res.json()).devices);

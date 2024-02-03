@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useState } from "react";
+import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { IDeviceInfo } from "../interfaces";
 import { Link } from "react-router-dom";
 
@@ -25,6 +25,14 @@ export default function DeviceList(props: IDeviceListProps) {
         name: ''
     })
 
+    const [deviceTokenState, setDeviceTokenState] = useState({
+        enabled: false,
+        id: '',
+        deviceToken: ''
+    });
+
+
+
     function handleNewNameChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
         setRenameStates({
@@ -45,15 +53,43 @@ export default function DeviceList(props: IDeviceListProps) {
         setRemoveDeviceStates({ enabled: false, id: '', name: '' });
     }
 
-    function handleMonitorButtonClick(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): void {
-        event.preventDefault();
 
+
+    async function fetchTokenForDevice() {
+        const body = {
+            deviceId: deviceTokenState.id
+        }
+        const res = await fetch(
+            'http://localhost:80/api/user/device/token',
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(body)
+            }
+        );
+        if (!res.ok) {
+            if (res.status === 401) {
+                alert('Unauthorized');
+            }
+            else { alert(`Something went wrong! : ${(await res.json()).message}. Try again!`); }
+        }
+        setDeviceTokenState({ ...deviceTokenState, deviceToken: (await res.json()).deviceAccessToken });
     }
+
+    useEffect(
+        () => {
+            if (deviceTokenState.enabled) fetchTokenForDevice();
+        },
+        [deviceTokenState.enabled]
+    );
+
 
 
     return (
         <>
-            <dialog open={renameStates.enabled}>
+            {renameStates.enabled ? <dialog open={renameStates.enabled}>
                 <form method="dialog" onSubmit={handleRenameFormSubmit}>
                     <label>
                         Device id:
@@ -80,8 +116,8 @@ export default function DeviceList(props: IDeviceListProps) {
                     <button type="submit">Rename</button>
                     <button onClick={() => setRenameStates({ enabled: false, deviceIdToRename: '', newDeviceName: '' })}>Cancel</button>
                 </form>
-            </dialog>
-            <dialog open={removeDeviceStates.enabled}>
+            </dialog> : <></>}
+            {removeDeviceStates.enabled ? <dialog open={removeDeviceStates.enabled}>
                 <form method="dialog" onSubmit={handleRemoveFormSubmit}>
                     <p>Confirm remove device?</p>
                     <label>
@@ -107,18 +143,30 @@ export default function DeviceList(props: IDeviceListProps) {
                     <button type="submit">Remove</button>
                     <button type="button" onClick={() => setRemoveDeviceStates({ enabled: false, id: '', name: '' })}>Cancel</button>
                 </form>
-            </dialog>
+            </dialog> : <></>}
+
+            {
+                //generate device token dialog
+                deviceTokenState.enabled ?
+                    <dialog open={deviceTokenState.enabled}>
+                        <p>Please don't share this token:</p>
+                        <p>{deviceTokenState.deviceToken}</p>
+                        <button type="button" onClick={() => setDeviceTokenState({ enabled: false, id: '', deviceToken: '' })}>Done</button>
+                    </dialog>
+                    : <></>
+            }
             <ol>
                 {
                     devices.map(device => {
                         return (
                             <li>
                                 Name: {device.deviceName} id: {device.deviceId}
+
+                                <button onClick={() => setDeviceTokenState({ enabled: true, id: device.deviceId, deviceToken: '' })}>Generate Token</button>
                                 <button onClick={() => setRemoveDeviceStates({ enabled: true, id: device.deviceId, name: device.deviceName })}>remove</button>
                                 <button type="button" onClick={() => { setRenameStates({ enabled: true, deviceIdToRename: device.deviceId, newDeviceName: device.deviceName }) }}>rename</button>
-
                                 <Link to="device/monitor" state={{ deviceId: device.deviceId }}>
-                                    monitor
+                                    <button>monitor</button>
                                 </Link>
                             </li>
                         )

@@ -3,11 +3,11 @@ import express, { Express, NextFunction, Request, Response, query } from "expres
 import "./websocket";
 import { verifyParameter, verifyParameters } from "./utilities";
 import { createParameterToVerify } from "./interfaces/utilities";
-import { createNewDeviceForUser, getRowsWithValueInColumnOfTable, insertUser, queryDatabase, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
+import { createNewDeviceForUser, getRowsWithValueInColumnOfTable, insertUser, queryDatabase, verifyDeviceBelongsToUser, verifyUniqueValueExistsInColumnOfTable, verifyValueExistsInColumnOfTable } from "./database";
 import { DeviceModel, IQueryResult, UserModel, createUserData } from "./interfaces/database";
 import validator from "validator";
 import bcrypt from "bcrypt";
-import { authorizeUsingAccessToken, generateAccessToken } from "./auth";
+import { authorizeUsingAccessToken, generateAccessToken, generateDeviceAccessToken } from "./auth";
 import { createJwtPayload } from "./interfaces/auth";
 import cookieParser from "cookie-parser";
 
@@ -290,7 +290,7 @@ app.post(
             }
             const userId = authorizationResult.id!;
 
-            //check device exists
+            //verify parameters
             const { deviceId, devicename } = inRequest.body;
             if (!verifyParameters([
                 createParameterToVerify(deviceId, "uuid"),
@@ -299,7 +299,7 @@ app.post(
                 return inResponse.status(400).json({ message: "invalid parameters" });
             }
 
-            //remove device
+            //remove device (also verifies device exists)
             const renameResult = await queryDatabase(
                 "UPDATE devices SET name = (?)  WHERE id = (?) AND user = (?);",
                 [devicename, deviceId, userId]
@@ -311,6 +311,48 @@ app.post(
             }
 
             return inResponse.status(200).json({ message: `rows renamed successfully: ${renameResult.result["affectedRows"]}` })
+
+        }
+        catch (err) {
+            console.log(err);
+            return inResponse.status(500).json({ message: "something went wrong! unknown state" });
+        }
+    }
+);
+
+app.post(
+    "/api/user/device/token",
+    async (inRequest: Request, inResponse: Response) => {
+        try {
+            //validate tokens
+            const authorizationResult = await authorizeUsingAccessToken(inRequest.cookies.accessToken);
+            if (!authorizationResult.success) {
+                return inResponse.status(401).json({ message: authorizationResult.message });
+            }
+            const userId = authorizationResult.id!;
+
+            //verify parameters
+            const { deviceId } = inRequest.body;
+            if (!verifyParameters([
+                createParameterToVerify(deviceId, "uuid"),
+            ])) {
+                return inResponse.status(400).json({ message: "invalid parameters" });
+            }
+
+            //verify device belongs to user
+            const deviceBelongsToUserVerificationResult = await verifyDeviceBelongsToUser(deviceId, userId);
+            if (deviceBelongsToUserVerificationResult.result === false) {
+                return inResponse.status(401).json({ message: "device belongs to user verification failed" });
+            }
+
+            //generate device access token
+            try {
+                const deviceAccessToken = generateDeviceAccessToken(createJwtPayload(deviceId));
+                return inResponse.status(200).json({ deviceAccessToken: deviceAccessToken });
+            }
+            catch (e) {
+                return inResponse.status(500).json({ message: "could not generate access token" });
+            }
 
         }
         catch (err) {
