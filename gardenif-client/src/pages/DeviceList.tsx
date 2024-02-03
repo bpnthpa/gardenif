@@ -78,14 +78,11 @@ export default function DeviceList(props: IDeviceListProps) {
         setDeviceTokenState({ ...deviceTokenState, deviceToken: (await res.json()).deviceAccessToken });
     }
 
-    useEffect(
-        () => {
-            if (deviceTokenState.enabled) fetchTokenForDevice();
-        },
-        [deviceTokenState.enabled]
-    );
 
-
+    async function handleGenerateDeviceTokenFormSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        await fetchTokenForDevice();
+    }
 
     return (
         <>
@@ -148,10 +145,13 @@ export default function DeviceList(props: IDeviceListProps) {
             {
                 //generate device token dialog
                 deviceTokenState.enabled ?
-                    <dialog open={deviceTokenState.enabled}>
-                        <p>Please don't share this token:</p>
-                        <p>{deviceTokenState.deviceToken}</p>
-                        <button type="button" onClick={() => setDeviceTokenState({ enabled: false, id: '', deviceToken: '' })}>Done</button>
+                    <dialog open={deviceTokenState.enabled} >
+                        <form method="dialog" onSubmit={handleGenerateDeviceTokenFormSubmit}>
+                            <p>Please don't share generated token:</p>
+                            <textarea value={deviceTokenState.deviceToken} />
+                            <button>Generate</button>
+                            <button type="button" onClick={() => setDeviceTokenState({ enabled: false, id: '', deviceToken: '' })}>Close</button>
+                        </form>
                     </dialog>
                     : <></>
             }
