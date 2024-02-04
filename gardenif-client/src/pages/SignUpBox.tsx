@@ -38,7 +38,7 @@ export default function SignUpBox() {
         };
 
         const res = await fetch(
-            'http://localhost:80/api/user/register',
+            `${process.env.REACT_APP_API_URL}/api/user/register`,
             {
                 method: "POST",
                 headers: {
