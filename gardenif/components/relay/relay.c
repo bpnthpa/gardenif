@@ -63,3 +63,12 @@ esp_err_t relay_read(relay_handle_t relay_handle, uint8_t *level)
     *level = gpio_get_level(relay_handle->pin);
     return ret;
 }
+
+esp_err_t relay_init(relay_config_t *relay_conf, relay_handle_t *relay_handle)
+{
+    return relay_new(relay_conf, relay_handle);
+}
+esp_err_t relay_deinit(relay_handle_t relay_handle)
+{
+    return relay_del(relay_handle);
+}

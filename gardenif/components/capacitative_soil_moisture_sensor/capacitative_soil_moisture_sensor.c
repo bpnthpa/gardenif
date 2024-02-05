@@ -12,7 +12,7 @@
         }                                            \
     }
 
-const char *TAG = "CSMS";
+static const char *TAG = "CSMS";
 
 esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
 {

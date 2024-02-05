@@ -33,7 +33,7 @@
             }                           \
         }                               \
     }
-const char *TAG = "dht22";
+static const char *TAG = "dht22";
 int max_count = 100000;
 int64_t lastReadingTimeUs = -2 * 1000 * 1000; // never read
 dht22_data_t lastReading = {0, 0};
