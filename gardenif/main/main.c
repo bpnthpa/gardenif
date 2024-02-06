@@ -22,6 +22,13 @@
             goto label;                      \
     }
 
+#define ESP_CHECK_OR_ERROR(func) \
+    {                            \
+        ret = func;              \
+        if (ret != ESP_OK)       \
+            goto error;          \
+    }
+
 /**
  * Gardenif
  * Components:
@@ -82,11 +89,11 @@ void app_main(void)
         // data format
         // device;<token>;update;<unixtime>;<pump>;<soilmoisture>;<waterlevel>;<temperature>;<humidity>
 
-        clock_get_unixtime(&clock_data);
-        relay_read(relay_handle, &relay_data);
-        csms_read(&csms_handle, &csms_data);
-        wls_read(&wls_handle, &wls_data);
-        dht22_read(&dht22_handle, &dht22_data);
+        ESP_CHECK_OR_ERROR(clock_get_unixtime(&clock_data));
+        ESP_CHECK_OR_ERROR(relay_read(relay_handle, &relay_data));
+        ESP_CHECK_OR_ERROR(csms_read(&csms_handle, &csms_data));
+        ESP_CHECK_OR_ERROR(wls_read(&wls_handle, &wls_data));
+        ESP_CHECK_OR_ERROR(dht22_read(&dht22_handle, &dht22_data));
 
         /*sprintf(
             msg,

@@ -369,6 +369,7 @@ app.get('*', (req, res) => {
 
 app.listen(
     80,
+    process.env.SERVER_HOST || "localhost",
     () => {
         console.log("Gardenif server ready");
     }
