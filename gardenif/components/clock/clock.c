@@ -35,7 +35,6 @@ esp_err_t clock_init(void)
     ESP_SETRET_CHECK_LOG_GOTOERROR(esp_netif_sntp_sync_wait(pdMS_TO_TICKS(10000)), "sntp sync wait failed, failed update within 10s timeout");
 
 error:
-    ESP_LOGE(TAG, "clock_init had some errors");
     return ret;
 }
 
