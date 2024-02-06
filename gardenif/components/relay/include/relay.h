@@ -14,6 +14,7 @@ extern "C"
     } relay_config_t;
 
     typedef struct relay_impl_s *relay_handle_t;
+    typedef uint8_t relay_data_t;
 
     esp_err_t relay_new(relay_config_t *relay_conf, relay_handle_t *relay_handle);
     esp_err_t relay_del(relay_handle_t relay_handle);

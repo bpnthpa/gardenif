@@ -9,10 +9,15 @@ extern "C"
 
 #define CLOCK_DEFAULT_NTP_SERVER CONFIG_ESP_CLOCK_NTP_SERVER
 
-    typedef struct clock_time_s clock_time_t;
+    struct clock_data_s
+    {
+        long int unixtime;
+        struct timeval tv;
+    };
+    typedef struct clock_data_s clock_data_t;
 
     esp_err_t clock_init(void);
-    esp_err_t clock_get_unixtime(clock_time_t *);
+    esp_err_t clock_get_unixtime(clock_data_t *);
 
 #ifdef __cplusplus
 }

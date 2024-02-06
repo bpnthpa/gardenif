@@ -27,12 +27,6 @@
 
 static const char *TAG = "CLOCK";
 
-struct clock_time_s
-{
-    long int unixtime;
-    struct timeval tv;
-};
-
 esp_err_t clock_init(void)
 {
     esp_err_t ret;
@@ -45,18 +39,18 @@ error:
     return ret;
 }
 
-esp_err_t clock_get_unixtime(clock_time_t *clock_time)
+esp_err_t clock_get_unixtime(clock_data_t *clock_data)
 {
     esp_err_t ret = ESP_OK;
 
-    if (gettimeofday(&(clock_time->tv), NULL) == -1)
+    if (gettimeofday(&(clock_data->tv), NULL) == -1)
     {
         ESP_LOGE(TAG, "gettimeofday failed");
         ret = ESP_FAIL;
         goto error;
     }
 
-    clock_time->unixtime = (clock_time->tv).tv_sec;
+    clock_data->unixtime = (clock_data->tv).tv_sec;
 
 error:
     return ret;
