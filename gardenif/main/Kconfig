@@ -37,6 +37,11 @@ menu "Gardenif Configuration"
         help
             Set the Maximum retry to avoid station reconnecting to the AP unlimited when the AP is really inexistent.
 
+    config ESP_CLOCK_NTP_SERVER
+        string "NTP server"
+        default "pool.ntp.org"
+        help
+            Set the ntp server to sync the clock with
 
     choice ESP_WIFI_SAE_MODE
         prompt "WPA3 SAE mode selection"
