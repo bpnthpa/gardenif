@@ -23,7 +23,8 @@ export interface ISignInInfo {
 }
 
 export interface ISignUpInfo extends ISignInInfo {
-    username: string
+    username: string,
+    inviteCode: string
 }
 
 export interface IDeviceInfo {

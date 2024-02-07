@@ -15,6 +15,7 @@ import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 dotenv.config();
 
+console.log(process.env.NODE_ENV || "undefined");
 
 const app: Express = express();
 
@@ -54,12 +55,13 @@ app.post(
     "/api/user/register",
     async (inRequest: Request, inResponse: Response) => {
         try {
-            let { username, email, password } = inRequest.body;
+            let { username, email, password, inviteCode } = inRequest.body;
             //validate username email password
             if (!verifyParameters([
                 createParameterToVerify(username, "username"),
                 createParameterToVerify(email, "email"),
-                createParameterToVerify(password, "password")
+                createParameterToVerify(password, "password"),
+                createParameterToVerify(inviteCode, "string")
             ])) return inResponse.status(400).json({ message: "invalid parameters" });
 
             email = validator.normalizeEmail(email);

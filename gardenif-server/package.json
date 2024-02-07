@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": " npx tsc",
+    "start": "set NODE_ENV=production && node ./dist/server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node ./node_modules/nodemon/bin/nodemon.js -e ts --exec \"npx tsc && node ./dist/server.js || exit 1\""
   },
