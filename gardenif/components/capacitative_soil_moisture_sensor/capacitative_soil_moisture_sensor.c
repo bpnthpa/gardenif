@@ -2,6 +2,10 @@
 #include "esp_log.h"
 #include "capacitative_soil_moisture_sensor.h"
 
+#include "shareables.h"
+// shared in shareables
+//adc_oneshot_unit_handle_t adc_oneshot_unit_handle_array[NUM_ADC_UNIT];
+
 #define ESP_ERR_CHECK_LOG_GOTO(func, message, label) \
     {                                                \
         ret = func;                                  \
@@ -12,7 +16,7 @@
         }                                            \
     }
 
-const char *TAG = "CSMS";
+static const char *TAG = "CSMS";
 
 esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
 {
@@ -27,8 +31,24 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
         .unit_id = unit_id,
         .ulp_mode = ADC_ULP_MODE_DISABLE,
     };
+
     adc_oneshot_unit_handle_t adc_handle;
-    ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_new_unit(&init_cfg, &adc_handle), "adc_oneshot_new_unit", error);
+
+    ret = adc_oneshot_new_unit(&init_cfg, &adc_handle);
+    if (ret != ESP_OK)
+    {
+        if (ret == ESP_ERR_NOT_FOUND)
+        {
+            ESP_LOGW(TAG, "adc unit was previously initialized!. Skipping to channel configuration");
+            adc_handle = adc_oneshot_unit_handle_array[unit_id];
+        }
+        else
+            ESP_ERR_CHECK_LOG_GOTO(ret, "adc_oneshot_new_unit", error);
+    }
+    else
+    {
+        adc_oneshot_unit_handle_array[unit_id] = adc_handle;
+    }
 
     // ESP_LOGI(TAG,|);
     adc_oneshot_chan_cfg_t chan_cfg = {

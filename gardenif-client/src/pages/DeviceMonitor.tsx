@@ -83,7 +83,7 @@ export default function DeviceMonitor() {
             <Header />
             <p>{`Connection state : ${connectionState}`}</p>
             <p>Sensor Data:
-                <p>unixtime:{' '} {deviceSensorData.unixtime}</p>
+                <p>unixtime:{' '} {new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</p>
                 <p> pump: {' '}{deviceSensorData.pump}</p>
                 <p> soilMoisture:{' '} {deviceSensorData.soilMoisture}</p>
                 <p> waterLevel:{' '} {deviceSensorData.waterLevel}</p>

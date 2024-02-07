@@ -86,12 +86,13 @@ wsServer.on(
                             const waterLevel: number = parseFloat(msgParts[6]);
                             const temperature: number = parseFloat(msgParts[7]);
                             const relativeHumidity: number = parseFloat(msgParts[8]);
-
-                            const dataInsertion = await insertDeviceData(createDeviceData(did, unixtime, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
+                            
+                            /** disable data save*/
+                            /*const dataInsertion = await insertDeviceData(createDeviceData(did, unixtime, pump, soilMoisture, waterLevel, temperature, relativeHumidity));
                             if (dataInsertion.error || !dataInsertion.success) {
                                 socket.send("error: " + dataInsertion.message);
                                 //return;
-                            }
+                            }*/
 
                             //if client connected through ws, send client new data
                             Array
