@@ -1,4 +1,4 @@
-import { ChangeEvent, FormEvent, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useState } from "react";
 import { IDeviceInfo } from "../interfaces";
 import { Link } from "react-router-dom";
 

@@ -1,24 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { stringToKeyValuePair } from "../utilities";
 import Header from "./Header";
 import { useLocation } from "react-router-dom";
 
-interface IDeviceData {
-    timestamp: number;
-    pump: number;
-    soilMoisture: number;
-    waterLevel: number;
-    temperature: number;
-    relativeHumidity: number;
-}
-
-
-
-
 export default function DeviceMonitor() {
 
     const [connectionState, setConnectionState] = useState('');
-    const [lastMessage, setLastMessage] = useState('');
     const [accessToken,] = useState(stringToKeyValuePair(document.cookie, ";", "=").accessToken)
     const [deviceId,] = useState(useLocation().state.deviceId);
     const [deviceSensorData, setDeviceSensorData] = useState({
@@ -53,7 +40,6 @@ export default function DeviceMonitor() {
          * user_<deviceId>_monitor_<accessToken>
          * otherwise error message and connection closed
          */
-        setLastMessage(e.data.toString());
         const msgParts: string[] = e.data.toString().split(";");
         const type: string = msgParts[0];
         if (type === "update") {
