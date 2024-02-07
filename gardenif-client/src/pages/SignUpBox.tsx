@@ -6,9 +6,12 @@ import Header from "./Header";
 import { ISignUpInfo } from "../interfaces";
 
 export default function SignUpBox() {
+
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [inviteCode, setInviteCode] = useState('');
+
     const navigate = useNavigate();
 
     function handleUsernameChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -26,6 +29,11 @@ export default function SignUpBox() {
         setPassword(event.target.value);
     }
 
+    function handleInviteCodeChange(event: ChangeEvent<HTMLInputElement>): void {
+        event.preventDefault();
+        setInviteCode(event.target.value);
+    }
+
 
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -34,7 +42,8 @@ export default function SignUpBox() {
         const body: ISignUpInfo = {
             username: username,
             email: email,
-            password: password
+            password: password,
+            inviteCode: inviteCode
         };
 
         const res = await fetch(
@@ -102,6 +111,18 @@ export default function SignUpBox() {
                         minLength={8}
                         value={password}
                         onChange={handlePasswordChange}
+                    />
+                    <label>
+                        Invite Code:
+                    </label>
+                    <input
+                        className="rounded invalid:text-gray-500"
+                        type="password"
+                        placeholder=""
+                        required
+                        minLength={8}
+                        value={inviteCode}
+                        onChange={handleInviteCodeChange}
                     />
                     <button
                         className="justify-center rounded bg-blue-500   font-semibold  text-white  hover:bg-blue-600 m-2"
