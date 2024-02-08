@@ -65,8 +65,8 @@ app.post(
             ])) return inResponse.status(400).json({ message: "invalid parameters" });
 
             //check invite code
-            if(inviteCode !== process.env.INVITE_CODE){
-                return inResponse.status(401).json({message: "You were not invited!"});
+            if (inviteCode !== process.env.INVITE_CODE) {
+                return inResponse.status(401).json({ message: "You were not invited!" });
             }
 
 
@@ -377,8 +377,8 @@ app.get('*', (req, res) => {
 });
 
 app.listen(
-    80,
-    process.env.SERVER_HOST || "localhost",
+    parseInt(process.env.SERVER_PORT!),
+    process.env.SERVER_HOST!,
     () => {
         console.log("Gardenif server ready");
     }
