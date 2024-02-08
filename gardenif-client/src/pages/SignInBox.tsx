@@ -27,7 +27,7 @@ export default function SignInBox() {
         };
 
         const res = await fetch(
-            `${process.env.REACT_APP_API_URL}/api/user/login`,
+            `api/user/login`,
             {
                 method: "POST",
                 headers: {

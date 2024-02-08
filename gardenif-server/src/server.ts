@@ -13,6 +13,8 @@ import cookieParser from "cookie-parser";
 
 
 import dotenv from "dotenv";
+import helmet from "helmet";
+import nocache from "nocache";
 dotenv.config();
 
 console.log(process.env.NODE_ENV || "undefined");
@@ -21,6 +23,8 @@ const app: Express = express();
 
 app.use(express.json());
 app.use(cookieParser());
+app.use(helmet());
+app.use(nocache());
 app.use(
     "/",
     express.static(
@@ -375,6 +379,8 @@ app.post(
 app.get('*', (req, res) => {
     res.sendFile(path.join(__dirname + '../../../gardenif-client/build/index.html'));
 });
+
+
 
 app.listen(
     parseInt(process.env.SERVER_PORT!),

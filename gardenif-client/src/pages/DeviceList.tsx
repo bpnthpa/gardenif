@@ -60,7 +60,7 @@ export default function DeviceList(props: IDeviceListProps) {
             deviceId: deviceTokenState.id
         }
         const res = await fetch(
-            `${process.env.REACT_APP_API_URL}/api/user/device/token`,
+            `api/user/device/token`,
             {
                 method: "POST",
                 headers: {

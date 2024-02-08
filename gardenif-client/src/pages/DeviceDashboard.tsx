@@ -12,7 +12,7 @@ export default function DeviceDashboard() {
 
     async function fetchDevices() {
         const res = await fetch(
-            `${process.env.REACT_APP_API_URL}/api/user/devices`);
+            `api/user/devices`);
         if (!res.ok) {
             if (res.status === 401) {
                 alert('Unauthorized. Login again!');
@@ -33,7 +33,7 @@ export default function DeviceDashboard() {
             devicename: newDeviceName
         }
         const res = await fetch(
-            `${process.env.REACT_APP_API_URL}/api/user/device/add`,
+            `api/user/device/add`,
             {
                 method: "POST",
                 headers: {
@@ -63,7 +63,7 @@ export default function DeviceDashboard() {
             deviceId: deviceId
         }
         const res = await fetch(
-            `${process.env.REACT_APP_API_URL}/api/user/device/remove`,
+            `api/user/device/remove`,
             {
                 method: "DELETE",
                 headers: {
@@ -91,7 +91,7 @@ export default function DeviceDashboard() {
             devicename: devicename
         }
         const res = await fetch(
-            `${process.env.REACT_APP_API_URL}/api/user/device/rename`,
+            `api/user/device/rename`,
             {
                 method: "POST",
                 headers: {
