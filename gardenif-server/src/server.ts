@@ -64,6 +64,12 @@ app.post(
                 createParameterToVerify(inviteCode, "string")
             ])) return inResponse.status(400).json({ message: "invalid parameters" });
 
+            //check invite code
+            if(inviteCode !== process.env.INVITE_CODE){
+                return inResponse.status(401).json({message: "You were not invited!"});
+            }
+
+
             email = validator.normalizeEmail(email);
 
             //check if user email already exists
@@ -75,6 +81,7 @@ app.post(
             const usernameExistsVerificationResult = await verifyValueExistsInColumnOfTable(username, "username", "users");
             if (usernameExistsVerificationResult.error) return inResponse.status(500).json({ message: "error during username verification" });
             if (usernameExistsVerificationResult.success) return inResponse.status(400).json({ message: "username already exists" });
+
 
             let salt: string;
             let hashedPassword: string;
