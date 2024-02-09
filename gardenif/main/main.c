@@ -143,6 +143,11 @@ void app_main(void)
     ESP_CHECK_GOTO_ON_ERROR(clock_init(), error);
     clock_data_t clock_data;
 
+
+
+
+
+
     ws_client_handle_t ws_client_handle;
     ESP_CHECK_GOTO_ON_ERROR(websocket_client_start(CONFIG_WEBSOCKET_URI, ws_event_handler, (void *)0, &ws_client_handle), error);
 
