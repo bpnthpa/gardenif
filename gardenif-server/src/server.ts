@@ -23,13 +23,13 @@ const app: Express = express();
 
 app.use(express.json());
 app.use(cookieParser());
-app.use(helmet({
+app.use(helmet(/*{
     contentSecurityPolicy:{
         directives: {
-            "default-src":["'self'", `ws://${process.env.SERVER_HOST}:${process.env.WS_PORT}`]
+            "default-src":["'self'", `ws://${process.env.WS_PATH}:${process.env.WS_PORT}`, `wss://${process.env.WS_PATH}:${process.env.WS_PORT}`]
         }
     }
-}));
+}*/));
 app.use(nocache());
 app.use(
     "/",
