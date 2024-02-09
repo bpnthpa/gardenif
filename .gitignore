@@ -36,3 +36,4 @@
 deployment
 
 *.sh
+gardenif-client/.env
