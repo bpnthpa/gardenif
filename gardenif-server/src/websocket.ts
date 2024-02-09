@@ -12,7 +12,7 @@ dotenv.config();
 export const wsServer = new WebSocket.Server(
     { port: parseInt(process.env.WS_PORT || "") },
     function (): void {
-        console.log("Gardenif websocket server ready");
+        console.log("Gardenif websocket server ready at port: ",process.env.WS_PORT );
     }
 );
 
