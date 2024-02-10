@@ -17,7 +17,8 @@ export default function DeviceMonitor() {
         relativeHumidity: 0
     });
 
-    const [ws,] = useState(new WebSocket(process.env.REACT_APP_WS_URL || ''));
+
+    const [ws,] = useState(new WebSocket(`ws://${window.location.hostname}:${process.env.REACT_APP_WS_PORT}/ws/`));
     //console.log(deviceId + ' ' + accessToken);
 
     ws.onopen = (e) => {

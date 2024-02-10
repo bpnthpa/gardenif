@@ -23,13 +23,24 @@ const app: Express = express();
 
 app.use(express.json());
 app.use(cookieParser());
-app.use(helmet(/*{
+if (process.env.NODE_ENV === "development") {
+    app.use(helmet({
+        contentSecurityPolicy: {
+            directives: {
+                "connect-src": ["'self'", `ws://localhost:${process.env.WS_PORT}`]
+            }
+        }
+    }));
+}
+else app.use(helmet(/*{
     contentSecurityPolicy:{
         directives: {
-            "default-src":["'self'", `ws://${process.env.WS_PATH}:${process.env.WS_PORT}`, `wss://${process.env.WS_PATH}:${process.env.WS_PORT}`]
+            "connect-src":["'self'", `ws://\*.${process.env.WS_PATH}}`]
         }
-    }
-}*/));
+        }
+    } */));
+
+
 app.use(nocache());
 app.use(
     "/",
