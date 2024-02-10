@@ -17,8 +17,9 @@ export default function DeviceMonitor() {
         relativeHumidity: 0
     });
 
-    useEffect(() => {
-        const ws = new WebSocket(`ws://${window.location.hostname}:${process.env.REACT_APP_WS_PORT}/ws/`);
+    function connect() {
+
+        const ws = new WebSocket(`ws://${window.location.hostname}:${process.env.REACT_APP_WS_PORT ? ':'.concat(process.env.REACT_APP_WS_PORT) : ''}/ws/`);
         //console.log(deviceId + ' ' + accessToken);
 
         ws.onopen = (e) => {
@@ -29,6 +30,7 @@ export default function DeviceMonitor() {
 
         ws.onclose = (e) => {
             setConnectionState("closed");
+            setTimeout(connect, 2000);
         }
 
         ws.onerror = (e) => {
@@ -63,7 +65,11 @@ export default function DeviceMonitor() {
                 );
             }
         }
-    });
+    }
+
+    useEffect(() => {
+        connect();
+    }, []);
 
 
     return (
