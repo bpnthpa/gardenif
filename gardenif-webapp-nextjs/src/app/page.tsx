@@ -1,5 +1,3 @@
-import '@/utils/database';
-
 
 export default function Home() {
   return (
