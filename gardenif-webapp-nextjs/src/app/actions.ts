@@ -1,6 +1,7 @@
 import validator from "validator";
 import { User } from "./database";
 import { redirect } from "next/navigation";
+import { InferAttributes, InferCreationAttributes, Model } from "sequelize";
 
 
 interface ISignInInfo {
@@ -41,21 +42,28 @@ export async function actionSigninUser(formData: FormData) {
 
         const normalizedEmail = validator.normalizeEmail(email);
         if (!normalizedEmail)
-            return createActionResult(false, "could not normalize email");
+            return createActionResult(false, "invalid email: could not normalize");
 
-        const user = await User.findAll({
+        const rows = await User.findAll({
             where: {
                 email: normalizedEmail
             }
         });
 
-        if (user.length > 1) {
+        if (rows.length > 1) {
             throw Error("multiple users found. Contact admin");
         }
 
-        if (user.length == 0) {
+        if (rows.length == 0) {
             return createActionResult(false, "No user found!")
         }
+
+        const user = rows[0];
+        const hashedPassword = user.password;
+
+        bcrypt.compare(p)
+
+
     }
     catch (e) {
         return createActionResult(false, "signIn: something went wrong");

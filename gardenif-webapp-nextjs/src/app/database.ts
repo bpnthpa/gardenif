@@ -1,4 +1,4 @@
-import { DataTypes, Sequelize } from "sequelize";
+import { DataTypes, IntegerDataType, Model, Sequelize } from "sequelize";
 import sqlite3 from "sqlite3";
 import mariadb from "mariadb";
 
@@ -38,7 +38,42 @@ switch (process.env.DB_DIALECT) {
     default:
 }
 
-const User = sequelize.define(
+class User extends Model {
+    declare id: number;
+    declare name: string;
+    declare email: string;
+    declare password: string;
+
+};
+User.init({
+    id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
+    },
+    name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
+    },
+    email: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
+    },
+    password: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    }
+},
+    {
+        sequelize,
+        timestamps: false,
+        //modelName: 'User'
+    })
+
+/*const User = sequelize.define(
     'User',
     {
         id: {
@@ -66,6 +101,7 @@ const User = sequelize.define(
         timestamps: false,
     }
 )
+*/
 
 User.sync();
 
@@ -110,4 +146,4 @@ async function testConnection() {
     }
 }
 
-export {User}
+export { User }
