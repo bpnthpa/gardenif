@@ -116,14 +116,12 @@ export async function signinUser(email: string, password: string) {
             return createActionResult(false, "wrong email or password. Try again!");
         }
         const accessToken = jwt.sign({ payload: user.id }, process.env.JWT_SECRET || randomBytes(10).toString(), { expiresIn: process.env.JWT_EXPIRY || 0 });
-        cookies().set("accessToken", accessToken);
+        cookies().set("accessToken", accessToken, { sameSite: "strict" });
 
-
+        return createActionResult(true);
     }
     catch (e) {
         //console.error("err: ", e)
         return createActionResult(false, "signIn: something went wrong");
     }
-
-    redirect('/dashboard');
 }

@@ -16,6 +16,8 @@ function createSignInInfo(email: string, password: string): ISignInInfo {
 export default function SignInBox() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [message, setMessage] = useState('');
+
 
     function handleEmailChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -30,7 +32,9 @@ export default function SignInBox() {
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
         const result = await signinUser(email, password);
-
+        if (!result.success) {
+            setMessage(result.message!);
+        }
     }
 
     return (
@@ -62,6 +66,7 @@ export default function SignInBox() {
                         minLength={8}
                     />
                 </label>
+                <p aria-live="polite">{message}</p>
                 <button
                     type="submit"
                 >
