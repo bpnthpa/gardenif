@@ -1,5 +1,7 @@
 import Link from "next/link";
 import validator from "validator";
+import { User } from "@/app/database"
+import { redirect } from "next/navigation";
 
 interface ISignInInfo {
     email: string,
@@ -46,7 +48,6 @@ export default function SignInBox() {
 
 async function actionSigninUser(formData: FormData) {
     'use server'
-
     try {
         const email = formData.get('email')?.toString();
         const password = formData.get('password')?.toString();
@@ -59,20 +60,24 @@ async function actionSigninUser(formData: FormData) {
         const normalizedEmail = validator.normalizeEmail(email);
         if (!normalizedEmail)
             return createActionResult(false, "could not normalize email");
-        
 
+        const user = await User.findAll({
+            where: {
+                email: normalizedEmail
+            }
+        });
 
+        if (user.length > 1) {
+            throw Error("multiple users found. Contact admin");
+        }
 
-
+        if (user.length == 0) {
+            return createActionResult(false, "No user found!")
+        }
     }
     catch (e) {
         return createActionResult(false, "signIn: something went wrong");
     }
 
-
-
-
-
-
-
+    redirect('/dashboard');
 }

@@ -1,4 +1,5 @@
-import Image from "next/image";
+import '@/utils/database';
+
 
 export default function Home() {
   return (
