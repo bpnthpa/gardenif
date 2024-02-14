@@ -34,45 +34,45 @@ export default function SignInBox() {
 
     return (
         <>
-            <h2>
-                Sign in to your account
-            </h2>
-            <form
-                onSubmit={handleSubmit}
-            >
-                <label>
-                    Email:
-                    <input
+            <div className="flex flex-1 flex-col justify-center items-center gap-y-2 ">
+                <h2 className="text-center font-extrabold">
+                    Sign in to your account
+                </h2>
+                <form className="flex flex-col space-y-2"
+                    onSubmit={handleSubmit}
+                >
+                    <input className="box border"
                         type="email"
                         value={email}
                         onChange={handleEmailChange}
-                        placeholder="Enter your email"
+                        placeholder="Email address"
                         required
                     />
-                </label>
-                <label>
-                    Password:
-                    <input
+                    <input className="box border"
                         type="password"
                         value={password}
                         onChange={handlePasswordChange}
-                        placeholder="Enter your password"
+                        placeholder="Password"
                         required
                     />
-                </label>
-                <p aria-live="polite">{message}</p>
-                <button
-                    type="submit"
-                >
-                    Sign in
-                </button>
-            </form>
-            Not Registered?{' '}
-            <Link
-                href="/signup"
-            >
-                Sign up
-            </Link>
+                    <p aria-live="polite">{message}</p>
+                    <button className="bg bg-green-300"
+                        type="submit"
+                    >
+                        Sign in
+                    </button>
+                </form>
+                <div className="flex flex-row">
+                    <p>
+                        Not Registered?{' '}
+                        <Link className="text text-green-300 "
+                            href="/signup"
+                        >
+                            Sign up
+                        </Link>
+                    </p>
+                </div>
+            </div>
         </>
     )
 }
