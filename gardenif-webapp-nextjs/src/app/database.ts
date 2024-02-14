@@ -7,10 +7,10 @@ import mariadb from "mariadb";
  * default is sqlite in memory
  */
 
-let sequelize = new Sequelize('sqlite::memory:',
+let sequelize = new Sequelize(
     {
-        dialect: 'sqlite',
-        dialectModule: sqlite3
+        dialect: "sqlite",
+        dialectModule: sqlite3,
     }
 );
 
@@ -32,6 +32,7 @@ switch (process.env.DB_DIALECT) {
             {
                 dialect: 'mariadb',
                 dialectModule: mariadb,
+                //logging: false,
             }
         );
         break;
@@ -40,9 +41,9 @@ switch (process.env.DB_DIALECT) {
 
 class User extends Model {
     declare id: number;
-    declare name: string;
+    declare username: string;
     declare email: string;
-    declare password: string;
+    declare hashedPassword: string;
 
 };
 User.init({
@@ -51,18 +52,18 @@ User.init({
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
+        unique: true
     },
-    name: {
+    username: {
         type: DataTypes.STRING,
         allowNull: false,
-        unique: true,
     },
     email: {
         type: DataTypes.STRING,
         allowNull: false,
         unique: true,
     },
-    password: {
+    hashedPassword: {
         type: DataTypes.STRING,
         allowNull: false,
     }
@@ -114,11 +115,11 @@ const Device = sequelize.define(
             allowNull: false,
             autoIncrement: true,
             primaryKey: true,
+            unique: true
         },
-        name: {
+        devicename: {
             type: DataTypes.STRING,
             allowNull: false,
-            unique: true,
         },
         user_id: {
             type: DataTypes.INTEGER,
@@ -136,14 +137,6 @@ const Device = sequelize.define(
 
 Device.sync();
 
-async function testConnection() {
-    try {
-        await sequelize.authenticate();
 
-    }
-    catch (e) {
-        console.error("could not connect", e)
-    }
-}
 
 export { User }

@@ -4,15 +4,6 @@ import { signinUser } from "@/app/actions";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useState } from "react";
 
-interface ISignInInfo {
-    email: string,
-    password: string
-}
-
-function createSignInInfo(email: string, password: string): ISignInInfo {
-    return { email, password }
-};
-
 export default function SignInBox() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -31,9 +22,13 @@ export default function SignInBox() {
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
+
         const result = await signinUser(email, password);
         if (!result.success) {
             setMessage(result.message!);
+        }
+        else {
+            setMessage("Signed in successfully!");
         }
     }
 
@@ -63,7 +58,6 @@ export default function SignInBox() {
                         onChange={handlePasswordChange}
                         placeholder="Enter your password"
                         required
-                        minLength={8}
                     />
                 </label>
                 <p aria-live="polite">{message}</p>

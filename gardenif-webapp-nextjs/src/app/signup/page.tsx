@@ -1,7 +1,7 @@
-export default function Page() {
+import SignUpBox from "./SignUpBox";
+
+export default function SignUpPage() {
     return (
-        <>
-        Sign up page
-        </>
+        <SignUpBox />
     )
 }

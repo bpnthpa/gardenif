@@ -1,0 +1,16 @@
+export const PATTERNS = {
+    username: {
+        regex: "^[A-Za-z][A-Za-z0-9_]{7,19}$",
+        title: "8 to 20 characters, starting with letter, can contain _",
+    },
+    password: {
+        regex: "(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}",
+        title: "Must contain at least one  number and one uppercase and lowercase letter, and at least 8 or more characters"
+    }
+}
+
+export const CRYPTO = {
+    hash: {
+        saltRounds: 10
+    }
+}
