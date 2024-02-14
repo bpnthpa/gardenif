@@ -1,4 +1,4 @@
-import SignInBox from "@/components/SignInBox"
+import SignInBox from "./SignInBox";
 
 export default function Page() {
 

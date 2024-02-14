@@ -2,7 +2,6 @@
 
 import validator from "validator";
 import { User } from "./database";
-import { redirect } from "next/navigation";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
