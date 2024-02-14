@@ -1,7 +1,11 @@
+import Header from "@/components/Header";
 import SignUpBox from "./SignUpBox";
 
 export default function SignUpPage() {
     return (
-        <SignUpBox />
+        <>
+            <Header />
+            <SignUpBox />
+        </>
     )
 }
