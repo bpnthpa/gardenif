@@ -41,57 +41,56 @@ export default function SignUpBox() {
 
     return (
         <>
-            <h2>
-                Sign up your account
-            </h2>
-            <form
-                onSubmit={handleSubmit}
-            >
-                <label>
-                    Username:
-                    <input
+            <div
+                className="flex flex-1 flex-col justify-center items-center gap-y-2">
+                <h2
+                    className="text-center font-extrabold">
+                    Sign up your account
+                </h2>
+                <form className="flex flex-col gap-y-2"
+                    onSubmit={handleSubmit}
+                >
+                    <input className="border rounded"
                         type="text"
                         value={username}
                         onChange={handleUsernameChange}
-                        placeholder="Enter your username"
+                        placeholder="Username"
                         required
                         pattern={PATTERNS.username.regex} title={PATTERNS.username.title}
                     />
-                </label>
-                <label>
-                    Email:
                     <input
+                        className="border rounded"
                         type="email"
                         value={email}
                         onChange={handleEmailChange}
-                        placeholder="Enter your email"
+                        placeholder="Email"
                         required
                     />
-                </label>
-                <label>
-                    Password:
                     <input
+                        className="border rounded"
                         type="password"
                         value={password}
                         onChange={handlePasswordChange}
-                        placeholder="Enter your password"
+                        placeholder="Password"
                         required
                         pattern={PATTERNS.password.regex} title={PATTERNS.password.title}
                     />
-                </label>
-                <p aria-live="polite">{message}</p>
-                <button
-                    type="submit"
-                >
-                    Sign up
-                </button>
-            </form>
-            Already Registered?{' '}
-            <Link
-                href="/signin"
-            >
-                Sign in
-            </Link>
+                    <p aria-live="polite">{message}</p>
+                    <button className="rounded bg-green-300"
+                        type="submit"
+                    >
+                        Sign up
+                    </button>
+                </form>
+                <p>Already Registered?{' '}
+                    <Link
+                        className="text-green-300"
+                        href="/signin"
+                    >
+                        Sign in
+                    </Link>
+                </p>
+            </div>
         </>
     )
 }

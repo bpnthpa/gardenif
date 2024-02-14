@@ -41,14 +41,14 @@ export default function SignInBox() {
                 <form className="flex flex-col space-y-2"
                     onSubmit={handleSubmit}
                 >
-                    <input className="box border"
+                    <input className="border rounded"
                         type="email"
                         value={email}
                         onChange={handleEmailChange}
                         placeholder="Email address"
                         required
                     />
-                    <input className="box border"
+                    <input className="border rounded"
                         type="password"
                         value={password}
                         onChange={handlePasswordChange}
