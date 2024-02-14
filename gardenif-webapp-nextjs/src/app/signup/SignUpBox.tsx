@@ -45,7 +45,7 @@ export default function SignUpBox() {
                     className="text-center font-extrabold">
                     Sign up your account
                 </h2>
-                <form className="flex flex-col gap-1"
+                <form className="flex flex-col gap-2"
                     onSubmit={handleSubmit}
                 >
                     <input className="border rounded"

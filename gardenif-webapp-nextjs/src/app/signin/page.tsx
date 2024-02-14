@@ -5,7 +5,9 @@ export default function Page() {
 
     return (
         <>
-            <SignInBox />
+            <main className="flex h-screen flex-col items-center justify-center">
+                <SignInBox />
+            </main>
         </>
     )
 }

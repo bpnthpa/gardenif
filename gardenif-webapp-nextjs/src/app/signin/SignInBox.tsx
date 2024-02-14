@@ -34,11 +34,11 @@ export default function SignInBox() {
 
     return (
         <>
-            <div className="flex flex-1 flex-col justify-center items-center gap-y-2 ">
+            <div className="flex border flex-col p-3 rounded-2xl gap-4">
                 <h2 className="text-center font-extrabold">
                     Sign in to your account
                 </h2>
-                <form className="flex flex-col space-y-2"
+                <form className="flex flex-col gap-2"
                     onSubmit={handleSubmit}
                 >
                     <input className="border rounded"
@@ -56,22 +56,20 @@ export default function SignInBox() {
                         required
                     />
                     <p aria-live="polite">{message}</p>
-                    <button className="bg bg-green-300"
+                    <button className="rounded bg-green-300"
                         type="submit"
                     >
                         Sign in
                     </button>
                 </form>
-                <div className="flex flex-row">
-                    <p>
-                        Not Registered?{' '}
-                        <Link className="text text-green-300 "
-                            href="/signup"
-                        >
-                            Sign up
-                        </Link>
-                    </p>
-                </div>
+                <p>
+                    Not Registered?{' '}
+                    <Link className="text text-green-300 "
+                        href="/signup"
+                    >
+                        Sign up
+                    </Link>
+                </p>
             </div>
         </>
     )
