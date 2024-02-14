@@ -3,7 +3,6 @@
 import { signUpUser, } from "@/app/actions";
 import { PATTERNS } from "@/utils/declarations";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ChangeEvent, FormEvent, useState } from "react";
 
 export default function SignUpBox() {
@@ -41,13 +40,12 @@ export default function SignUpBox() {
 
     return (
         <>
-            <div
-                className="flex flex-1 flex-col justify-center items-center gap-y-2">
+            <div className="flex border flex-col p-3 rounded-2xl gap-4">
                 <h2
                     className="text-center font-extrabold">
                     Sign up your account
                 </h2>
-                <form className="flex flex-col gap-y-2"
+                <form className="flex flex-col gap-1"
                     onSubmit={handleSubmit}
                 >
                     <input className="border rounded"

@@ -4,8 +4,9 @@ import SignUpBox from "./SignUpBox";
 export default function SignUpPage() {
     return (
         <>
-            <Header />
-            <SignUpBox />
+            <main className="flex h-screen flex-col items-center justify-center">
+                <SignUpBox />
+            </main>
         </>
     )
 }
