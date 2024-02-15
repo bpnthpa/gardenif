@@ -1,5 +1,6 @@
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -8,7 +9,7 @@ export default function Home() {
         <Header />
         <div className="flex flex-col justify-between items-center">
           <p className="text-7xl text-center  p-2 m-2">A Garden Monitoring System</p>
-          <button className=" p-2 rounded bg-white ">Dashboard</button>
+          <Link className=" p-2 rounded bg-white " href={"/dashboard"}>Dashboard</Link>
         </div>
         <Footer />
       </div>

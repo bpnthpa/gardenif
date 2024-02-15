@@ -34,45 +34,45 @@ export default function SignInBox() {
 
     return (
         <>
-        <dialog open>
-            <div className="flex border flex-col p-3 rounded-2xl gap-4">
-                <h2 className="text-center font-extrabold">
-                    Sign in to your account
-                </h2>
-                <form className="flex flex-col gap-2"
-                    onSubmit={handleSubmit}
-                >
-                    <input className="border rounded invalid: bg-slate-100"
-                        type="email"
-                        value={email}
-                        onChange={handleEmailChange}
-                        placeholder="Email address"
-                        required
-                    />
-                    <input className="border rounded invalid: bg-slate-100"
-                        type="password"
-                        value={password}
-                        onChange={handlePasswordChange}
-                        placeholder="Password"
-                        required
-                    />
-                    <p aria-live="polite">{message}</p>
-                    <button className="rounded bg-green-300"
-                        type="submit"
+            <div className="flex flex-row justify-center">
+                <div className="flex flex-col justify-between items-center bg-white p-2 rounded-xl">
+                    <p className="font-extrabold p-4">
+                        Sign in to your account
+                    </p>
+                    <form className="flex flex-col gap-2"
+                        onSubmit={handleSubmit}
                     >
-                        Sign in
-                    </button>
-                </form>
-                <p>
-                    Not Registered?{' '}
-                    <Link className="text text-green-300 "
-                        href="/signup"
-                    >
-                        Sign up
-                    </Link>
-                </p>
+                        <input className="border rounded invalid: bg-slate-100"
+                            type="email"
+                            value={email}
+                            onChange={handleEmailChange}
+                            placeholder="Email address"
+                            required
+                        />
+                        <input className="border rounded invalid: bg-slate-100"
+                            type="password"
+                            value={password}
+                            onChange={handlePasswordChange}
+                            placeholder="Password"
+                            required
+                        />
+                        <p aria-live="polite">{message}</p>
+                        <button className="rounded bg-green-300"
+                            type="submit"
+                        >
+                            Sign in
+                        </button>
+                    </form>
+                    <p>
+                        Not Registered?{' '}
+                        <Link className="text text-green-300 "
+                            href="/signup"
+                        >
+                            Sign up
+                        </Link>
+                    </p>
+                </div>
             </div>
-        </dialog>
         </>
     )
 }
