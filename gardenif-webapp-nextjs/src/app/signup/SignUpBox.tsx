@@ -35,7 +35,7 @@ export default function SignUpBox() {
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
-        const result = await signUpUser(username, email, password);
+        const result = await signUpUser(username, email, password, confirmPassword);
         if (!result.success) {
             setMessage(result.message!);
         }
