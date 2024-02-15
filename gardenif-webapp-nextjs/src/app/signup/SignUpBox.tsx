@@ -51,10 +51,10 @@ export default function SignUpBox() {
                     <p className="font-extrabold">
                         Sign up your account
                     </p>
-                    <form className="flex flex-col p-4 gap-2"
+                    <form className=""
                         onSubmit={handleSubmit}
                     >
-                        <input className=" rounded invalid:bg-slate-100"
+                        <input className=" "
                             type="text"
                             value={username}
                             onChange={handleUsernameChange}
@@ -62,14 +62,14 @@ export default function SignUpBox() {
                             required
                             pattern={PATTERNS.username.regex} title={PATTERNS.username.title}
                         />
-                        <input className=" rounded invalid:bg-slate-100"
+                        <input className=""
                             type="email"
                             value={email}
                             onChange={handleEmailChange}
                             placeholder="Email"
                             required
                         />
-                        <input className=" rounded invalid:bg-slate-100"
+                        <input className=" "
                             type="password"
                             value={password}
                             onChange={handlePasswordChange}
@@ -77,7 +77,7 @@ export default function SignUpBox() {
                             required
                             pattern={PATTERNS.password.regex} title={PATTERNS.password.title}
                         />
-                        <input className=" rounded invalid:bg-slate-100"
+                        <input className=" "
                             type="password"
                             value={confirmPassword}
                             onChange={handleConfirmPasswordChange}

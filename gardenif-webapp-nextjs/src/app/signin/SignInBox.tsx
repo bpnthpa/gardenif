@@ -39,17 +39,17 @@ export default function SignInBox() {
                     <p className="font-extrabold">
                         Sign in to your account
                     </p>
-                    <form className="flex flex-col p-4 gap-2"
+                    <form className=""
                         onSubmit={handleSubmit}
                     >
-                        <input className="border rounded invalid:bg-slate-100"
+                        <input className=""
                             type="email"
                             value={email}
                             onChange={handleEmailChange}
                             placeholder="Email address"
                             required
                         />
-                        <input className="border rounded invalid:bg-slate-100"
+                        <input className=""
                             type="password"
                             value={password}
                             onChange={handlePasswordChange}
