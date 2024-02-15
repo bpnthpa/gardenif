@@ -33,7 +33,7 @@ export default function SignInBox() {
     }
 
     return (
-        <>
+        <><dialog open>
             <div className="flex border flex-col p-3 rounded-2xl gap-4">
                 <h2 className="text-center font-extrabold">
                     Sign in to your account
@@ -41,14 +41,14 @@ export default function SignInBox() {
                 <form className="flex flex-col gap-2"
                     onSubmit={handleSubmit}
                 >
-                    <input className="border rounded"
+                    <input className="border rounded invalid: bg-slate-100"
                         type="email"
                         value={email}
                         onChange={handleEmailChange}
                         placeholder="Email address"
                         required
                     />
-                    <input className="border rounded"
+                    <input className="border rounded invalid: bg-slate-100"
                         type="password"
                         value={password}
                         onChange={handlePasswordChange}
@@ -71,6 +71,7 @@ export default function SignInBox() {
                     </Link>
                 </p>
             </div>
+        </dialog>
         </>
     )
 }
