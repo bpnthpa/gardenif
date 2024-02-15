@@ -33,7 +33,8 @@ export default function SignInBox() {
     }
 
     return (
-        <><dialog open>
+        <>
+        <dialog open>
             <div className="flex border flex-col p-3 rounded-2xl gap-4">
                 <h2 className="text-center font-extrabold">
                     Sign in to your account

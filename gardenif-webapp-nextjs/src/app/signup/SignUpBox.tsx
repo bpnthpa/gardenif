@@ -46,61 +46,63 @@ export default function SignUpBox() {
 
     return (
         <>
-            <div className="flex border flex-col p-3 rounded-2xl gap-4">
-                <h2
-                    className="text-center font-extrabold">
-                    Sign up your account
-                </h2>
-                <form className="flex flex-col gap-2"
-                    onSubmit={handleSubmit}
-                >
-                    <input className="border rounded invalid:bg-slate-100"
-                        type="text"
-                        value={username}
-                        onChange={handleUsernameChange}
-                        placeholder="Username"
-                        required
-                        pattern={PATTERNS.username.regex} title={PATTERNS.username.title}
-                    />
-                    <input className="border rounded invalid:bg-slate-100"
-                        type="email"
-                        value={email}
-                        onChange={handleEmailChange}
-                        placeholder="Email"
-                        required
-                    />
-                    <input className="border rounded invalid:bg-slate-100"
-                        type="password"
-                        value={password}
-                        onChange={handlePasswordChange}
-                        placeholder="Password"
-                        required
-                        pattern={PATTERNS.password.regex} title={PATTERNS.password.title}
-                    />
-                    <input className="border rounded invalid:bg-slate-100"
-                        type="password"
-                        value={confirmPassword}
-                        onChange={handleConfirmPasswordChange}
-                        placeholder="Confirm password"
-                        required
-                        pattern={`^${password}$`} title={"Password does not match"}
-                    />
-                    <p aria-live="polite">{message}</p>
-                    <button className="rounded bg-green-300"
-                        type="submit"
+            <dialog open>
+                <div className="flex border flex-col p-3 rounded-2xl gap-4">
+                    <h2
+                        className="text-center font-extrabold">
+                        Sign up your account
+                    </h2>
+                    <form className="flex flex-col gap-2"
+                        onSubmit={handleSubmit}
                     >
-                        Sign up
-                    </button>
-                </form>
-                <p>Already Registered?{' '}
-                    <Link
-                        className="text-green-300"
-                        href="/signin"
-                    >
-                        Sign in
-                    </Link>
-                </p>
-            </div>
+                        <input className="border rounded invalid:bg-slate-100"
+                            type="text"
+                            value={username}
+                            onChange={handleUsernameChange}
+                            placeholder="Username"
+                            required
+                            pattern={PATTERNS.username.regex} title={PATTERNS.username.title}
+                        />
+                        <input className="border rounded invalid:bg-slate-100"
+                            type="email"
+                            value={email}
+                            onChange={handleEmailChange}
+                            placeholder="Email"
+                            required
+                        />
+                        <input className="border rounded invalid:bg-slate-100"
+                            type="password"
+                            value={password}
+                            onChange={handlePasswordChange}
+                            placeholder="Password"
+                            required
+                            pattern={PATTERNS.password.regex} title={PATTERNS.password.title}
+                        />
+                        <input className="border rounded invalid:bg-slate-100"
+                            type="password"
+                            value={confirmPassword}
+                            onChange={handleConfirmPasswordChange}
+                            placeholder="Confirm password"
+                            required
+                            pattern={`^${password}$`} title={"Password does not match"}
+                        />
+                        <p aria-live="polite">{message}</p>
+                        <button className="rounded bg-green-300"
+                            type="submit"
+                        >
+                            Sign up
+                        </button>
+                    </form>
+                    <p>Already Registered?{' '}
+                        <Link
+                            className="text-green-300"
+                            href="/signin"
+                        >
+                            Sign in
+                        </Link>
+                    </p>
+                </div>
+            </dialog>
         </>
     )
 }
