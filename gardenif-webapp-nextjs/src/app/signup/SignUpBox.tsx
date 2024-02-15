@@ -46,16 +46,15 @@ export default function SignUpBox() {
 
     return (
         <>
-            <dialog open>
-                <div className="flex border flex-col p-3 rounded-2xl gap-4">
-                    <h2
-                        className="text-center font-extrabold">
+            <div className="flex flex-row justify-center">
+                <div className="flex flex-col justify-between items-center bg-white p-2 rounded-xl">
+                    <p className="font-extrabold">
                         Sign up your account
-                    </h2>
-                    <form className="flex flex-col gap-2"
+                    </p>
+                    <form className="flex flex-col p-4 gap-2"
                         onSubmit={handleSubmit}
                     >
-                        <input className="border rounded invalid:bg-slate-100"
+                        <input className=" rounded invalid:bg-slate-100"
                             type="text"
                             value={username}
                             onChange={handleUsernameChange}
@@ -63,14 +62,14 @@ export default function SignUpBox() {
                             required
                             pattern={PATTERNS.username.regex} title={PATTERNS.username.title}
                         />
-                        <input className="border rounded invalid:bg-slate-100"
+                        <input className=" rounded invalid:bg-slate-100"
                             type="email"
                             value={email}
                             onChange={handleEmailChange}
                             placeholder="Email"
                             required
                         />
-                        <input className="border rounded invalid:bg-slate-100"
+                        <input className=" rounded invalid:bg-slate-100"
                             type="password"
                             value={password}
                             onChange={handlePasswordChange}
@@ -78,7 +77,7 @@ export default function SignUpBox() {
                             required
                             pattern={PATTERNS.password.regex} title={PATTERNS.password.title}
                         />
-                        <input className="border rounded invalid:bg-slate-100"
+                        <input className=" rounded invalid:bg-slate-100"
                             type="password"
                             value={confirmPassword}
                             onChange={handleConfirmPasswordChange}
@@ -87,22 +86,21 @@ export default function SignUpBox() {
                             pattern={`^${password}$`} title={"Password does not match"}
                         />
                         <p aria-live="polite">{message}</p>
-                        <button className="rounded bg-green-300"
+                        <button className="rounded bg-green-300 hover:bg-green-400 active:bg-green-500"
                             type="submit"
                         >
                             Sign up
                         </button>
                     </form>
                     <p>Already Registered?{' '}
-                        <Link
-                            className="text-green-300"
+                        <Link className="text text-green-300 hover:text-green-400 active:text-green-500"
                             href="/signin"
                         >
                             Sign in
                         </Link>
                     </p>
                 </div>
-            </dialog>
+            </div>
         </>
     )
 }

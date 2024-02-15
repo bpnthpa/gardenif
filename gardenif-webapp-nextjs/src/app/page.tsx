@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function Home() {
   return (
     <>
-      <div className="flex flex-col min-h-screen justify-between bg-green-300">
+      <div className="flex flex-col h-screen justify-between bg-green-300">
         <Header />
         <div className="flex flex-col justify-between items-center">
           <p className="text-7xl text-center  p-2 m-2">A Garden Monitoring System</p>
