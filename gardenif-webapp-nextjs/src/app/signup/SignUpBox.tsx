@@ -54,7 +54,7 @@ export default function SignUpBox() {
                     <form className=""
                         onSubmit={handleSubmit}
                     >
-                        <input className=" "
+                        <input className=""
                             type="text"
                             value={username}
                             onChange={handleUsernameChange}
@@ -77,7 +77,7 @@ export default function SignUpBox() {
                             required
                             pattern={PATTERNS.password.regex} title={PATTERNS.password.title}
                         />
-                        <input className=" "
+                        <input className=""
                             type="password"
                             value={confirmPassword}
                             onChange={handleConfirmPasswordChange}

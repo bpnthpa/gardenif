@@ -36,7 +36,7 @@ body {
     @apply flex flex-col p-4 gap-2;
 
     input {
-      @apply border rounded invalid:bg-slate-100;
+      @apply border rounded invalid:text-red-600;
     }
   }
 }
