@@ -36,20 +36,20 @@ export default function SignInBox() {
         <>
             <div className="flex flex-row justify-center">
                 <div className="flex flex-col justify-between items-center bg-white p-2 rounded-xl">
-                    <p className="font-extrabold p-4">
+                    <p className="font-extrabold">
                         Sign in to your account
                     </p>
-                    <form className="flex flex-col gap-2"
+                    <form className="flex flex-col p-4 gap-2"
                         onSubmit={handleSubmit}
                     >
-                        <input className="border rounded invalid: bg-slate-100"
+                        <input className="border rounded invalid:bg-slate-100"
                             type="email"
                             value={email}
                             onChange={handleEmailChange}
                             placeholder="Email address"
                             required
                         />
-                        <input className="border rounded invalid: bg-slate-100"
+                        <input className="border rounded invalid:bg-slate-100"
                             type="password"
                             value={password}
                             onChange={handlePasswordChange}
@@ -57,7 +57,7 @@ export default function SignInBox() {
                             required
                         />
                         <p aria-live="polite">{message}</p>
-                        <button className="rounded bg-green-300"
+                        <button className="rounded bg-green-300 hover:bg-green-400 active:bg-green-500"
                             type="submit"
                         >
                             Sign in
@@ -65,7 +65,7 @@ export default function SignInBox() {
                     </form>
                     <p>
                         Not Registered?{' '}
-                        <Link className="text text-green-300 "
+                        <Link className="text text-green-300 hover:text-green-400 active:text-green-500"
                             href="/signup"
                         >
                             Sign up
