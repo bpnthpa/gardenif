@@ -8,15 +8,6 @@ import { randomBytes } from "crypto";
 import { CRYPTO, PATTERNS } from "@/utils/declarations";
 import { User } from "./database";
 
-interface ISignInInfo {
-    email: string,
-    password: string
-}
-
-function createSignInInfo(email: string, password: string): ISignInInfo {
-    return { email, password }
-};
-
 interface IValidationResult {
     success: boolean,
     message?: string,
@@ -33,26 +24,71 @@ function createActionResult(success: boolean, message?: string, data?: any): IAc
     return { success, message, data }
 }
 
+enum ValidationDatatype {
+    USERNAME,
+    EMAIL,
+    PASSWORD,
+}
 
+function validateData(data: any, type: ValidationDatatype) {
+    try {
+        if (!data)
+            return createValidationResult(false, "emty data");
 
+        switch (type) {
+            case ValidationDatatype.USERNAME:
+                if (!RegExp(PATTERNS.username.regex).test(data))
+                    return createActionResult(false, 'invalid username');
+                break;
+            case ValidationDatatype.EMAIL:
+                if (!validator.isEmail(data))
+                    return createActionResult(false, "invalid email");
+                break;
+            case ValidationDatatype.PASSWORD:
+                if (!RegExp(PATTERNS.password.regex).test(data))
+                    return createActionResult(false, "invalid password");
+                break;
+            default:
+                break;
+        };
+        return createActionResult(true, "data valid");
+    }
+    catch (e) {
+        return createValidationResult(false, "unexpected error");
+    }
+}
 
-
+function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
+    try {
+        let i = 0;
+        for (const arg of args) {
+            const validationResult = validateData(...arg);
+            if (!validationResult.success) {
+                validationResult.data = i;
+                return validationResult;
+            }
+            ++i;
+        }
+        return createActionResult(true, "all data valid");
+    }
+    catch (e) {
+        return createValidationResult(false, "unexpected error");
+    }
+}
 
 
 export async function signUpUser(username: string, email: string, password: string, confirmPassword: string) {
     try {
-
-        if (!RegExp(PATTERNS.username.regex).test(username))
-            return createActionResult(false, 'invalid username');
-
-        if (!email || !validator.isEmail(email))
-            return createActionResult(false, "invalid email");
-
-        if (password != confirmPassword)
-            return createActionResult(false, "passwords do not match");
-
-        if (!RegExp(PATTERNS.password.regex).test(password))
-            return createActionResult(false, "invalid password");
+        const validationResult = validateDataMultiple(
+            [
+                [username, ValidationDatatype.USERNAME],
+                [email, ValidationDatatype.EMAIL],
+                [password, ValidationDatatype.PASSWORD],
+            ]
+        );
+        if (!validationResult.success) {
+            return createActionResult(false, validationResult.message + ` at ${ValidationDatatype[validationResult.data]}`);
+        }
 
         const normalizedEmail = validator.normalizeEmail(email);
         if (!normalizedEmail)
@@ -97,10 +133,15 @@ export async function signUpUser(username: string, email: string, password: stri
 
 export async function signinUser(email: string, password: string) {
     try {
-        if (!email || !validator.isEmail(email))
-            return createActionResult(false, "invalid email");
-        if (!RegExp(PATTERNS.password.regex).test(password))
-            return createActionResult(false, "invalid password");
+        const validationResult = validateDataMultiple(
+            [
+                [email, ValidationDatatype.EMAIL],
+                [password, ValidationDatatype.PASSWORD],
+            ]
+        );
+        if (!validationResult.success) {
+            return createActionResult(false, validationResult.message + ` at ${ValidationDatatype[validationResult.data]}`);
+        }
 
         const normalizedEmail = validator.normalizeEmail(email);
         if (!normalizedEmail)
@@ -136,3 +177,5 @@ export async function signinUser(email: string, password: string) {
         return createActionResult(false, "signIn: something went wrong");
     }
 }
+
+

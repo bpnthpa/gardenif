@@ -69,7 +69,7 @@ export default function SignUpBox() {
                             placeholder="Email"
                             required
                         />
-                        <input className=" "
+                        <input className=""
                             type="password"
                             value={password}
                             onChange={handlePasswordChange}

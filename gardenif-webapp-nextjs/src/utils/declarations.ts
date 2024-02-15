@@ -4,7 +4,7 @@ export const PATTERNS = {
         title: "8 to 20 characters, starting with letter, can contain _",
     },
     password: {
-        regex: "(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}",
+        regex: "(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}",
         title: "Must contain at least one  number and one uppercase and lowercase letter, and at least 8 or more characters"
     }
 }
