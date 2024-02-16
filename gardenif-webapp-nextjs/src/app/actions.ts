@@ -8,6 +8,15 @@ import { randomBytes } from "crypto";
 import { CRYPTO, PATTERNS } from "@/utils/declarations";
 import { User } from "./database";
 
+
+
+enum ValidationDatatype {
+    USERNAME,
+    EMAIL,
+    PASSWORD,
+}
+
+
 interface IValidationResult {
     success: boolean,
     message?: string,
@@ -18,17 +27,17 @@ function createValidationResult(success: boolean, message?: string, data?: any):
     return { success, message, data }
 }
 
-type IActionResult = IValidationResult;
+
+interface IActionResult {
+    success: boolean,
+    message?: string,
+    data?: any
+}
 
 function createActionResult(success: boolean, message?: string, data?: any): IActionResult {
     return { success, message, data }
 }
 
-enum ValidationDatatype {
-    USERNAME,
-    EMAIL,
-    PASSWORD,
-}
 
 function validateData(data: any, type: ValidationDatatype) {
     try {
