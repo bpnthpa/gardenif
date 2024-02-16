@@ -5,18 +5,22 @@ import Dashboard from "./Dashboard";
 import Footer from "@/components/Footer";
 import { useEffect, useState } from "react";
 import { authorizeUser } from "@/actions";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
     const [isSignedIn, setIsSignedIn] = useState(false);
     const [userId, setUserId] = useState('');
 
+    const router = useRouter();
+
     async function checkUserAuthorized() {
         const authResult = await authorizeUser();
         if (authResult.success) {
-            console.log(authResult)
             setIsSignedIn(authResult.success);
             setUserId(authResult.data.payload);
+            if (!isSignedIn) {
+                router.push('/signin');
+            }
         }
         else {
             setIsSignedIn(false);

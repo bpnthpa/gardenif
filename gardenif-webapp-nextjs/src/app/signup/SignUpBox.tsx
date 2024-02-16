@@ -3,6 +3,7 @@
 import { signUpUser, } from "@/actions";
 import { PATTERNS } from "@/utils/declarations";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useState } from "react";
 
 export default function SignUpBox() {
@@ -12,6 +13,8 @@ export default function SignUpBox() {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [message, setMessage] = useState('');
+
+    const router=useRouter();
 
     function handleUsernameChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -41,6 +44,7 @@ export default function SignUpBox() {
         }
         else {
             setMessage('Sign up successful !');
+            router.push('/signin');
         }
     }
 

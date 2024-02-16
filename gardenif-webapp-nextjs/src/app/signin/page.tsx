@@ -17,9 +17,11 @@ export default function SignInPage() {
     async function checkUserAuthorized() {
         const authResult = await authorizeUser();
         if (authResult.success) {
-            console.log(authResult)
             setIsSignedIn(authResult.success);
             setUserId(authResult.data.payload);
+            if (isSignedIn) {
+                router.push('/dashboard');
+            }
         }
         else {
             setIsSignedIn(false);
@@ -29,11 +31,7 @@ export default function SignInPage() {
 
     useEffect(() => {
         checkUserAuthorized();
-        if (isSignedIn) {
-            router.push('dashboard');
-        }
-
-    }, [isSignedIn])
+    }, [])
 
     return (
         <>
