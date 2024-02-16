@@ -8,34 +8,30 @@ import { authorizeUser } from "@/actions";
 import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
-    const [isSignedIn, setIsSignedIn] = useState(false);
-    const [userId, setUserId] = useState('');
-
     const router = useRouter();
+    const [isAuthorized, setIsAuthorized] = useState(false);
 
-    async function checkUserAuthorized() {
+    async function getUserAuthStatus() {
         const authResult = await authorizeUser();
-        if (authResult.success) {
-            setIsSignedIn(authResult.success);
-            setUserId(authResult.data.payload);
-            if (!isSignedIn) {
-                router.push('/signin');
-            }
-        }
-        else {
-            setIsSignedIn(false);
-            setUserId('');
-        }
+        setIsAuthorized(authResult.success);
     }
 
     useEffect(() => {
-        checkUserAuthorized();
+        getUserAuthStatus();
     }, []);
+
+
+    if (isAuthorized) {
+        router.push('/dashboard');
+    }
+    else{
+        router.push('/signin');
+    }
 
     return (
         <>
-            <Header isSignedIn={isSignedIn} />
-            <Dashboard userId={userId} />
+            <Header isSignedIn={isAuthorized} />
+            <Dashboard userId={isAuthorized.toString()} />
             <Footer />
         </>
     )

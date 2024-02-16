@@ -9,34 +9,31 @@ import { authorizeUser } from "@/actions";
 import { useRouter } from "next/navigation";
 
 export default function SignInPage() {
-    const [isSignedIn, setIsSignedIn] = useState(false);
-    const [userId, setUserId] = useState('');
-
     const router = useRouter();
+    const [isAuthorized, setIsAuthorized] = useState(false);
 
-    async function checkUserAuthorized() {
+    async function getUserAuthStatus() {
         const authResult = await authorizeUser();
-        if (authResult.success) {
-            setIsSignedIn(authResult.success);
-            setUserId(authResult.data.payload);
-            if (isSignedIn) {
-                router.push('/dashboard');
-            }
-        }
-        else {
-            setIsSignedIn(false);
-            setUserId('');
-        }
+        setIsAuthorized(authResult.success);
     }
 
     useEffect(() => {
-        checkUserAuthorized();
-    }, [])
+        getUserAuthStatus();
+    }, []);
+
+
+    if (isAuthorized) {
+        router.push('/dashboard');
+    }
+    else{
+        router.push('/signin');
+    }
+
 
     return (
         <>
             <div className="flex flex-col h-screen justify-between item ">
-                <Header isSignedIn={isSignedIn} />
+                <Header isSignedIn={isAuthorized} />
                 <SignInBox />
                 <Footer />
             </div>
