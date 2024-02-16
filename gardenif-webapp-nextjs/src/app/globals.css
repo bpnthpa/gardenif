@@ -35,11 +35,12 @@ body {
   body {
     @apply bg-green-300
   }
+
   form {
     @apply flex flex-col p-4 gap-2;
+  }
 
-    input {
-      @apply border rounded invalid:text-red-300  focus:outline-green-300 focus:invalid:outline-red-300;
-    }
+  form input {
+    @apply border rounded invalid:text-red-300 focus:outline-green-300 focus:invalid:outline-red-300;
   }
 }
