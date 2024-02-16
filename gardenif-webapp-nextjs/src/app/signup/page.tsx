@@ -3,10 +3,13 @@ import SignUpBox from "./SignUpBox";
 import Footer from "@/components/Footer";
 
 export default function SignUpPage() {
+
+
+    
     return (
         <>
             <main className="flex flex-col h-screen justify-between item  ">
-                <Header />
+                <Header isSignedIn={false} />
                 <SignUpBox />
                 <Footer />
             </main>

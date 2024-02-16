@@ -6,10 +6,13 @@ import SignInBox from "./SignInBox";
 import Footer from "@/components/Footer";
 import { useEffect, useState } from "react";
 import { authorizeUser } from "@/actions";
+import { useRouter } from "next/navigation";
 
 export default function SignInPage() {
     const [isSignedIn, setIsSignedIn] = useState(false);
     const [userId, setUserId] = useState('');
+
+    const router = useRouter();
 
     async function checkUserAuthorized() {
         const authResult = await authorizeUser();
@@ -26,7 +29,11 @@ export default function SignInPage() {
 
     useEffect(() => {
         checkUserAuthorized();
-    }, [])
+        if (isSignedIn) {
+            router.push('dashboard');
+        }
+
+    }, [isSignedIn])
 
     return (
         <>
