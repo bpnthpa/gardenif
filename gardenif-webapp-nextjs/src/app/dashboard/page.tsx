@@ -1,10 +1,13 @@
 import Header from "@/components/Header";
+import Dashboard from "./Dashboard";
+import Footer from "@/components/Footer";
 
-export default function Page() {
+export default function DashboardPage() {
     return (
         <>
-            <Header />
-             
+            <Header isSignedIn={false} />
+            <Dashboard />
+            <Footer />
         </>
     )
 }

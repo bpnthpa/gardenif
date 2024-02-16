@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
 import { CRYPTO, PATTERNS } from "@/utils/declarations";
 import { User } from "./database";
+import { redirect } from "next/navigation";
 
 
 
@@ -186,6 +187,13 @@ export async function signinUser(email: string, password: string) {
         return createActionResult(false, "signIn: something went wrong");
     }
 }
+
+export async function signOutUser() {
+    cookies().delete('accessToken');
+    redirect('/');
+}
+
+
 
 interface IResult {
     success: boolean,
