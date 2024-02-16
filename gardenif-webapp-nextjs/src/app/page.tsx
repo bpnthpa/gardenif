@@ -1,11 +1,11 @@
 'use client'
 
 
-import { authorizeUser, signOutUser } from "@/actions";
+import { authorizeUser } from "@/actions";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
 
@@ -13,6 +13,8 @@ import { useState, useEffect } from "react";
 export default function Home() {
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [userId, setUserId] = useState('');
+
+  const router = useRouter();
 
   async function checkUserAuthorized() {
     const authResult = await authorizeUser();
@@ -28,13 +30,10 @@ export default function Home() {
 
   useEffect(() => {
     checkUserAuthorized();
-  }, [])
-
-  useEffect(() => {
     if (isSignedIn) {
-      redirect('/dashboard');
+      router.push('/dashboard');
     }
-  }, [isSignedIn]);
+  }, [isSignedIn])
 
   return (
     <>

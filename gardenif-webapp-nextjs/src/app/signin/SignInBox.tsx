@@ -2,6 +2,7 @@
 
 import { signinUser } from "@/actions";
 import Link from "next/link";
+import { redirect, useRouter } from "next/navigation";
 import { ChangeEvent, FormEvent, useState } from "react";
 
 export default function SignInBox() {
@@ -9,6 +10,7 @@ export default function SignInBox() {
     const [password, setPassword] = useState('');
     const [message, setMessage] = useState('');
 
+    const router = useRouter();
 
     function handleEmailChange(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
@@ -29,6 +31,7 @@ export default function SignInBox() {
         }
         else {
             setMessage("Signed in successfully!");
+            router.push('/dashboard');
         }
     }
 

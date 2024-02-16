@@ -1,4 +1,4 @@
-import { signOutUser } from "@/actions";
+
 import Link from "next/link";
 
 export default function Header(props: { isSignedIn: boolean}) {

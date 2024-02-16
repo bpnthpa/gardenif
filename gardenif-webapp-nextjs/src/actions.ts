@@ -186,6 +186,9 @@ export async function signinUser(email: string, password: string) {
     catch (e) {
         return createActionResult(false, "signIn: something went wrong");
     }
+
+
+    //redirect('/dashboard');
 }
 
 export async function signOutUser() {

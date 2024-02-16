@@ -5,6 +5,7 @@ import Dashboard from "./Dashboard";
 import Footer from "@/components/Footer";
 import { useEffect, useState } from "react";
 import { authorizeUser } from "@/actions";
+import { redirect } from "next/navigation";
 
 export default function DashboardPage() {
     const [isSignedIn, setIsSignedIn] = useState(false);
@@ -25,7 +26,7 @@ export default function DashboardPage() {
 
     useEffect(() => {
         checkUserAuthorized();
-    }, [])
+    }, []);
 
     return (
         <>
