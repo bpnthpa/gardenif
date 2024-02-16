@@ -4,7 +4,6 @@ import Footer from "@/components/Footer";
 
 export default function Page() {
 
-
     return (
         <>
             <div className="flex flex-col h-screen justify-between item ">

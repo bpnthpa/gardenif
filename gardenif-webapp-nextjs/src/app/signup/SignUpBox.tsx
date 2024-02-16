@@ -1,6 +1,6 @@
 'use client'
 
-import { signUpUser, } from "@/app/actions";
+import { signUpUser, } from "@/actions";
 import { PATTERNS } from "@/utils/declarations";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useState } from "react";

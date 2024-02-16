@@ -1,6 +1,6 @@
 'use client'
 
-import { signinUser } from "@/app/actions";
+import { signinUser } from "@/actions";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useState } from "react";
 
