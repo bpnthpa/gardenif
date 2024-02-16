@@ -1,10 +1,8 @@
-'use client'
-
-import { authorizeUser } from "@/actions";
-import { useEffect, useState } from "react";
-
-export default function Dashboard() {
+export default function Dashboard(props: { userId: string }) {
     return (
-        <>Welcome </>
+        <>
+            Welcome
+            {` ${props.userId}`}
+        </>
     )
 }
