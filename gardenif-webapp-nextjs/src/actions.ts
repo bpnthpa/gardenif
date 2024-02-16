@@ -187,4 +187,40 @@ export async function signinUser(email: string, password: string) {
     }
 }
 
+interface IResult {
+    success: boolean,
+    message?: string,
+    data?: any
+}
+
+function createResult(success: boolean, message?: string, data?: any): IResult {
+    return { success, message, data }
+}
+
+export async function authorizeUser() {
+    try {
+        const accessToken = cookies().get('accessToken')?.value;
+
+        if (!accessToken) {
+            cookies().delete('accessToken');
+            return createResult(false, "token empty");
+        }
+
+        let decodedToken;
+        try {
+            decodedToken = jwt.verify(accessToken, process.env.JWT_SECRET || randomBytes(10).toString());
+        }
+        catch (e) {
+            cookies().delete('accessToken');
+            return createResult(false, "token verification failed");
+        }
+
+        return createResult(true, "token verified", decodedToken);
+    }
+    catch (e) {
+        cookies().delete('accessToken');
+        return createResult(false, "authorization failed: something went wrong!")
+
+    }
+}
 
