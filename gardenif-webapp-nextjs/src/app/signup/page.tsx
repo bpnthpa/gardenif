@@ -8,33 +8,26 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 
 export default function SignUpPage() {
-
-    const [isSignedIn, setIsSignedIn] = useState(false);
-    const [userId, setUserId] = useState('');
-
     const router = useRouter();
+    const [isAuthorized, setIsAuthorized] = useState(false);
 
-    async function checkUserAuthorized() {
+    async function getUserAuthStatus() {
         const authResult = await authorizeUser();
-        if (authResult.success) {
-            console.log(authResult)
-            setIsSignedIn(authResult.success);
-            setUserId(authResult.data.payload);
-        }
-        else {
-            setIsSignedIn(false);
-            setUserId('');
-        }
+        setIsAuthorized(authResult.success);
     }
 
     useEffect(() => {
-        checkUserAuthorized();
-        if (isSignedIn) {
-            router.push('dashboard');
-        }
+        getUserAuthStatus();
+    }, []);
 
-    }, [isSignedIn])
-    
+
+    if (isAuthorized) {
+        router.push('/dashboard');
+    }
+    else {
+        router.push('/signup');
+    }
+
     return (
         <>
             <main className="flex flex-col h-screen justify-between item  ">
@@ -44,4 +37,4 @@ export default function SignUpPage() {
             </main>
         </>
     )
-}w
+} 

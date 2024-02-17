@@ -30,9 +30,7 @@ export default function DashboardPage() {
 
     return (
         <>
-            <Header isSignedIn={isAuthorized} />
             <Dashboard userId={isAuthorized.toString()} />
-            <Footer />
         </>
     )
 }
