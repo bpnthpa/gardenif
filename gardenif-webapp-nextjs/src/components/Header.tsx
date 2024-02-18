@@ -12,11 +12,11 @@ export default function Header(props: { isSignedIn: boolean, username: string })
                         {props.isSignedIn ?
                             <>
                                 <Link className="rounded p-1 m-1 text hover:underline" href='/dashboard'> {props.username}</Link>
-                                <Link className="rounded p-1 m-1 bg-white hover:bg-white-100 active:bg-white-200" href='/signout'> Sign Out</Link>
+                                <Link className="rounded p-1 m-1 bg-slate hover:bg-slate-100 active:bg-slate-200" href='/signout'> Sign Out</Link>
                             </>
                             :
-                            <> <Link className="rounded p-1 m-1 bg-white hover:bg-white-100 active:bg-white-200" href='/signin'> Sign In</Link>
-                                <Link className="rounded p-1 m-1 bg-white hover:bg-white-100 active:bg-white-200" href='/signup'> Sign Up</Link>
+                            <> <Link className="rounded p-1 m-1 bg-slate hover:bg-slate-100 active:bg-slate-200" href='/signin'> Sign In</Link>
+                                <Link className="rounded p-1 m-1 bg-slate hover:bg-slate-100 active:bg-slate-200" href='/signup'> Sign Up</Link>
                             </>
                         }</>
                 </div>

@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import { useEffect, useState } from "react";
 import { authorizeUser, getUsernameFromId } from "@/actions";
 import { useRouter } from "next/navigation";
+import Footer from "@/components/Footer";
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -42,9 +43,14 @@ export default function DashboardPage() {
 
     return (
         <>
-            <div>
+            <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={username} />
-                Welcome {userId}!
+                <>
+                    <div className="flex flex-col h-screen items-center text font-bold text-2xl">
+                        <p className="">Dashboard</p>
+                    </div>
+                </>
+                <Footer />
             </div>
         </>
     )

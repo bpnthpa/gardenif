@@ -5,6 +5,8 @@ import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { authorizeUser, signinUser } from "@/actions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 export default function SignInPage() {
     const router = useRouter();
@@ -52,8 +54,8 @@ export default function SignInPage() {
 
     return (
         <>
-            <div className="flex flex-col h-screen justify-center items-center">
-                <Link className="text text-4xl font-extrabold p-4" href={"/"}>Gardenif</Link>
+            <div className="flex flex-col h-screen justify-between">
+                <Header isSignedIn={false} username={""} />
                 <>
                     <div className="flex flex-row justify-center">
                         <div className="flex flex-col justify-between items-center bg-white p-2 rounded-xl">
@@ -95,6 +97,7 @@ export default function SignInPage() {
                         </div>
                     </div>
                 </>
+                <Footer />
             </div>
         </>
     )
