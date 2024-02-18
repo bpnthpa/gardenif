@@ -12,20 +12,15 @@ export default function SignInPage() {
 
     async function getUserAuthStatus() {
         const authResult = await authorizeUser();
-        setIsAuthorized(authResult.success);
+        if (authResult.success) {
+            alert('you are already signed in.')
+            router.push('/dashboard');
+        }
     }
 
     useEffect(() => {
         getUserAuthStatus();
     }, []);
-    
-    useEffect(() => {
-        if (isAuthorized) {
-            alert('you are already signed in.')
-            router.push('/dashboard');
-        }
-    }, [isAuthorized]);
-
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -47,10 +42,10 @@ export default function SignInPage() {
 
         const result = await signinUser(email, password);
         if (!result.success) {
-            (result.message!);
+            setMessage(result.message!);
         }
         else {
-            alert("Signed in successfully!");
+            //alert("Signed in successfully!");
             router.push('/dashboard');
         }
     }
@@ -58,7 +53,7 @@ export default function SignInPage() {
     return (
         <>
             <div className="flex flex-col h-screen justify-center items-center">
-                < div className="text text-4xl font-extrabold p-4">Gardenif</div>
+                <Link className="text text-4xl font-extrabold p-4" href={"/"}>Gardenif</Link>
                 <>
                     <div className="flex flex-row justify-center">
                         <div className="flex flex-col justify-between items-center bg-white p-2 rounded-xl">
@@ -82,7 +77,7 @@ export default function SignInPage() {
                                     placeholder="Password"
                                     required
                                 />
-                                <p aria-live="polite">{message}</p>
+                                <p aria-live="polite" className="text text-pink-600 italic text-center">{message}</p>
                                 <button className="rounded bg-green-300 hover:bg-green-400 active:bg-green-500"
                                     type="submit"
                                 >

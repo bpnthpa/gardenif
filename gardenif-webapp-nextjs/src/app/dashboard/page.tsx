@@ -12,23 +12,11 @@ export default function DashboardPage() {
     const [isAuthorized, setIsAuthorized] = useState(false);
     const [userId, setUserId] = useState('');
 
-    /*
-        useEffect(() => {
-            authorizeUser().then(authResult => {
-                if (!authResult.success) {
-                    alert('Not authorized. Sign in again!')
-                    router.push('/');
-                }
-            });
-        }, []);
-    
-    */
-
     async function checkIfAuthorized() {
         const authResult = await authorizeUser();
         if (!authResult.success) {
             alert('Not authorized, sign in again!');
-            router.push('/');
+            router.push('/signin');
         }
         else{
             setIsAuthorized(true);

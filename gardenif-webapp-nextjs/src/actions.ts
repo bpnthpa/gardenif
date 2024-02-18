@@ -15,6 +15,7 @@ enum ValidationDatatype {
     USERNAME,
     EMAIL,
     PASSWORD,
+    INVITECODE
 }
 
 
@@ -43,7 +44,7 @@ function createActionResult(success: boolean, message?: string, data?: any): IAc
 function validateData(data: any, type: ValidationDatatype) {
     try {
         if (!data)
-            return createValidationResult(false, "emty data");
+            return createValidationResult(false, "empty data");
 
         switch (type) {
             case ValidationDatatype.USERNAME:
@@ -58,6 +59,11 @@ function validateData(data: any, type: ValidationDatatype) {
                 if (!RegExp(PATTERNS.password.regex).test(data))
                     return createActionResult(false, "invalid password");
                 break;
+            case ValidationDatatype.INVITECODE:
+                if (data !== (process.env.INVITE_CODE || randomBytes(10).toString())) {
+                    return createActionResult(false, "invalid invite code");
+                }
+                break;
             default:
                 break;
         };
@@ -70,14 +76,12 @@ function validateData(data: any, type: ValidationDatatype) {
 
 function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
     try {
-        let i = 0;
         for (const arg of args) {
             const validationResult = validateData(...arg);
             if (!validationResult.success) {
-                validationResult.data = i;
+                validationResult.data = arg[1];
                 return validationResult;
             }
-            ++i;
         }
         return createActionResult(true, "all data valid");
     }
@@ -87,17 +91,18 @@ function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
 }
 
 
-export async function signUpUser(username: string, email: string, password: string, confirmPassword: string) {
+export async function signUpUser(username: string, email: string, password: string, confirmPassword: string, inviteCode: string) {
     try {
         const validationResult = validateDataMultiple(
             [
                 [username, ValidationDatatype.USERNAME],
                 [email, ValidationDatatype.EMAIL],
                 [password, ValidationDatatype.PASSWORD],
+                [inviteCode, ValidationDatatype.INVITECODE]
             ]
         );
         if (!validationResult.success) {
-            return createActionResult(false, validationResult.message + ` at ${ValidationDatatype[validationResult.data]}`);
+            return createActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
         }
 
         const normalizedEmail = validator.normalizeEmail(email);
@@ -150,7 +155,7 @@ export async function signinUser(email: string, password: string) {
             ]
         );
         if (!validationResult.success) {
-            return createActionResult(false, validationResult.message + ` at ${ValidationDatatype[validationResult.data]}`);
+            return createActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
         }
 
         const normalizedEmail = validator.normalizeEmail(email);
