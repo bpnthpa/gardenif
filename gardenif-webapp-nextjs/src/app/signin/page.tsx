@@ -77,7 +77,7 @@ export default function SignInPage() {
                                     placeholder="Password"
                                     required
                                 />
-                                <p aria-live="polite" className="text text-pink-600 italic text-center">{message}</p>
+                                <p aria-live="polite" className="text text-red-500 italic text-center">{message}</p>
                                 <button className="rounded bg-green-300 hover:bg-green-400 active:bg-green-500"
                                     type="submit"
                                 >

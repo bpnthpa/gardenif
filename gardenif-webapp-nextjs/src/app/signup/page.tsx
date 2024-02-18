@@ -123,7 +123,7 @@ export default function SignUpPage() {
                                     required
 
                                 />
-                                <p aria-live="polite">{message}</p>
+                                <p aria-live="polite" className="text text-red-500 italic text-center">{message}</p>
                                 <button className="rounded bg-green-300 hover:bg-green-400 active:bg-green-500"
                                     type="submit"
                                 >
