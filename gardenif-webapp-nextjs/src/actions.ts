@@ -49,19 +49,19 @@ function validateData(data: any, type: ValidationDatatype) {
         switch (type) {
             case ValidationDatatype.USERNAME:
                 if (!RegExp(PATTERNS.username.regex).test(data))
-                    return createActionResult(false, 'invalid username');
+                    return createValidationResult(false, 'invalid username');
                 break;
             case ValidationDatatype.EMAIL:
                 if (!validator.isEmail(data))
-                    return createActionResult(false, "invalid email");
+                    return createValidationResult(false, "invalid email");
                 break;
             case ValidationDatatype.PASSWORD:
                 if (!RegExp(PATTERNS.password.regex).test(data))
-                    return createActionResult(false, "invalid password");
+                    return createValidationResult(false, "invalid password");
                 break;
             case ValidationDatatype.INVITECODE:
                 if (data !== (process.env.INVITE_CODE || randomBytes(10).toString())) {
-                    return createActionResult(false, "invalid invite code");
+                    return createValidationResult(false, "invalid invite code");
                 }
                 break;
             default:
@@ -83,7 +83,7 @@ function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
                 return validationResult;
             }
         }
-        return createActionResult(true, "all data valid");
+        return createValidationResult(true, "all data valid");
     }
     catch (e) {
         return createValidationResult(false, "unexpected error");
@@ -240,3 +240,38 @@ export async function authorizeUser() {
     }
 }
 
+
+interface IServerActionResult {
+    success: boolean,
+    message?: string,
+    data?: any
+}
+
+function createServerActionResult(success: boolean, message?: string, data?: any): IResult {
+    return { success, message, data }
+}
+
+
+export async function getUsernameFromId(userId: number): Promise<IServerActionResult> {
+    try {
+        const rows = await User.findAll({
+            where: {
+                id: userId
+            }
+        });
+
+        if (rows.length > 1) {
+            throw Error("multiple users found. Contact admin");
+        }
+
+        if (rows.length === 0) {
+            return createServerActionResult(false, "No user found!")
+        }
+
+        const user = rows[0];
+        return createServerActionResult(true, "user found", user.username);
+    }
+    catch (e) {
+        return createServerActionResult(false, "Database error");
+    }
+}

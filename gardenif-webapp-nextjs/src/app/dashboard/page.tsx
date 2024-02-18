@@ -1,28 +1,39 @@
 'use client'
 
 import Header from "@/components/Header";
-import Dashboard from "./Dashboard";
-import Footer from "@/components/Footer";
 import { useEffect, useState } from "react";
-import { authorizeUser } from "@/actions";
+import { authorizeUser, getUsernameFromId } from "@/actions";
 import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
     const router = useRouter();
     const [isAuthorized, setIsAuthorized] = useState(false);
     const [userId, setUserId] = useState('');
+    const [username, setUsername] = useState('');
+
 
     async function checkIfAuthorized() {
+
         const authResult = await authorizeUser();
         if (!authResult.success) {
             alert('Not authorized, sign in again!');
             router.push('/signin');
         }
-        else{
+        else {
             setIsAuthorized(true);
             setUserId(authResult.data.payload);
         }
+
+        const getUsernameResult = await getUsernameFromId(authResult.data.payload);
+        if (!getUsernameResult.success) {
+            alert('Could not find you, sign in again!');
+            router.push('/signout');
+        }
+        else {
+            setUsername(getUsernameResult.data);
+        }
     }
+
 
     useEffect(() => {
         checkIfAuthorized();
@@ -32,7 +43,7 @@ export default function DashboardPage() {
     return (
         <>
             <div>
-                <Header isSignedIn={isAuthorized} />
+                <Header isSignedIn={isAuthorized} username={username} />
                 Welcome {userId}!
             </div>
         </>

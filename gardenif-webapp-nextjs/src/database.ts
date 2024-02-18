@@ -1,3 +1,5 @@
+'use server'
+
 import { DataTypes, IntegerDataType, Model, Sequelize } from "sequelize";
 import sqlite3 from "sqlite3";
 import mariadb from "mariadb";
@@ -136,7 +138,5 @@ const Device = sequelize.define(
 )
 
 Device.sync();
-
-
 
 export { User }
