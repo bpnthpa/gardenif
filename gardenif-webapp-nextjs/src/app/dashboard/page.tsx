@@ -10,27 +10,43 @@ import { useRouter } from "next/navigation";
 export default function DashboardPage() {
     const router = useRouter();
     const [isAuthorized, setIsAuthorized] = useState(false);
+    const [userId, setUserId] = useState('');
 
-    async function getUserAuthStatus() {
+    /*
+        useEffect(() => {
+            authorizeUser().then(authResult => {
+                if (!authResult.success) {
+                    alert('Not authorized. Sign in again!')
+                    router.push('/');
+                }
+            });
+        }, []);
+    
+    */
+
+    async function checkIfAuthorized() {
         const authResult = await authorizeUser();
-        setIsAuthorized(authResult.success);
+        if (!authResult.success) {
+            alert('Not authorized, sign in again!');
+            router.push('/');
+        }
+        else{
+            setIsAuthorized(true);
+            setUserId(authResult.data.payload);
+        }
     }
 
     useEffect(() => {
-        getUserAuthStatus();
-    }, []);
+        checkIfAuthorized();
+    });
 
-
-    if (isAuthorized) {
-        router.push('/dashboard');
-    }
-    else{
-        router.push('/signin');
-    }
 
     return (
         <>
-            <Dashboard userId={isAuthorized.toString()} />
+            <div>
+                <Header isSignedIn={isAuthorized} />
+                Welcome {userId}!
+            </div>
         </>
     )
 }

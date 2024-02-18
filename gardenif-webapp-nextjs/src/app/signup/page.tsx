@@ -20,21 +20,19 @@ export default function SignUpPage() {
         getUserAuthStatus();
     }, []);
 
-
-    if (isAuthorized) {
-        router.push('/dashboard');
-    }
-    else {
-        router.push('/signup');
-    }
+    useEffect(() => {
+        if (isAuthorized) {
+            alert('Sign out first!')
+            router.push('/dashboard');
+        }
+    }, [isAuthorized]);
 
     return (
         <>
-            <main className="flex flex-col h-screen justify-between item  ">
-                <Header isSignedIn={false} />
+            <div className="flex flex-col h-screen justify-center items-center">
+                < div className="text text-4xl font-extrabold p-4">Gardenif</div>
                 <SignUpBox />
-                <Footer />
-            </main>
+            </div>
         </>
     )
-} 
+}
