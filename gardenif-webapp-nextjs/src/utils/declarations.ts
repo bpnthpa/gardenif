@@ -6,6 +6,10 @@ export const PATTERNS = {
     password: {
         regex: "(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}",
         title: "Must contain at least one  number and one uppercase and lowercase letter, and at least 8 or more characters"
+    },
+    devicename: {
+        regex: "^[A-Za-z][A-Za-z0-9_]{0,19}$",
+        title: "1 to 20 characters, starting with letter, can contain _",
     }
 }
 

@@ -15,7 +15,9 @@ enum ValidationDatatype {
     USERNAME,
     EMAIL,
     PASSWORD,
-    INVITECODE
+    INVITECODE,
+    DEVICENAME,
+    ID
 }
 
 
@@ -43,6 +45,7 @@ function createActionResult(success: boolean, message?: string, data?: any): IAc
 
 function validateData(data: any, type: ValidationDatatype) {
     try {
+        data = data + '';
         if (!data)
             return createValidationResult(false, "empty data");
 
@@ -64,13 +67,21 @@ function validateData(data: any, type: ValidationDatatype) {
                     return createValidationResult(false, "invalid invite code");
                 }
                 break;
+            case ValidationDatatype.DEVICENAME:
+                if (!RegExp(PATTERNS.devicename.regex).test(data))
+                    return createValidationResult(false, 'invalid device name');
+                break;
+            case ValidationDatatype.ID:
+                if (!validator.isInt(data))
+                    return createValidationResult(false, 'invalid id');
+                break;
             default:
                 break;
         };
         return createActionResult(true, "data valid");
     }
     catch (e) {
-        return createValidationResult(false, "unexpected error");
+        return createValidationResult(false, "unexpected error" + e.message);
     }
 }
 
@@ -252,11 +263,11 @@ function createServerActionResult(success: boolean, message?: string, data?: any
 }
 
 
-export async function getUsernameFromId(userId: number): Promise<IServerActionResult> {
+export async function getUsernameFromId(userId: string): Promise<IServerActionResult> {
     try {
         const rows = await User.findAll({
             where: {
-                id: userId
+                id: parseInt(userId),
             }
         });
 
@@ -276,11 +287,11 @@ export async function getUsernameFromId(userId: number): Promise<IServerActionRe
     }
 }
 
-export async function getUserDevicesFromUserId(userId: number): Promise<IServerActionResult> {
+export async function getUserDevicesFromUserId(userId: string): Promise<IServerActionResult> {
     try {
         const devices = await Device.findAll({
             where: {
-                userId: userId
+                userId: parseInt(userId),
             }
         });
 
@@ -291,3 +302,25 @@ export async function getUserDevicesFromUserId(userId: number): Promise<IServerA
     }
 }
 
+export async function addDevice(name: string, userId: string) {
+    try {
+        const validationResult = validateDataMultiple([
+            [name, ValidationDatatype.DEVICENAME],
+            [userId, ValidationDatatype.ID]
+        ]);
+
+        if (!validationResult.success)
+            return createActionResult(false, validationResult.message);
+
+        const device = await Device.create({
+            name: name,
+            userId: parseInt(userId),
+        });
+
+        return createActionResult(true, "Device added successfully!", { id: device.id, name: device.name });
+    }
+    catch (e) {
+        return createActionResult(false, "something went wrong!");
+    }
+
+}

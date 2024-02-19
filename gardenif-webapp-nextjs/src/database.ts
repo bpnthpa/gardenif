@@ -82,7 +82,7 @@ User.sync();
 class Device extends Model {
     declare id: number;
     declare name: string;
-    declare userId: string;
+    declare userId: number;
 };
 Device.init({
     id: {

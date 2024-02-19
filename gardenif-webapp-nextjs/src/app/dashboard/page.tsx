@@ -1,8 +1,8 @@
 'use client'
 
 import Header from "@/components/Header";
-import { Suspense, useEffect, useState } from "react";
-import { authorizeUser, getUserDevicesFromUserId, getUsernameFromId } from "@/actions";
+import { ChangeEvent, Suspense, useEffect, useState } from "react";
+import { addDevice, authorizeUser, getUserDevicesFromUserId, getUsernameFromId } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 
@@ -17,9 +17,11 @@ export default function DashboardPage() {
     const [userId, setUserId] = useState('');
     const [username, setUsername] = useState('');
     const [devices, setDevices] = useState<IDeviceData[]>();
+    const [newDevicename, setNewDevicename] = useState('');
+    const [message, setMessage] = useState<string>();
 
 
-    async function getUserData() {
+    async function authorizeAndFetchUserId() {
 
         const authResult = await authorizeUser();
         if (!authResult.success) {
@@ -27,9 +29,14 @@ export default function DashboardPage() {
             router.push('/signin');
         }
         else {
-            const userId = authResult.data.payload;
             setIsAuthorized(true);
-            setUserId(userId);
+            setUserId(authResult.data.payload);
+        }
+    }
+
+
+    async function fetchUsername() {
+        if (isAuthorized) {
             const getUsernameResult = await getUsernameFromId(userId);
             if (!getUsernameResult.success) {
                 alert('Could not find you, sign in again!');
@@ -38,20 +45,44 @@ export default function DashboardPage() {
             else {
                 setUsername(getUsernameResult.data);
             }
+        }
+    }
 
+    async function fetchDeviceList() {
+        if (isAuthorized) {
             const getDevicesResult = await getUserDevicesFromUserId(userId);
             if (getDevicesResult.data.length) {
                 setDevices(getDevicesResult.data);
             }
         }
-
     }
 
-
     useEffect(() => {
-        getUserData();
+        authorizeAndFetchUserId();
     }, []);
 
+    useEffect(() => {
+        fetchUsername();
+        fetchDeviceList();
+    }, [isAuthorized])
+
+
+
+    function newDeviceNameChangeHandler(event: ChangeEvent<HTMLInputElement>): void {
+        event.preventDefault();
+        setNewDevicename(event.target.value);
+        setMessage('');
+    }
+    async function addNewDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const result = await addDevice(newDevicename, userId);
+        if (!result.success)
+            setMessage(result.message);
+        else {
+            setMessage('');
+            await fetchDeviceList();
+        }
+    }
 
     return (
         <>
@@ -92,14 +123,15 @@ export default function DashboardPage() {
                                         <input disabled />
                                     </td>
                                     <td>
-                                        <input placeholder="New device name" />
+                                        <input className="" placeholder="New device name" onChange={newDeviceNameChangeHandler} value={newDevicename} required />
                                     </td>
                                     <td>
-                                        <button className="border rounded p-1">Add</button>
+                                        <button className="border rounded p-1" onClick={addNewDeviceHandler}>Add</button>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
+                        <p aria-live="polite" className="italic text-red-500 text-center">{message}</p>
                     </div>
                 </>
                 <Footer />
