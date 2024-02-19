@@ -357,3 +357,31 @@ export async function removeDevice(deviceId: string, userId: string) {
 
 }
 
+export async function renameDevice(deviceId: string, newname: string, userId: string) {
+    try {
+        const validationResult = validateDataMultiple([
+            [deviceId, ValidationDatatype.ID],
+            [userId, ValidationDatatype.ID]
+        ]);
+
+        if (!validationResult.success)
+            return createActionResult(false, validationResult.message);
+
+        const numUpdated = await Device.update(
+            { name: newname },
+            {
+                where: {
+                    id: deviceId,
+                    userId: userId,
+                }
+            }
+        );
+
+        return createActionResult(true, "Device renamed successfully! Renamed: " + numUpdated[0] + " device" + ((numUpdated[0] > 1) ? 's' : ''));
+    }
+    catch (e) {
+        return createActionResult(false, "something went wrong!");
+    }
+
+}
+
