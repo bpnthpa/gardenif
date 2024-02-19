@@ -284,7 +284,7 @@ export async function getUserDevicesFromUserId(userId: number): Promise<IServerA
             }
         });
 
-        return createServerActionResult(true, "", devices.map(device => { device.id, device.name }));
+        return createServerActionResult(true, "", devices.map(device => { return { id: device.id, name: device.name } }));
     }
     catch (e) {
         return createServerActionResult(false, "Database error");

@@ -1,17 +1,22 @@
 'use client'
 
 import Header from "@/components/Header";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { authorizeUser, getUserDevicesFromUserId, getUsernameFromId } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
+
+interface IDeviceData {
+    id: number,
+    name: string
+}
 
 export default function DashboardPage() {
     const router = useRouter();
     const [isAuthorized, setIsAuthorized] = useState(false);
     const [userId, setUserId] = useState('');
     const [username, setUsername] = useState('');
-    const [devices, setDevices] = useState([]);
+    const [devices, setDevices] = useState<IDeviceData[]>();
 
 
     async function getUserData() {
@@ -35,7 +40,9 @@ export default function DashboardPage() {
             }
 
             const getDevicesResult = await getUserDevicesFromUserId(userId);
-            setDevices(getDevicesResult.data);
+            if (getDevicesResult.data.length) {
+                setDevices(getDevicesResult.data);
+            }
         }
 
     }
@@ -51,22 +58,52 @@ export default function DashboardPage() {
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={username} />
                 <>
-                    <div className="flex flex-col h-screen">
-                        <p className="text font-bold text-2xl text-center">Dashboard</p>
+                    <div className="flex flex-col h-screen border rounded-xl m-1">
+                        <p className="text font-bold text-2xl text-center ">Dashboard</p>
                         <p className="text font-bold text">Your Devices:</p>
-                        <div className="flex flex-col">
-                            <table className="table table-auto">
-                                <thead><th>S.N.</th><th>Id</th><th>Name</th><th>Action</th></thead>
-                                <tbody>
-                                    <tr><td>1</td><td>1</td><td>name</td></tr>
-                                </tbody>
 
-                            </table>
-                        </div>
+                        <table className="table table-auto">
+                            <thead>
+                                <th className="text-start">Id</th>
+                                <th className="text-start">Name</th>
+                                <th className="text-start">Action</th>
+                            </thead>
+                            <tbody>
+                                {
+                                    devices?.map(
+                                        device => {
+                                            return (
+                                                <>
+                                                    <tr>
+                                                        <td>{device.id}</td>
+                                                        <td>{device.name}</td>
+                                                        <td>
+                                                            <button className="border rounded p-1">Edit</button>
+                                                            <button className="border rounded p-1">Delete</button>
+                                                        </td>
+                                                    </tr>
+                                                </>
+                                            )
+                                        }
+                                    )
+                                }
+                                <tr>
+                                    <td>
+                                        <input disabled />
+                                    </td>
+                                    <td>
+                                        <input placeholder="New device name" />
+                                    </td>
+                                    <td>
+                                        <button className="border rounded p-1">Add</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </>
                 <Footer />
-            </div>
+            </div >
         </>
     )
 }
