@@ -51,9 +51,18 @@ export default function DashboardPage() {
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={username} />
                 <>
-                    <div className="flex flex-col h-screen items-center">
-                        <p className="text font-bold text-2xl">Dashboard</p>
-                        <div>Devices</div>
+                    <div className="flex flex-col h-screen">
+                        <p className="text font-bold text-2xl text-center">Dashboard</p>
+                        <p className="text font-bold text">Your Devices:</p>
+                        <div className="flex flex-col">
+                            <table className="table table-auto">
+                                <thead><th>S.N.</th><th>Id</th><th>Name</th><th>Action</th></thead>
+                                <tbody>
+                                    <tr><td>1</td><td>1</td><td>name</td></tr>
+                                </tbody>
+
+                            </table>
+                        </div>
                     </div>
                 </>
                 <Footer />

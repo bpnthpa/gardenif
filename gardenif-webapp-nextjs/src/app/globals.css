@@ -33,7 +33,7 @@ body {
 
 @layer base {
   body {
-    @apply bg-green-300;
+    @apply bg-white;
   };
   form {
     @apply flex flex-col p-4 gap-2;
