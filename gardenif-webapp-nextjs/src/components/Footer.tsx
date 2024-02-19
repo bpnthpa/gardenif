@@ -1,7 +1,7 @@
 export default function Footer() {
     return (
         <>
-            <div className="bg-green-400 m-1">footer</div>
+            <div className="bg-white m-1 rounded-xl">footer</div>
         </>
     )
 }

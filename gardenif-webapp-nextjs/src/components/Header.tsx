@@ -5,7 +5,7 @@ export default function Header(props: { isSignedIn: boolean, username: string })
 
     return (
         <>
-            <div className="flex justify-between bg-green-400 rounded m-1">
+            <div className="flex justify-between bg-white rounded-xl  m-1">
                 <Link href="/"><header className="text text-4xl p-4 font-extrabold">Gardenif</header></Link>
                 <div className="flex flex-row items-start">
                     <>
