@@ -2,7 +2,7 @@
 
 import Header from "@/components/Header";
 import { useEffect, useState } from "react";
-import { authorizeUser, getUsernameFromId } from "@/actions";
+import { authorizeUser, getUserDevicesFromUserId, getUsernameFromId } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 
@@ -11,9 +11,10 @@ export default function DashboardPage() {
     const [isAuthorized, setIsAuthorized] = useState(false);
     const [userId, setUserId] = useState('');
     const [username, setUsername] = useState('');
+    const [devices, setDevices] = useState([]);
 
 
-    async function checkIfAuthorized() {
+    async function getUserData() {
 
         const authResult = await authorizeUser();
         if (!authResult.success) {
@@ -21,9 +22,10 @@ export default function DashboardPage() {
             router.push('/signin');
         }
         else {
+            const userId = authResult.data.payload;
             setIsAuthorized(true);
-            setUserId(authResult.data.payload);
-            const getUsernameResult = await getUsernameFromId(authResult.data.payload);
+            setUserId(userId);
+            const getUsernameResult = await getUsernameFromId(userId);
             if (!getUsernameResult.success) {
                 alert('Could not find you, sign in again!');
                 router.push('/signout');
@@ -31,13 +33,17 @@ export default function DashboardPage() {
             else {
                 setUsername(getUsernameResult.data);
             }
+
+            const getDevicesResult = await getUserDevicesFromUserId(userId);
+            setDevices(getDevicesResult.data);
         }
+
     }
 
 
     useEffect(() => {
-        checkIfAuthorized();
-    });
+        getUserData();
+    }, []);
 
 
     return (
@@ -45,8 +51,9 @@ export default function DashboardPage() {
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={username} />
                 <>
-                    <div className="flex flex-col h-screen items-center text font-bold text-2xl">
-                        <p className="">Dashboard</p>
+                    <div className="flex flex-col h-screen items-center">
+                        <p className="text font-bold text-2xl">Dashboard</p>
+                        <div>Devices</div>
                     </div>
                 </>
                 <Footer />

@@ -6,7 +6,7 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
 import { CRYPTO, PATTERNS } from "@/utils/declarations";
-import { User } from "./database";
+import { Device, User } from "./database";
 import { redirect } from "next/navigation";
 
 
@@ -275,3 +275,19 @@ export async function getUsernameFromId(userId: number): Promise<IServerActionRe
         return createServerActionResult(false, "Database error");
     }
 }
+
+export async function getUserDevicesFromUserId(userId: number): Promise<IServerActionResult> {
+    try {
+        const devices = await Device.findAll({
+            where: {
+                userId: userId
+            }
+        });
+
+        return createServerActionResult(true, "", devices.map(device => { device.id, device.name }));
+    }
+    catch (e) {
+        return createServerActionResult(false, "Database error");
+    }
+}
+

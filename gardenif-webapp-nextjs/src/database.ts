@@ -76,40 +76,42 @@ User.init({
         //modelName: 'User'
     })
 
-/*const User = sequelize.define(
-    'User',
-    {
-        id: {
-            type: DataTypes.INTEGER,
-            allowNull: false,
-            autoIncrement: true,
-            primaryKey: true,
-        },
-        name: {
-            type: DataTypes.STRING,
-            allowNull: false,
-            unique: true,
-        },
-        email: {
-            type: DataTypes.STRING,
-            allowNull: false,
-            unique: true,
-        },
-        password: {
-            type: DataTypes.STRING,
-            allowNull: false,
-        }
-    },
-    {
-        timestamps: false,
-    }
-)
-*/
-
 User.sync();
 
 
-const Device = sequelize.define(
+class Device extends Model {
+    declare id: number;
+    declare name: string;
+    declare userId: string;
+};
+Device.init({
+    id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        autoIncrement: true,
+        primaryKey: true,
+        unique: true
+    },
+    name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+    },
+    userId: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        references: {
+            model: User,
+            key: 'id'
+        }
+    },
+},
+    {
+        sequelize,
+        timestamps: false,
+        //modelName: 'Device'
+    })
+
+/*const Device = sequelize.define(
     'Device',
     {
         id: {
@@ -135,8 +137,8 @@ const Device = sequelize.define(
     {
         timestamps: false,
     }
-)
+)*/
 
 Device.sync();
 
-export { User }
+export { User, Device }
