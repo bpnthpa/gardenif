@@ -31,12 +31,6 @@ export default function DashboardPage() {
         setIsEditing(indexString);
         setEditedname(devices![parseInt(indexString)].name);
     }
-    function editDeviceOnNameClickHandler(event: React.MouseEvent<HTMLTableDataCellElement, MouseEvent>): void {
-        event.preventDefault();
-        const indexString = event.currentTarget.value;
-        setIsEditing(indexString);
-        setEditedname(devices![parseInt(indexString)].name);
-    }
     function editednameChangeHandler(event: ChangeEvent<HTMLInputElement>): void {
         event.preventDefault();
         setEditedname(event.target.value);
@@ -176,7 +170,7 @@ export default function DashboardPage() {
                                                             isEditing === index.toString() ?
                                                                 <>
                                                                     <td>{device.id}</td>
-                                                                    <td><input value={editedname} onChange={editednameChangeHandler} ></input></td>
+                                                                    <td><input value={editedname} onChange={editednameChangeHandler} /></td>
                                                                     <td>
                                                                         <button value={device.id} className="border rounded p-1" onClick={renameSaveHandler}>Save</button>
                                                                         <button className="border rounded p-1" onClick={renameCancelHandler}>Cancel</button>
@@ -185,8 +179,9 @@ export default function DashboardPage() {
                                                                 :
                                                                 <>
                                                                     <td>{device.id}</td>
-                                                                    <td><button value={index} onClick={editDeviceHandler}>{device.name}</button></td>
+                                                                    <td>{device.name}</td>
                                                                     <td>
+                                                                        <button value={index} className="border rounded p-1" onClick={editDeviceHandler}>Edit</button>
                                                                         <button value={device.id} className="border rounded p-1" onClick={removeDeviceHandler}>Delete</button>
                                                                     </td>
                                                                 </>
