@@ -41,5 +41,9 @@ body {
   form input {
     @apply border rounded invalid:text-red-300 focus:outline-green-300 focus:invalid:outline-red-300;
   };
+  
+  div {
+    /*@apply text-green-400*/
+  }
 }
 
