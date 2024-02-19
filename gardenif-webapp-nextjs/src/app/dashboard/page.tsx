@@ -23,15 +23,14 @@ export default function DashboardPage() {
         else {
             setIsAuthorized(true);
             setUserId(authResult.data.payload);
-        }
-
-        const getUsernameResult = await getUsernameFromId(authResult.data.payload);
-        if (!getUsernameResult.success) {
-            alert('Could not find you, sign in again!');
-            router.push('/signout');
-        }
-        else {
-            setUsername(getUsernameResult.data);
+            const getUsernameResult = await getUsernameFromId(authResult.data.payload);
+            if (!getUsernameResult.success) {
+                alert('Could not find you, sign in again!');
+                router.push('/signout');
+            }
+            else {
+                setUsername(getUsernameResult.data);
+            }
         }
     }
 
