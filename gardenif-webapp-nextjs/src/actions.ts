@@ -332,26 +332,28 @@ export async function addDevice(name: string, userId: string) {
 
 }
 
-
-export async function renameDevice(name: string, userId: string) {
+export async function removeDevice(deviceId: string, userId: string) {
     try {
         const validationResult = validateDataMultiple([
-            [name, ValidationDatatype.DEVICENAME],
+            [deviceId, ValidationDatatype.ID],
             [userId, ValidationDatatype.ID]
         ]);
 
         if (!validationResult.success)
             return createActionResult(false, validationResult.message);
 
-        const device = await Device.create({
-            name: name,
-            userId: parseInt(userId),
+        const numDeleted = await Device.destroy({
+            where: {
+                id: deviceId,
+                userId: parseInt(userId),
+            }
         });
 
-        return createActionResult(true, "Device added successfully!", { id: device.id, name: device.name });
+        return createActionResult(true, "Device removed successfully! Removed: " + numDeleted + " device" + ((numDeleted > 1) ? 's' : ''));
     }
     catch (e) {
         return createActionResult(false, "something went wrong!");
     }
 
 }
+

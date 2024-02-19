@@ -2,7 +2,7 @@
 
 import Header from "@/components/Header";
 import { ChangeEvent, Suspense, useEffect, useState } from "react";
-import { addDevice, authorizeUser, getUserDevicesFromUserId, getUsernameFromId } from "@/actions";
+import { addDevice, authorizeUser, getUserDevicesFromUserId, getUsernameFromId, removeDevice } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 
@@ -19,7 +19,7 @@ export default function DashboardPage() {
     const [devices, setDevices] = useState<IDeviceData[]>();
     const [newDevicename, setNewDevicename] = useState('');
     const [message, setMessage] = useState<string>();
-
+    const [messageTimeout, setMessageTimeout] = useState<number>();
 
     async function authorizeAndFetchUserId() {
 
@@ -73,11 +73,33 @@ export default function DashboardPage() {
         setNewDevicename(event.target.value);
         setMessage('');
     }
+
+
+    function setTimedOutMessage(message: string | undefined) {
+        if (messageTimeout) clearTimeout(messageTimeout);
+        setMessage(message);
+        setMessageTimeout(window.setTimeout(() => { setMessage('') }, 2000));
+    }
+
     async function addNewDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
         const result = await addDevice(newDevicename, userId);
-        if (!result.success)
-            setMessage(result.message);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+        }
+        else {
+            setMessage('');
+            await fetchDeviceList();
+        }
+    }
+
+    async function removeDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const deviceId = event.currentTarget.value;
+        const result = await removeDevice(deviceId, userId);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+        }
         else {
             setMessage('');
             await fetchDeviceList();
@@ -109,8 +131,7 @@ export default function DashboardPage() {
                                                         <td>{device.id}</td>
                                                         <td>{device.name}</td>
                                                         <td>
-                                                            <button className="border rounded p-1">Edit</button>
-                                                            <button className="border rounded p-1">Delete</button>
+                                                            <button value={device.id} className="border rounded p-1" onClick={removeDeviceHandler}>Delete</button>
                                                         </td>
                                                     </tr>
                                                 </>
