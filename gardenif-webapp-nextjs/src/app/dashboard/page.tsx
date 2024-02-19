@@ -127,6 +127,7 @@ export default function DashboardPage() {
         }
         else {
             setMessage('');
+            setNewDevicename('');
             await fetchDeviceList();
         }
     }
