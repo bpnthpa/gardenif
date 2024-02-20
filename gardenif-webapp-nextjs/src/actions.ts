@@ -102,7 +102,7 @@ function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
 }
 
 
-export async function signUpUser(username: string, email: string, password: string, confirmPassword: string, inviteCode: string) {
+export async function actionSignUpUser(username: string, email: string, password: string, confirmPassword: string, inviteCode: string) {
     try {
         const validationResult = validateDataMultiple(
             [
@@ -112,6 +112,7 @@ export async function signUpUser(username: string, email: string, password: stri
                 [inviteCode, ValidationDatatype.INVITECODE]
             ]
         );
+
         if (!validationResult.success) {
             return createActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
         }
@@ -157,7 +158,7 @@ export async function signUpUser(username: string, email: string, password: stri
 
 
 
-export async function signinUser(email: string, password: string) {
+export async function actionSigninUser(email: string, password: string) {
     try {
         const validationResult = validateDataMultiple(
             [
@@ -165,6 +166,7 @@ export async function signinUser(email: string, password: string) {
                 [password, ValidationDatatype.PASSWORD],
             ]
         );
+
         if (!validationResult.success) {
             return createActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
         }
@@ -207,30 +209,20 @@ export async function signinUser(email: string, password: string) {
     //redirect('/dashboard');
 }
 
-export async function signOutUser() {
+export async function actionSignOutUser() {
     cookies().delete('accessToken');
     redirect('/');
 }
 
 
 
-interface IResult {
-    success: boolean,
-    message?: string,
-    data?: any
-}
-
-function createResult(success: boolean, message?: string, data?: any): IResult {
-    return { success, message, data }
-}
-
-export async function authorizeUser() {
+export async function actionAuthorizeUser(): Promise<IServerActionResult> {
     try {
         const accessToken = cookies().get('accessToken')?.value;
 
         if (!accessToken) {
             cookies().delete('accessToken');
-            return createResult(false, "token empty");
+            return createActionResult(false, "token empty");
         }
 
         let decodedToken;
@@ -239,15 +231,14 @@ export async function authorizeUser() {
         }
         catch (e) {
             cookies().delete('accessToken');
-            return createResult(false, "token verification failed");
+            return createActionResult(false, "token verification failed");
         }
 
-        return createResult(true, "token verified", decodedToken);
+        return createActionResult(true, "token verified", decodedToken);
     }
     catch (e) {
         cookies().delete('accessToken');
-        return createResult(false, "authorization failed: something went wrong!")
-
+        return createActionResult(false, "authorization failed: something went wrong!")
     }
 }
 
@@ -258,16 +249,21 @@ interface IServerActionResult {
     data?: any
 }
 
-function createServerActionResult(success: boolean, message?: string, data?: any): IResult {
+function createServerActionResult(success: boolean, message?: string, data?: any): IServerActionResult {
     return { success, message, data }
 }
 
 
-export async function getUsernameFromId(userId: string): Promise<IServerActionResult> {
+export async function actionGetUsername(): Promise<IServerActionResult> {
     try {
+        const authResult = await actionAuthorizeUser();
+        if (!authResult.success)
+            return authResult;
+        const userId = authResult.data.payload;
+
         const rows = await User.findAll({
             where: {
-                id: parseInt(userId),
+                id: userId,
             }
         });
 
@@ -287,8 +283,12 @@ export async function getUsernameFromId(userId: string): Promise<IServerActionRe
     }
 }
 
-export async function getUserDevicesFromUserId(userId: string): Promise<IServerActionResult> {
+export async function actionGetDevices(): Promise<IServerActionResult> {
     try {
+        const authResult = await actionAuthorizeUser();
+        if (!authResult.success)
+            return authResult;
+        const userId = authResult.data.payload;
 
         const validationResult = validateDataMultiple([
             [userId, ValidationDatatype.ID]
@@ -309,8 +309,13 @@ export async function getUserDevicesFromUserId(userId: string): Promise<IServerA
     }
 }
 
-export async function addDevice(name: string, userId: string) {
+export async function actionAddDevice(name: string) {
     try {
+        const authResult = await actionAuthorizeUser();
+        if (!authResult.success)
+            return authResult;
+        const userId = authResult.data.payload;
+
         const validationResult = validateDataMultiple([
             [name, ValidationDatatype.DEVICENAME],
             [userId, ValidationDatatype.ID]
@@ -329,11 +334,15 @@ export async function addDevice(name: string, userId: string) {
     catch (e) {
         return createActionResult(false, "something went wrong!");
     }
-
 }
 
-export async function removeDevice(deviceId: string, userId: string) {
+export async function actionRemoveDevice(deviceId: string) {
     try {
+        const authResult = await actionAuthorizeUser();
+        if (!authResult.success)
+            return authResult;
+        const userId = authResult.data.payload;
+
         const validationResult = validateDataMultiple([
             [deviceId, ValidationDatatype.ID],
             [userId, ValidationDatatype.ID]
@@ -357,8 +366,13 @@ export async function removeDevice(deviceId: string, userId: string) {
 
 }
 
-export async function renameDevice(deviceId: string, newname: string, userId: string) {
+export async function actionRenameDevice(deviceId: string, newname: string) {
     try {
+        const authResult = await actionAuthorizeUser();
+        if (!authResult.success)
+            return authResult;
+        const userId = authResult.data.payload;
+
         const validationResult = validateDataMultiple([
             [deviceId, ValidationDatatype.ID],
             [userId, ValidationDatatype.ID]

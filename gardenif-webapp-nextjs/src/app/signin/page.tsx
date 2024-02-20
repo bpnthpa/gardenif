@@ -1,7 +1,7 @@
 'use client'
 
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import { authorizeUser, signinUser } from "@/actions";
+import { actionAuthorizeUser, actionSigninUser } from "@/actions";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -12,7 +12,7 @@ export default function SignInPage() {
     const [isAuthorized, setIsAuthorized] = useState(false);
 
     async function getUserAuthStatus() {
-        const authResult = await authorizeUser();
+        const authResult = await actionAuthorizeUser();
         if (authResult.success) {
             alert('you are already signed in.')
             router.push('/dashboard');
@@ -41,7 +41,7 @@ export default function SignInPage() {
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
 
-        const result = await signinUser(email, password);
+        const result = await actionSigninUser(email, password);
         if (!result.success) {
             setMessage(result.message!);
         }

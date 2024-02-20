@@ -1,12 +1,12 @@
 
 'use client'
 
-import { signOutUser } from "@/actions"
+import { actionSignOutUser } from "@/actions"
 import { useEffect } from "react"
 
 export default function SignOutPage() {
     async function signOutHandler() {
-        await signOutUser();
+        await actionSignOutUser();
     }
     useEffect(() => {
         signOutHandler();

@@ -1,9 +1,8 @@
 'use client'
 
 import Header from "@/components/Header";
-import SignUpBox from "./SignUpBox";
 import Footer from "@/components/Footer";
-import { authorizeUser, signUpUser } from "@/actions";
+import { actionAuthorizeUser, actionSignUpUser } from "@/actions";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
@@ -11,10 +10,9 @@ import { PATTERNS } from "@/utils/declarations";
 
 export default function SignUpPage() {
     const router = useRouter();
-    const [isAuthorized, setIsAuthorized] = useState(false);
 
     async function getUserAuthStatus() {
-        const authResult = await authorizeUser();
+        const authResult = await actionAuthorizeUser();
         if (authResult.success) {
             alert('you are already signed in.')
             router.push('/dashboard');
@@ -61,7 +59,7 @@ export default function SignUpPage() {
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault();
-        const result = await signUpUser(username, email, password, confirmPassword, inviteCode);
+        const result = await actionSignUpUser(username, email, password, confirmPassword, inviteCode);
         if (!result.success) {
             setMessage(result.message!);
         }

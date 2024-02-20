@@ -2,7 +2,7 @@
 
 import Header from "@/components/Header";
 import { ChangeEvent, Suspense, useEffect, useState } from "react";
-import { addDevice, authorizeUser, getUserDevicesFromUserId, getUsernameFromId, removeDevice, renameDevice } from "@/actions";
+import { actionAuthorizeUser, actionGetUsername, actionAddDevice, actionGetDevices, actionRemoveDevice, actionRenameDevice } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import { PATTERNS } from "@/utils/declarations";
@@ -38,7 +38,7 @@ export default function DashboardPage() {
     async function renameSaveHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
         const deviceId = event.currentTarget.value;
-        const result = await renameDevice(deviceId, editedname, userId);
+        const result = await actionRenameDevice(deviceId, editedname);
         if (!result.success) {
             setTimedOutMessage(result.message);
         }
@@ -62,7 +62,7 @@ export default function DashboardPage() {
 
     async function authorizeAndFetchUserId() {
 
-        const authResult = await authorizeUser();
+        const authResult = await actionAuthorizeUser();
         if (!authResult.success) {
             alert('Not authorized, sign in again!');
             router.push('/signin');
@@ -76,7 +76,7 @@ export default function DashboardPage() {
 
     async function fetchUsername() {
         if (isAuthorized) {
-            const getUsernameResult = await getUsernameFromId(userId);
+            const getUsernameResult = await actionGetUsername();
             if (!getUsernameResult.success) {
                 alert('Could not find you, sign in again!');
                 router.push('/signout');
@@ -89,9 +89,8 @@ export default function DashboardPage() {
 
     async function fetchDeviceList() {
         if (isAuthorized) {
-            const getDevicesResult = await getUserDevicesFromUserId(userId);
+            const getDevicesResult = await actionGetDevices();
             setDevices(getDevicesResult.data);
-
         }
     }
 
@@ -120,7 +119,7 @@ export default function DashboardPage() {
 
     async function addNewDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
-        const result = await addDevice(newDevicename, userId);
+        const result = await actionAddDevice(newDevicename);
         if (!result.success) {
             setTimedOutMessage(result.message);
         }
@@ -134,7 +133,7 @@ export default function DashboardPage() {
     async function removeDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
         const deviceId = event.currentTarget.value;
-        const result = await removeDevice(deviceId, userId);
+        const result = await actionRemoveDevice(deviceId);
         if (!result.success) {
             setTimedOutMessage(result.message);
         }
