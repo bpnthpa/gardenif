@@ -185,7 +185,6 @@ export default function DashboardPage() {
                                                                         <button value={device.id} className="border rounded p-1" onClick={removeDeviceHandler}>Delete</button>
                                                                     </td>
                                                                 </>
-
                                                         }
                                                     </tr>
                                                 </>
@@ -202,15 +201,15 @@ export default function DashboardPage() {
                                     </td>
                                     <td>
                                         <button className="border rounded p-1" onClick={addNewDeviceHandler} disabled={!RegExp(PATTERNS.devicename.regex).test(newDevicename)}>Add</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <p aria-live="polite" className="italic text-red-500 text-center">{message}</p>
-                </div>
-            </>
-            <Footer />
-        </div >
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p aria-live="polite" className="italic text-red-500 text-center">{message}</p>
+                    </div>
+                </>
+                <Footer />
+            </div >
         </>
     )
 }
