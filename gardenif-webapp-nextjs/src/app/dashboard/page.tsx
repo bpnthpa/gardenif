@@ -2,10 +2,12 @@
 
 import Header from "@/components/Header";
 import { ChangeEvent, useEffect, useState } from "react";
-import { actionAuthorizeUser, actionGetUsername, actionAddDevice, actionGetDevices, actionRemoveDevice, actionRenameDevice } from "@/actions";
+import { actionAuthorizeUser, actionGetUsername, actionAddDevice, actionGetDevices, actionRemoveDevice, actionRenameDevice, actionGenerateDeviceToken } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import { PATTERNS } from "@/utils/definitions";
+
+import { wsServer } from "../../websocket";
 
 interface IDeviceData {
     id: number,
@@ -143,6 +145,33 @@ export default function DashboardPage() {
         }
     }
 
+    async function generateDeviceTokenHander(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const deviceId = event.currentTarget.value;
+        const result = await actionGenerateDeviceToken(deviceId);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+            return;
+        }
+        setMessage('');
+        prompt("Please save this one time generated token securely: ", result.data);
+        return;
+    }
+
+    async function monitorDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const deviceId = event.currentTarget.value;
+        const result = await actionGenerateDeviceToken(deviceId);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+            return;
+        }
+        setMessage('');
+        prompt("Please save this one time generated token securely: ", result.data);
+        return;
+    }
+
+
     return (
         <>
             <div className="flex flex-col h-screen justify-between">
@@ -182,6 +211,8 @@ export default function DashboardPage() {
                                                                     <td>
                                                                         <button value={index} className="border rounded p-1" onClick={editDeviceHandler}>Edit</button>
                                                                         <button value={device.id} className="border rounded p-1" onClick={removeDeviceHandler}>Delete</button>
+                                                                        <button value={device.id} className="border rounded p-1" onClick={generateDeviceTokenHander}>Token</button>
+                                                                        <button value={device.id} className="border rounded p-1" onClick={monitorDeviceHandler}>Monitor</button>
                                                                     </td>
                                                                 </>
                                                         }

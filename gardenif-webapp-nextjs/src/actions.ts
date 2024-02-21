@@ -9,9 +9,10 @@ import { CRYPTO, IDeviceTokenPayload, IServerActionResult, PATTERNS, ValidationD
 import { Device, User } from "./database";
 import { redirect } from "next/navigation";
 
+import { wsServer } from "./websocket";
 
 
-
+const wsServerVar = wsServer;
 
 function validateData(data: any, type: ValidationDatatype) {
     try {
@@ -381,7 +382,7 @@ export async function actionGenerateDeviceToken(deviceId: string) {
         }
 
         if (rows.length === 0) {
-            return createServerActionResult(false, "Device not found!")
+            return createServerActionResult(false, "Device not found or does not belong to you")
         }
 
         const payload: IDeviceTokenPayload = {
@@ -393,10 +394,41 @@ export async function actionGenerateDeviceToken(deviceId: string) {
 
         const deviceToken = jwt.sign(
             payload,
-            process.env.DEVICE_JWT_SECRET || randomBytes(10).toString(),
-            { expiresIn: undefined });
+            process.env.DEVICE_JWT_SECRET || randomBytes(10).toString()
+        );
 
         return createServerActionResult(true, "generated successfully", deviceToken);
+    }
+    catch (e) {
+        return createServerActionResult(false, "something went wrong!");
+    }
+}
+
+export async function actionMonitorDevice(deviceId: string) {
+    try {
+        const authResult = await actionAuthorizeUser();
+        if (!authResult.success)
+            return authResult;
+        const userId = authResult.data.payload;
+
+        const rows = await Device.findAll({
+            where: {
+                id: deviceId,
+                userId: userId
+            }
+        });
+
+        if (rows.length > 1) {
+            throw Error("multiple devices found. Contact admin");
+        }
+
+        if (rows.length === 0) {
+            return createServerActionResult(false, "Device not found or does not belong to you")
+        }
+
+
+
+        return createServerActionResult(true, "generated successfully",);
     }
     catch (e) {
         return createServerActionResult(false, "something went wrong!");
@@ -428,43 +460,4 @@ export async function actionAuthorizeDevice(accessToken: string): Promise<IServe
         return createServerActionResult(false, "authorization failed: something went wrong!")
     }
 }
-
-
-async function actionAuthorizeWebsocketClient(accessToken: string, clientType: string): Promise<IServerActionResult> {
-    try {
-        if (!accessToken) {
-            return createServerActionResult(false, "token empty");
-        }
-
-        let decodedToken;
-        try {
-            decodedToken = jwt.verify(accessToken, process.env.DEVICE_JWT_SECRET || randomBytes(10).toString()) as IDeviceTokenPayload;
-        }
-        catch (e) {
-            return createServerActionResult(false, "token verification failed");
-        }
-
-        if (clientType === "device") {
-            if (!decodedToken.payload.userId || !decodedToken.payload.id) {
-                return createServerActionResult(false, "not a valid device token payload");
-            }
-        }
-
-        else if (clientType === "user") {
-            if (!(typeof decodedToken.payload == "string")) {
-                return createServerActionResult(false, "not a valid user token payload");
-            }
-        }
-
-        else {
-            return createServerActionResult(false, "unknown client type");
-        }
-
-        return createServerActionResult(true, "token verified", decodedToken);
-    }
-    catch (e) {
-        return createServerActionResult(false, "authorization failed: something went wrong!")
-    }
-}
-
 
