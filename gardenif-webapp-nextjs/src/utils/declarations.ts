@@ -18,3 +18,4 @@ export const CRYPTO = {
         saltRounds: 10
     }
 }
+

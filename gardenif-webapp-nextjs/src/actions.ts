@@ -2,16 +2,16 @@
 
 import validator from "validator";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import jwt, { JwtPayload } from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
-import { CRYPTO, PATTERNS } from "@/utils/declarations";
+import { CRYPTO, PATTERNS, } from "@/utils/declarations";
 import { Device, User } from "./database";
 import { redirect } from "next/navigation";
 
 
 
-enum ValidationDatatype {
+export enum ValidationDatatype {
     USERNAME,
     EMAIL,
     PASSWORD,
@@ -31,14 +31,13 @@ function createValidationResult(success: boolean, message?: string, data?: any):
     return { success, message, data }
 }
 
-
-interface IActionResult {
+interface IServerActionResult {
     success: boolean,
     message?: string,
     data?: any
 }
 
-function createActionResult(success: boolean, message?: string, data?: any): IActionResult {
+function createServerActionResult(success: boolean, message?: string, data?: any): IServerActionResult {
     return { success, message, data }
 }
 
@@ -78,14 +77,14 @@ function validateData(data: any, type: ValidationDatatype) {
             default:
                 break;
         };
-        return createActionResult(true, "data valid");
+        return createServerActionResult(true, "data valid");
     }
     catch (e) {
         return createValidationResult(false, "unexpected error");
     }
 }
 
-function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
+export function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
     try {
         for (const arg of args) {
             const validationResult = validateData(...arg);
@@ -114,12 +113,12 @@ export async function actionSignUpUser(username: string, email: string, password
         );
 
         if (!validationResult.success) {
-            return createActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
+            return createServerActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
         }
 
         const normalizedEmail = validator.normalizeEmail(email);
         if (!normalizedEmail)
-            return createActionResult(false, "invalid email: could not normalize");
+            return createServerActionResult(false, "invalid email: could not normalize");
 
         let rows = await User.findAll({
             where: {
@@ -133,7 +132,7 @@ export async function actionSignUpUser(username: string, email: string, password
         }
 
         if (rows.length === 1) {
-            return createActionResult(false, "email already registered");
+            return createServerActionResult(false, "email already registered");
         }
 
         const hashedPassword = await bcrypt.hash(password, CRYPTO.hash.saltRounds);
@@ -148,11 +147,11 @@ export async function actionSignUpUser(username: string, email: string, password
 
         //console.log(user);
 
-        return createActionResult(true);
+        return createServerActionResult(true);
     }
     catch (e) {
         console.error("err: ", e)
-        return createActionResult(false, "signup: something went wrong");
+        return createServerActionResult(false, "signup: something went wrong");
     }
 }
 
@@ -168,12 +167,12 @@ export async function actionSigninUser(email: string, password: string) {
         );
 
         if (!validationResult.success) {
-            return createActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
+            return createServerActionResult(false, validationResult.message);// + ` at ${ValidationDatatype[validationResult.data]}`);
         }
 
         const normalizedEmail = validator.normalizeEmail(email);
         if (!normalizedEmail)
-            return createActionResult(false, "invalid email: could not normalize");
+            return createServerActionResult(false, "invalid email: could not normalize");
 
         const rows = await User.findAll({
             where: {
@@ -187,22 +186,22 @@ export async function actionSigninUser(email: string, password: string) {
         }
 
         if (rows.length === 0) {
-            return createActionResult(false, "No user found!")
+            return createServerActionResult(false, "No user found!")
         }
 
         const user = rows[0];
         const hashedPassword = user.hashedPassword;
 
         if (! await bcrypt.compare(password, hashedPassword)) {
-            return createActionResult(false, "wrong email or password. Try again!");
+            return createServerActionResult(false, "wrong email or password. Try again!");
         }
         const accessToken = jwt.sign({ payload: user.id }, process.env.JWT_SECRET || randomBytes(10).toString(), { expiresIn: process.env.JWT_EXPIRY || 0 });
         cookies().set("accessToken", accessToken, { sameSite: "strict" });
 
-        return createActionResult(true);
+        return createServerActionResult(true);
     }
     catch (e) {
-        return createActionResult(false, "signIn: something went wrong");
+        return createServerActionResult(false, "signIn: something went wrong");
     }
 
 
@@ -222,7 +221,7 @@ export async function actionAuthorizeUser(): Promise<IServerActionResult> {
 
         if (!accessToken) {
             cookies().delete('accessToken');
-            return createActionResult(false, "token empty");
+            return createServerActionResult(false, "token empty");
         }
 
         let decodedToken;
@@ -231,28 +230,16 @@ export async function actionAuthorizeUser(): Promise<IServerActionResult> {
         }
         catch (e) {
             cookies().delete('accessToken');
-            return createActionResult(false, "token verification failed");
+            return createServerActionResult(false, "token verification failed");
         }
 
-        return createActionResult(true, "token verified", decodedToken);
+        return createServerActionResult(true, "token verified", decodedToken);
     }
     catch (e) {
         cookies().delete('accessToken');
-        return createActionResult(false, "authorization failed: something went wrong!")
+        return createServerActionResult(false, "authorization failed: something went wrong!")
     }
 }
-
-
-interface IServerActionResult {
-    success: boolean,
-    message?: string,
-    data?: any
-}
-
-function createServerActionResult(success: boolean, message?: string, data?: any): IServerActionResult {
-    return { success, message, data }
-}
-
 
 export async function actionGetUsername(): Promise<IServerActionResult> {
     try {
@@ -295,7 +282,7 @@ export async function actionGetDevices(): Promise<IServerActionResult> {
         ]);
 
         if (!validationResult.success)
-            return createActionResult(false, validationResult.message);
+            return createServerActionResult(false, validationResult.message);
         const devices = await Device.findAll({
             where: {
                 userId: parseInt(userId),
@@ -322,17 +309,17 @@ export async function actionAddDevice(name: string) {
         ]);
 
         if (!validationResult.success)
-            return createActionResult(false, validationResult.message);
+            return createServerActionResult(false, validationResult.message);
 
         const device = await Device.create({
             name: name,
             userId: parseInt(userId),
         });
 
-        return createActionResult(true, "Device added successfully!", { id: device.id, name: device.name });
+        return createServerActionResult(true, "Device added successfully!", { id: device.id, name: device.name });
     }
     catch (e) {
-        return createActionResult(false, "something went wrong!");
+        return createServerActionResult(false, "something went wrong!");
     }
 }
 
@@ -349,7 +336,7 @@ export async function actionRemoveDevice(deviceId: string) {
         ]);
 
         if (!validationResult.success)
-            return createActionResult(false, validationResult.message);
+            return createServerActionResult(false, validationResult.message);
 
         const numDeleted = await Device.destroy({
             where: {
@@ -358,10 +345,10 @@ export async function actionRemoveDevice(deviceId: string) {
             }
         });
 
-        return createActionResult(true, "Device removed successfully! Removed: " + numDeleted + " device" + ((numDeleted > 1) ? 's' : ''));
+        return createServerActionResult(true, "Device removed successfully! Removed: " + numDeleted + " device" + ((numDeleted > 1) ? 's' : ''));
     }
     catch (e) {
-        return createActionResult(false, "something went wrong!");
+        return createServerActionResult(false, "something went wrong!");
     }
 
 }
@@ -379,7 +366,7 @@ export async function actionRenameDevice(deviceId: string, newname: string) {
         ]);
 
         if (!validationResult.success)
-            return createActionResult(false, validationResult.message);
+            return createServerActionResult(false, validationResult.message);
 
         const numUpdated = await Device.update(
             { name: newname },
@@ -391,11 +378,132 @@ export async function actionRenameDevice(deviceId: string, newname: string) {
             }
         );
 
-        return createActionResult(true, "Device renamed successfully! Renamed: " + numUpdated[0] + " device" + ((numUpdated[0] > 1) ? 's' : ''));
+        return createServerActionResult(true, "Device renamed successfully! Renamed: " + numUpdated[0] + " device" + ((numUpdated[0] > 1) ? 's' : ''));
     }
     catch (e) {
-        return createActionResult(false, "something went wrong!");
+        return createServerActionResult(false, "something went wrong!");
     }
 
 }
+
+
+
+
+/**
+ * Device
+ */
+
+interface IDeviceTokenPayload extends JwtPayload {
+    payload: {
+        id: string,
+        userId: string
+    }
+}
+
+
+export async function actionGenerateDeviceToken(deviceId: string) {
+    try {
+        const authResult = await actionAuthorizeUser();
+        if (!authResult.success)
+            return authResult;
+        const userId = authResult.data.payload;
+
+        const rows = await Device.findAll({
+            where: {
+                id: deviceId,
+                userId: userId
+            }
+        });
+
+        if (rows.length > 1) {
+            throw Error("multiple devices found. Contact admin");
+        }
+
+        if (rows.length === 0) {
+            return createServerActionResult(false, "Device not found!")
+        }
+
+        const payload: IDeviceTokenPayload = {
+            payload: {
+                id: deviceId,
+                userId: userId
+            }
+        }
+
+        const deviceToken = jwt.sign(
+            payload,
+            process.env.DEVICE_JWT_SECRET || randomBytes(10).toString(),
+            { expiresIn: undefined });
+
+        createServerActionResult(true, "generated successfully", deviceToken);
+    }
+    catch (e) {
+        createServerActionResult(false, "something went wrong!");
+    }
+}
+
+
+export async function actionAuthorizeDevice(accessToken: string): Promise<IServerActionResult> {
+    try {
+        if (!accessToken) {
+            return createServerActionResult(false, "token empty");
+        }
+
+        let decodedToken: IDeviceTokenPayload;
+        try {
+            decodedToken = jwt.verify(accessToken, process.env.DEVICE_JWT_SECRET || randomBytes(10).toString()) as IDeviceTokenPayload;
+        }
+        catch (e) {
+            return createServerActionResult(false, "token verification failed");
+        }
+
+        if (!decodedToken.payload.userId || !decodedToken.payload.id) {
+            return createServerActionResult(false, "not a valid device token payload");
+        }
+
+        return createServerActionResult(true, "token verified", decodedToken);
+    }
+    catch (e) {
+        return createServerActionResult(false, "authorization failed: something went wrong!")
+    }
+}
+
+
+async function actionAuthorizeWebsocketClient(accessToken: string, clientType: string): Promise<IServerActionResult> {
+    try {
+        if (!accessToken) {
+            return createServerActionResult(false, "token empty");
+        }
+
+        let decodedToken;
+        try {
+            decodedToken = jwt.verify(accessToken, process.env.DEVICE_JWT_SECRET || randomBytes(10).toString()) as IDeviceTokenPayload;
+        }
+        catch (e) {
+            return createServerActionResult(false, "token verification failed");
+        }
+
+        if (clientType === "device") {
+            if (!decodedToken.payload.userId || !decodedToken.payload.id) {
+                return createServerActionResult(false, "not a valid device token payload");
+            }
+        }
+
+        else if (clientType === "user") {
+            if (!(typeof decodedToken.payload == "string")) {
+                return createServerActionResult(false, "not a valid user token payload");
+            }
+        }
+
+        else {
+            return createServerActionResult(false, "unknown client type");
+        }
+
+        return createServerActionResult(true, "token verified", decodedToken);
+    }
+    catch (e) {
+        return createServerActionResult(false, "authorization failed: something went wrong!")
+    }
+}
+
 
