@@ -2,44 +2,15 @@
 
 import validator from "validator";
 import bcrypt from "bcrypt";
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
-import { CRYPTO, PATTERNS, } from "@/utils/declarations";
+import { CRYPTO, IDeviceTokenPayload, IServerActionResult, PATTERNS, ValidationDatatype, createServerActionResult, createValidationResult, } from "@/utils/definitions";
 import { Device, User } from "./database";
 import { redirect } from "next/navigation";
 
 
 
-export enum ValidationDatatype {
-    USERNAME,
-    EMAIL,
-    PASSWORD,
-    INVITECODE,
-    DEVICENAME,
-    ID
-}
-
-
-interface IValidationResult {
-    success: boolean,
-    message?: string,
-    data?: any
-}
-
-function createValidationResult(success: boolean, message?: string, data?: any): IValidationResult {
-    return { success, message, data }
-}
-
-interface IServerActionResult {
-    success: boolean,
-    message?: string,
-    data?: any
-}
-
-function createServerActionResult(success: boolean, message?: string, data?: any): IServerActionResult {
-    return { success, message, data }
-}
 
 
 function validateData(data: any, type: ValidationDatatype) {
@@ -389,16 +360,6 @@ export async function actionRenameDevice(deviceId: string, newname: string) {
 
 
 
-/**
- * Device
- */
-
-interface IDeviceTokenPayload extends JwtPayload {
-    payload: {
-        id: string,
-        userId: string
-    }
-}
 
 
 export async function actionGenerateDeviceToken(deviceId: string) {
@@ -435,10 +396,10 @@ export async function actionGenerateDeviceToken(deviceId: string) {
             process.env.DEVICE_JWT_SECRET || randomBytes(10).toString(),
             { expiresIn: undefined });
 
-    return     createServerActionResult(true, "generated successfully", deviceToken);
+        return createServerActionResult(true, "generated successfully", deviceToken);
     }
     catch (e) {
-    return     createServerActionResult(false, "something went wrong!");
+        return createServerActionResult(false, "something went wrong!");
     }
 }
 

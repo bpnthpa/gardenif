@@ -1,7 +1,8 @@
-import { ValidationDatatype, validateDataMultiple } from "@/actions";
+import { validateDataMultiple } from "@/actions";
 import { randomBytes } from "crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import jwt, { JwtPayload } from "jsonwebtoken";
+import { ValidationDatatype } from "@/utils/definitions";
 
 /**
  * Requirements:
@@ -20,7 +21,7 @@ export enum WebsocketClientType {
 
 export const wsServer = new WebSocketServer({
     port: parseInt(process.env.WS_PORT || ""),
-},()=>{
+}, () => {
     console.log("websocket recieved")
 })
 
@@ -113,7 +114,7 @@ wsServer.on(
 
                         const { id, userId } = decodedToken.payload;
 
-                        const validationResult = validateDataMultiple([
+                        const validationResult = await validateDataMultiple([
                             [id, ValidationDatatype.ID],
                             [userId, ValidationDatatype.ID]
                         ]);
@@ -172,7 +173,7 @@ wsServer.on(
 
                         const userId = decodedToken.payload;
 
-                        const validationResult = validateDataMultiple([
+                        const validationResult = await validateDataMultiple([
                             [userId, ValidationDatatype.ID]
                         ]);
                         if (!validationResult.success) {
