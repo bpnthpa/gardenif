@@ -6,7 +6,7 @@ import { actionAuthorizeUser, actionSignUpUser } from "@/actions";
 import { useRouter } from "next/navigation";
 import { useState, useEffect, ChangeEvent, FormEvent } from "react";
 import Link from "next/link";
-import { PATTERNS } from "@/utils/declarations";
+import { PATTERNS } from "@/utils/definitions";
 
 export default function SignUpPage() {
     const router = useRouter();

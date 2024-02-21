@@ -5,7 +5,7 @@ import { ChangeEvent, Suspense, useEffect, useState } from "react";
 import { actionAuthorizeUser, actionGetUsername, actionAddDevice, actionGetDevices, actionRemoveDevice, actionRenameDevice } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
-import { PATTERNS } from "@/utils/declarations";
+import { PATTERNS } from "@/utils/definitions";
 
 interface IDeviceData {
     id: number,
