@@ -1,6 +1,7 @@
 'use client'
 
 import { actionAuthorizeUser } from "@/actions";
+import { wsServer } from "./websocket";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { useRouter, } from "next/navigation";

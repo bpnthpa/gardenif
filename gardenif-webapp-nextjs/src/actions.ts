@@ -84,7 +84,7 @@ function validateData(data: any, type: ValidationDatatype) {
     }
 }
 
-export function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
+export async function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
     try {
         for (const arg of args) {
             const validationResult = validateData(...arg);
@@ -103,7 +103,7 @@ export function validateDataMultiple(args: [data: any, type: ValidationDatatype]
 
 export async function actionSignUpUser(username: string, email: string, password: string, confirmPassword: string, inviteCode: string) {
     try {
-        const validationResult = validateDataMultiple(
+        const validationResult = await validateDataMultiple(
             [
                 [username, ValidationDatatype.USERNAME],
                 [email, ValidationDatatype.EMAIL],
@@ -159,7 +159,7 @@ export async function actionSignUpUser(username: string, email: string, password
 
 export async function actionSigninUser(email: string, password: string) {
     try {
-        const validationResult = validateDataMultiple(
+        const validationResult = await validateDataMultiple(
             [
                 [email, ValidationDatatype.EMAIL],
                 [password, ValidationDatatype.PASSWORD],
@@ -277,7 +277,7 @@ export async function actionGetDevices(): Promise<IServerActionResult> {
             return authResult;
         const userId = authResult.data.payload;
 
-        const validationResult = validateDataMultiple([
+        const validationResult = await validateDataMultiple([
             [userId, ValidationDatatype.ID]
         ]);
 
@@ -303,7 +303,7 @@ export async function actionAddDevice(name: string) {
             return authResult;
         const userId = authResult.data.payload;
 
-        const validationResult = validateDataMultiple([
+        const validationResult = await validateDataMultiple([
             [name, ValidationDatatype.DEVICENAME],
             [userId, ValidationDatatype.ID]
         ]);
@@ -330,7 +330,7 @@ export async function actionRemoveDevice(deviceId: string) {
             return authResult;
         const userId = authResult.data.payload;
 
-        const validationResult = validateDataMultiple([
+        const validationResult = await validateDataMultiple([
             [deviceId, ValidationDatatype.ID],
             [userId, ValidationDatatype.ID]
         ]);
@@ -360,7 +360,7 @@ export async function actionRenameDevice(deviceId: string, newname: string) {
             return authResult;
         const userId = authResult.data.payload;
 
-        const validationResult = validateDataMultiple([
+        const validationResult = await validateDataMultiple([
             [deviceId, ValidationDatatype.ID],
             [userId, ValidationDatatype.ID]
         ]);

@@ -18,8 +18,10 @@ export enum WebsocketClientType {
 }
 
 
-const wsServer = new WebSocketServer({
+export const wsServer = new WebSocketServer({
     port: parseInt(process.env.WS_PORT || ""),
+},()=>{
+    console.log("websocket recieved")
 })
 
 
