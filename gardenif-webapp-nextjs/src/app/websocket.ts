@@ -1,8 +1,7 @@
-import { ValidationDatatype, actionAuthorizeDevice, actionAuthorizeUser, validateDataMultiple } from "@/actions";
+import { ValidationDatatype, validateDataMultiple } from "@/actions";
 import { randomBytes } from "crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { Device } from "@/database";
 
 /**
  * Requirements:
@@ -193,7 +192,7 @@ wsServer.on(
                     return;
                 }
                 //messages after auth
-                
+
 
             }
         )
