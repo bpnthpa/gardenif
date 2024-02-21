@@ -1,7 +1,7 @@
 'use client'
 
 import Header from "@/components/Header";
-import { ChangeEvent, Suspense, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
 import { actionAuthorizeUser, actionGetUsername, actionAddDevice, actionGetDevices, actionRemoveDevice, actionRenameDevice } from "@/actions";
 import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
