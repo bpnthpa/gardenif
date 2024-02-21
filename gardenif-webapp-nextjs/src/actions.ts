@@ -435,10 +435,10 @@ export async function actionGenerateDeviceToken(deviceId: string) {
             process.env.DEVICE_JWT_SECRET || randomBytes(10).toString(),
             { expiresIn: undefined });
 
-        createServerActionResult(true, "generated successfully", deviceToken);
+    return     createServerActionResult(true, "generated successfully", deviceToken);
     }
     catch (e) {
-        createServerActionResult(false, "something went wrong!");
+    return     createServerActionResult(false, "something went wrong!");
     }
 }
 
