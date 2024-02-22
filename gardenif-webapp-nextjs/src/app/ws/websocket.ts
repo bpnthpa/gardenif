@@ -20,10 +20,11 @@ export enum WebsocketClientType {
 
 
 export const wsServer = new WebSocketServer({
-    port: parseInt(process.env.WS_PORT || ""),
-}, () => {
-    console.log("websocket ready")
-})
+    port: 3080,
+}
+    , () => {
+        console.log("websocket ready")
+    })
 
 
 interface ISocketInfo {

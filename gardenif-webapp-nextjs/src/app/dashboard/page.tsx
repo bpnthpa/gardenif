@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import { PATTERNS } from "@/utils/definitions";
 
-import { wsServer } from "../../websocket";
 
 interface IDeviceData {
     id: number,

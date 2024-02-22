@@ -9,10 +9,6 @@ import { CRYPTO, IDeviceTokenPayload, IServerActionResult, PATTERNS, ValidationD
 import { Device, User } from "./database";
 import { redirect } from "next/navigation";
 
-import { wsServer } from "./websocket";
-
-
-const wsServerVar = wsServer;
 
 function validateData(data: any, type: ValidationDatatype) {
     try {
