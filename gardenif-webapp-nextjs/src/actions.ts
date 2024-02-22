@@ -8,7 +8,7 @@ import { randomBytes } from "crypto";
 import { CRYPTO, IDeviceTokenPayload, IServerActionResult, PATTERNS, ValidationDatatype, createServerActionResult, createValidationResult, } from "@/utils/definitions";
 import { Device, User } from "./database";
 import { redirect } from "next/navigation";
-
+import "./websocket"
 
 function validateData(data: any, type: ValidationDatatype) {
     try {
