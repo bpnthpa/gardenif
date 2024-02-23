@@ -16,6 +16,7 @@ let sequelize = new Sequelize(
     }
 );
 
+
 switch (process.env.DB_DIALECT) {
     case 'sqlite':
         sequelize = new Sequelize(
