@@ -1,6 +1,6 @@
 'use server'
 
-import { DataTypes, IntegerDataType, Model, Sequelize } from "sequelize";
+import { DataTypes, Model, Sequelize } from "sequelize";
 import sqlite3 from "sqlite3";
 import mariadb from "mariadb";
 
