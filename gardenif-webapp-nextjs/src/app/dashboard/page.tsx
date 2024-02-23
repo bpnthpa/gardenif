@@ -10,7 +10,8 @@ import { PATTERNS } from "@/utils/definitions";
 
 interface IDeviceData {
     id: number,
-    name: string
+    name: string,
+    isLive?: boolean
 }
 
 export default function DashboardPage() {
@@ -205,7 +206,7 @@ export default function DashboardPage() {
                                                                         <button value={index} className="border rounded p-1" onClick={editDeviceHandler}>Edit</button>
                                                                         <button value={device.id} className="border rounded p-1" onClick={removeDeviceHandler}>Delete</button>
                                                                         <button value={device.id} className="border rounded p-1" onClick={generateDeviceTokenHander}>Token</button>
-                                                                        <button value={device.id} className="border rounded p-1" onClick={monitorDeviceHandler}>Monitor</button>
+                                                                        <button value={device.id} className="border rounded p-1 disabled:bg-slate-100" disabled={!device.isLive} onClick={monitorDeviceHandler}>Monitor</button>
                                                                     </td>
                                                                 </>
                                                         }
@@ -236,3 +237,4 @@ export default function DashboardPage() {
         </>
     )
 }
+

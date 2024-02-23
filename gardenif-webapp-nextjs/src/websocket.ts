@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { ValidationDatatype } from "@/utils/definitions";
+import { revalidatePath } from "next/cache";
 
 /**
  * Requirements:
@@ -13,29 +14,29 @@ import { ValidationDatatype } from "@/utils/definitions";
 
 
 
-export enum WebsocketClientType {
+enum WebsocketClientType {
     DEVICE,
     USER
 }
 
 
-export const wsServer = new WebSocketServer({
-    port: 3080,
-}
-    , () => {
-        console.log("websocket ready")
-    })
 
 
 interface ISocketInfo {
     isAuthorized: boolean,
     autoCloseTimer: NodeJS.Timeout,
     client?: WebsocketClientType,
-    userId?: string,
-    deviceId?: string,
+    userId?: number,
+    deviceId?: number,
 }
 
+type ISocketInfoMap = Map<WebSocket, ISocketInfo>;
+
 const socketInfoMap = new Map<WebSocket, ISocketInfo>();
+
+function getConnectedDeviceList() {
+    return Array.from(socketInfoMap.values()).map(socketInfo => socketInfo.deviceId).filter(v => v);
+}
 
 function cleanupAndCloseSocket(socket: WebSocket, message?: string) {
     clearTimeout(socketInfoMap.get(socket)?.autoCloseTimer);
@@ -61,6 +62,16 @@ interface IDeviceTokenPayload extends JwtPayload {
     }
 }
 
+let wsServer: WebSocket;
+
+wsServer = new WebSocketServer(
+    {
+        port: 3080,
+    }
+    , () => {
+        console.log("websocket ready")
+    }
+)
 
 wsServer.on(
     "connection",
@@ -132,12 +143,12 @@ wsServer.on(
                                 userId: userId
                             }
                         });
-
+ 
                         if (rows.length > 1) {
                             cleanupAndCloseSocket(socket, "multiple devices found. Contact admin!");
                             return;
                         }
-
+ 
                         if (rows.length == 0) {
                             cleanupAndCloseSocket(socket, "no device found!");
                             return;
@@ -147,8 +158,8 @@ wsServer.on(
                         //device authorized
                         clearTimeout(socketInfo.autoCloseTimer);
                         socketInfo.client = WebsocketClientType.DEVICE;
-                        socketInfo.deviceId = id;
-                        socketInfo.userId = userId;
+                        socketInfo.deviceId = parseInt(id);
+                        socketInfo.userId = parseInt(userId);
                         socketInfo.isAuthorized = true;
                         socketInfo.autoCloseTimer = setTimeout(() => socketTimeoutCallback(socket), 1 * 60 * 1000);
                         socket.send("authorized");
@@ -172,7 +183,7 @@ wsServer.on(
                             return;
                         }
 
-                        const userId = decodedToken.payload;
+                        const userId = parseInt(decodedToken.payload);
 
                         const validationResult = await validateDataMultiple([
                             [userId, ValidationDatatype.ID]
@@ -202,3 +213,6 @@ wsServer.on(
         )
     }
 );
+
+
+export { getConnectedDeviceList };

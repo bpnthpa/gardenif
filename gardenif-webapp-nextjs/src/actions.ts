@@ -6,9 +6,9 @@ import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
 import { CRYPTO, IDeviceTokenPayload, IServerActionResult, PATTERNS, ValidationDatatype, createServerActionResult, createValidationResult, } from "@/utils/definitions";
-import { Device, User } from "./database";
+import { Device, User } from "@/database";
 import { redirect } from "next/navigation";
-import "./websocket"
+import { getConnectedDeviceList } from "@/websocket";
 
 function validateData(data: any, type: ValidationDatatype) {
     try {
@@ -257,7 +257,9 @@ export async function actionGetDevices(): Promise<IServerActionResult> {
             }
         });
 
-        return createServerActionResult(true, "", devices.map(device => { return { id: device.id, name: device.name } }));
+        const liveDeviceIds = getConnectedDeviceList();
+        //console.log(liveDeviceIds);
+        return createServerActionResult(true, "", devices.map(device => { return { id: device.id, name: device.name, isLive: liveDeviceIds.includes(device.id) } }));
     }
     catch (e) {
         return createServerActionResult(false, "Database error");
