@@ -1,9 +1,9 @@
+'use server'
 import { validateDataMultiple } from "@/actions";
 import { randomBytes } from "crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { ValidationDatatype } from "@/utils/definitions";
-import { revalidatePath } from "next/cache";
 
 /**
  * Requirements:
@@ -62,9 +62,7 @@ interface IDeviceTokenPayload extends JwtPayload {
     }
 }
 
-let wsServer: WebSocket;
-
-wsServer = new WebSocketServer(
+const wsServer = new WebSocketServer(
     {
         port: 3080,
     }
@@ -215,4 +213,5 @@ wsServer.on(
 );
 
 
+/*needed else the websocket reinitialized every time?*/
 export { getConnectedDeviceList };
