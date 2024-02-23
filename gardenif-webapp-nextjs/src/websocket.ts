@@ -108,7 +108,7 @@ wsServer.on(
                             cleanupAndCloseSocket(socket, "could not verify device token");
                             return;
                         }
-                        if (!decodedToken.payload || decodedToken.payload.id || !decodedToken.payload.userId) {
+                        if (!decodedToken.payload || !decodedToken.payload.id || !decodedToken.payload.userId) {
                             cleanupAndCloseSocket(socket, "not a device token");
                             return;
                         }
