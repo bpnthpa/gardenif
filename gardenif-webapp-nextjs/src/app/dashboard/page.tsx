@@ -160,13 +160,7 @@ export default function DashboardPage() {
     async function monitorDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
         const deviceId = event.currentTarget.value;
-        const result = await actionGenerateDeviceToken(deviceId);
-        if (!result.success) {
-            setTimedOutMessage(result.message);
-            return;
-        }
-        setMessage('');
-        prompt("Please save this one time generated token securely: ", result.data);
+        router.push('/device/' + deviceId);
         return;
     }
 
