@@ -89,7 +89,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
     return (
         <>
-            <Header isSignedIn={isAuthorized}/>
+            <Header isSignedIn={isAuthorized} username={""}/>
             <p>{`Connection state : ${connectionState}`}</p>
             <p>Sensor Data:
                 <p>unixtime:{' '} {new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</p>
