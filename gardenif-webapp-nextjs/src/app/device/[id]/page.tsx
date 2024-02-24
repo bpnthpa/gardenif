@@ -1,7 +1,8 @@
+'use client'
+
 import { actionMonitorDevice } from "@/actions";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { cookies } from "next/headers";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
@@ -26,7 +27,8 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
         ws.onopen = (e) => {
             setConnectionState("opened");
-            ws.send(`user;auth;${cookies().get('accessToken')};monitor;${deviceId}`);
+            const accessToken = stringToKeyValuePair(document.cookie,';','=').accessToken;
+            ws.send(`user;auth;${accessToken}`);
             //console.log(`user;${accessToken}_monitor_${deviceId}`)
         }
 
@@ -102,4 +104,8 @@ export default function DevicePage({ params }: { params: { id: string } }) {
             <Footer />
         </>
     )
+}
+
+function stringToKeyValuePair(s: string, firstSeperator: string, secondSeperator: string){
+    return Object.fromEntries(s.split(firstSeperator).map(keqv => keqv.trim().split("=")));
 }
