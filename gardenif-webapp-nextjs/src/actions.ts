@@ -361,6 +361,7 @@ export async function actionRenameDevice(deviceId: string, newname: string) {
 
 
 
+
 export async function actionGenerateDeviceToken(deviceId: string) {
     try {
         const authResult = await actionAuthorizeUser();
@@ -426,7 +427,7 @@ export async function actionMonitorDevice(deviceId: string) {
 
 
 
-        return createServerActionResult(true, "generated successfully",);
+        return createServerActionResult(true, "Verified successfully",);
     }
     catch (e) {
         return createServerActionResult(false, "something went wrong!");

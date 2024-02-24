@@ -23,7 +23,6 @@ export default function DashboardPage() {
     const [message, setMessage] = useState<string>();
     const [messageTimeout, setMessageTimeout] = useState<number>();
 
-
     const [isEditing, setIsEditing] = useState('');
     const [editedname, setEditedname] = useState('');
     function editDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): void {
@@ -36,6 +35,7 @@ export default function DashboardPage() {
         event.preventDefault();
         setEditedname(event.target.value);
     }
+    
     async function renameSaveHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
         const deviceId = event.currentTarget.value;
