@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "copyEnv": "cp gardenif.db .env.local .next/standalone",
-    "standaloneDev": "nodemon -e ts,tsx --delay 3 --watch src --exec \"cp ./.next/standalone/gardenif.db . && npm run build && cp gardenif.db .env.local ./.next/standalone && cp -r .next/static .next/standalone/.next && node ./.next/standalone/server.js\"  "
+    "standaloneDev": "nodemon -e ts,tsx --delay 3 --watch src --exec \"cp ./.next/standalone/gardenif.db . || npm run build && cp gardenif.db .env.local ./.next/standalone && cp -r .next/static .next/standalone/.next && node ./.next/standalone/server.js\"  "
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import Footer from "@/components/Footer";
 import { PATTERNS } from "@/utils/definitions";
 
-
 interface IDeviceData {
     id: number,
     name: string,
@@ -57,9 +56,6 @@ export default function DashboardPage() {
         setEditedname('');
         setMessage('');
     }
-
-
-
 
 
     async function authorizeAndFetchUserId() {
