@@ -176,7 +176,7 @@ wsServer.on(
                             cleanupAndCloseSocket(socket, "could not verify user token");
                             return;
                         }
-                        if (!decodedToken.payload || !(typeof decodedToken.payload === 'string')) {
+                        if (!decodedToken.payload || typeof decodedToken.payload !== 'string') {
                             cleanupAndCloseSocket(socket, "not a user token");
                             return;
                         }
