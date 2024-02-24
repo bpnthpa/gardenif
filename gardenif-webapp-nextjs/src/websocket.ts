@@ -15,6 +15,7 @@ import { ValidationDatatype } from "@/utils/definitions";
 
 
 enum WebsocketClientType {
+    UNKNOWN,
     DEVICE,
     USER
 }
@@ -25,7 +26,7 @@ enum WebsocketClientType {
 interface ISocketInfo {
     isAuthorized: boolean,
     autoCloseTimer: NodeJS.Timeout,
-    client?: WebsocketClientType,
+    client: WebsocketClientType,
     userId?: number,
     deviceId?: number,
 }
@@ -36,6 +37,17 @@ const socketInfoMap = new Map<WebSocket, ISocketInfo>();
 
 function getConnectedDeviceList() {
     return Array.from(socketInfoMap.values()).map(socketInfo => socketInfo.deviceId).filter(v => v);
+}
+
+
+function getDeviceMonitoringSocketList(deviceId: number) {
+    const sockets: WebSocket[] = [];
+    socketInfoMap.forEach((socketInfo, socket) => {
+        if (socketInfo.client === WebsocketClientType.USER && socketInfo.deviceId === deviceId) {
+            sockets.push(socket);
+        }
+    })
+    return sockets;
 }
 
 function cleanupAndCloseSocket(socket: WebSocket, message?: string) {
@@ -76,6 +88,7 @@ wsServer.on(
     (socket: WebSocket) => {
         socketInfoMap.set(socket, {
             isAuthorized: false,
+            client: WebsocketClientType.UNKNOWN,
             autoCloseTimer: setTimeout(() => { socketTimeoutCallback(socket) }, 30 * 1000),
         });
         socket.send("Please authorize:");
@@ -89,6 +102,7 @@ wsServer.on(
                     return;
                 }
                 const msgParts: string[] = inMsg.toString().split(";");
+
                 if (!socketInfo.isAuthorized) {
                     const from: string = msgParts[0];
                     const type: string = msgParts[1];
@@ -176,7 +190,7 @@ wsServer.on(
                             cleanupAndCloseSocket(socket, "could not verify user token");
                             return;
                         }
-                        if (!decodedToken.payload || typeof decodedToken.payload !== 'string') {
+                        if (!decodedToken.payload) {
                             cleanupAndCloseSocket(socket, "not a user token");
                             return;
                         }
@@ -204,7 +218,31 @@ wsServer.on(
                     cleanupAndCloseSocket(socket, "unknown client type");
                     return;
                 }
-                //messages after auth
+
+
+                //socket already authorized
+                const type = msgParts[0];
+                if (socketInfo.client === WebsocketClientType.USER) {
+                    if (type === "monitor") {
+                        const deviceId = msgParts[1];
+                        socketInfo.deviceId = parseInt(deviceId);
+                        socket.send('registered for monitoring');
+                        return;
+                    }
+                    else {
+                        cleanupAndCloseSocket(socket, "unknown command");
+                        return;
+                    }
+                }
+                else if (socketInfo.client === WebsocketClientType.DEVICE) {
+                    const deviceId = socketInfo.deviceId;
+                    if (!deviceId) return cleanupAndCloseSocket(socket, 'deviceId was not set!');
+                    if (type === "sensorData") {
+                        //TODO: verify paramters
+                        getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send(msgParts));
+                        return;
+                    }
+                }
 
 
             }

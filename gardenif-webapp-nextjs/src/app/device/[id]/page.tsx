@@ -49,7 +49,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
              */
             const msgParts: string[] = e.data.toString().split(";");
             const type: string = msgParts[0];
-            if (type === "update") {
+            if (type === "sensorData") {
                 const unixtime: number = parseInt(msgParts[1]);
                 const pump: number = parseInt(msgParts[2]);
                 const soilMoisture: number = parseFloat(msgParts[3]);
