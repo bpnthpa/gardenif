@@ -95,18 +95,30 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
     return (
         <>
-            <Header isSignedIn={isAuthorized} username={""} />
-            <p>{`Connection state : ${connectionState}`}</p>
-            <p>Sensor Data:
-                <p>unixtime:{' '} {new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</p>
-                <p> pump: {' '}{deviceSensorData.pump}</p>
-                <p> soilMoisture:{' '} {deviceSensorData.soilMoisture}</p>
-                <p> waterLevel:{' '} {deviceSensorData.waterLevel}</p>
-                <p> temperature:{' '} {deviceSensorData.temperature}</p>
-                <p> relativeHumidity:{' '} {deviceSensorData.relativeHumidity}</p>
-                <p> lastMessage:{' '} {lastMessage}</p>
-            </p>
-            <Footer />
+            <div className="flex flex-col h-screen justify-between">
+                <Header isSignedIn={isAuthorized} username={""} />
+                <div className="border flex flex-col h-screen justify-center">
+                    <div className="border text-right">{`Connection state : ${connectionState}`}</div>
+                    <div className="">
+                        <div className="text text-xl text-center font-bold">
+                            Sensor Data
+                        </div>
+                        <div className="border p-4 grid grid-flow-row lg:grid-cols-3 md:grid-col-2 sm:grid-col-1">
+                            <div className={`flex justify-between border shadow " + ${deviceSensorData.pump ? 'bg-green-400' : 'bg-red-400'}`} >
+                                pump: {' '}{deviceSensorData.pump}
+                            </div>
+                            <div className="border"> soilMoisture:{' '} {deviceSensorData.soilMoisture}</div>
+                            <div className="border"> waterLevel:{' '} {deviceSensorData.waterLevel}</div>
+                            <div className="border"> temperature:{' '} {deviceSensorData.temperature}</div>
+                            <div className="border"> relativeHumidity:{' '} {deviceSensorData.relativeHumidity}</div>
+                        </div>
+                        <div className="text text-right text-xs"> Last message:{' '} {lastMessage}</div>
+                        <div className="text text-right text-xs">{new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</div>
+
+                    </div>
+                </div>
+                <Footer />
+            </div >
         </>
     )
 }
