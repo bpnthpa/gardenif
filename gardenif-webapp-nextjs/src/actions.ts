@@ -5,69 +5,11 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
-import { CRYPTO, IDeviceTokenPayload, IServerActionResult, PATTERNS, ValidationDatatype, createServerActionResult, createValidationResult, } from "@/utils/definitions";
+import { CRYPTO, IDeviceTokenPayload, IServerActionResult, createServerActionResult, } from "@/utils/definitions";
 import { Device, User } from "@/database";
 import { redirect } from "next/navigation";
 import { getConnectedDeviceList } from "@/websocket";
-
-function validateData(data: any, type: ValidationDatatype) {
-    try {
-        data = data + '';
-        if (!data)
-            return createValidationResult(false, "empty data");
-
-        switch (type) {
-            case ValidationDatatype.USERNAME:
-                if (!RegExp(PATTERNS.username.regex).test(data))
-                    return createValidationResult(false, 'invalid username');
-                break;
-            case ValidationDatatype.EMAIL:
-                if (!validator.isEmail(data))
-                    return createValidationResult(false, "invalid email");
-                break;
-            case ValidationDatatype.PASSWORD:
-                if (!RegExp(PATTERNS.password.regex).test(data))
-                    return createValidationResult(false, "invalid password");
-                break;
-            case ValidationDatatype.INVITECODE:
-                if (data !== (process.env.INVITE_CODE || randomBytes(10).toString())) {
-                    return createValidationResult(false, "invalid invite code");
-                }
-                break;
-            case ValidationDatatype.DEVICENAME:
-                if (!RegExp(PATTERNS.devicename.regex).test(data))
-                    return createValidationResult(false, 'invalid device name');
-                break;
-            case ValidationDatatype.ID:
-                if (!validator.isInt(data))
-                    return createValidationResult(false, 'invalid id');
-                break;
-            default:
-                break;
-        };
-        return createServerActionResult(true, "data valid");
-    }
-    catch (e) {
-        return createValidationResult(false, "unexpected error");
-    }
-}
-
-export async function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
-    try {
-        for (const arg of args) {
-            const validationResult = validateData(...arg);
-            if (!validationResult.success) {
-                validationResult.data = arg[1];
-                return validationResult;
-            }
-        }
-        return createValidationResult(true, "all data valid");
-    }
-    catch (e) {
-        return createValidationResult(false, "unexpected error");
-    }
-}
-
+import { ValidationDatatype, validateDataMultiple } from "./utils/helpers";
 
 export async function actionSignUpUser(username: string, email: string, password: string, confirmPassword: string, inviteCode: string) {
     try {

@@ -1,9 +1,9 @@
 'use server'
-import { validateDataMultiple } from "@/actions";
 import { randomBytes } from "crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { ValidationDatatype } from "@/utils/definitions";
+import validator from "validator";
+import { validateDataMultiple, ValidationDatatype } from "./utils/helpers";
 
 /**
  * Requirements:
@@ -222,31 +222,42 @@ wsServer.on(
 
                 //socket already authorized
                 const type = msgParts[0];
-                if (socketInfo.client === WebsocketClientType.USER) {
-                    if (type === "monitor") {
-                        const deviceId = msgParts[1];
-                        socketInfo.deviceId = parseInt(deviceId);
-                        clearTimeout(socketInfo.autoCloseTimer);
-                        socketInfo.autoCloseTimer = undefined;
-                        socket.send('registered for monitoring');
+                if (type === "monitor") {
+                    if (socketInfo.client !== WebsocketClientType.USER) {
+                        cleanupAndCloseSocket(socket, "unknown user command");
                         return;
                     }
-                    else {
-                        cleanupAndCloseSocket(socket, "unknown command");
+                    const deviceIdString = msgParts[1];
+                    if (!deviceIdString) {
+                        cleanupAndCloseSocket(socket, "empty parameter");
                         return;
                     }
+                    if (!validator.isInt(deviceIdString)) {
+                        cleanupAndCloseSocket(socket, "invalid deviceId");
+                        return;
+                    }
+                    socketInfo.deviceId = parseInt(deviceIdString);
+                    clearTimeout(socketInfo.autoCloseTimer);
+                    socketInfo.autoCloseTimer = undefined;
+                    socket.send('registered for monitoring');
+                    return;
                 }
-                else if (socketInfo.client === WebsocketClientType.DEVICE) {
+                else if (type === "sensorData") {
+                    if (socketInfo.client !== WebsocketClientType.DEVICE) {
+                        cleanupAndCloseSocket(socket, "unknown device command");
+                        return;
+                    }
                     const deviceId = socketInfo.deviceId;
-                    if (!deviceId) return cleanupAndCloseSocket(socket, 'deviceId was not set!');
-                    if (type === "sensorData") {
-                        //TODO: verify paramters
+                    if (!deviceId)
+                        return cleanupAndCloseSocket(socket, 'deviceId was not set!');
+                    if (!validateDataMultiple)
                         getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send(msgParts));
-                        return;
-                    }
+                    return;
                 }
-
-
+                else {
+                    cleanupAndCloseSocket(socket, "unknown command");
+                    return;
+                }
             }
         )
     }

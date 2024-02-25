@@ -22,30 +22,6 @@ export const CRYPTO = {
 }
 
 
-
-
-
-
-export enum ValidationDatatype {
-    USERNAME,
-    EMAIL,
-    PASSWORD,
-    INVITECODE,
-    DEVICENAME,
-    ID
-}
-
-
-export interface IValidationResult {
-    success: boolean,
-    message?: string,
-    data?: any
-}
-
-export function createValidationResult(success: boolean, message?: string, data?: any): IValidationResult {
-    return { success, message, data }
-}
-
 export interface IServerActionResult {
     success: boolean,
     message?: string,
