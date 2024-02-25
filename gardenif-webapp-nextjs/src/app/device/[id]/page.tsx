@@ -100,7 +100,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
                 <div className="border flex flex-col h-screen justify-center">
                     <div className="border text-right">{`Connection state : ${connectionState}`}</div>
                     <div className="">
-                        <div className="text text-xl text-center font-bold">
+                        <div className="text text-center font-bold">
                             Sensor Data
                         </div>
                         <div className="border p-4 grid grid-flow-row lg:grid-cols-3 md:grid-col-2 sm:grid-col-1">
@@ -114,7 +114,6 @@ export default function DevicePage({ params }: { params: { id: string } }) {
                         </div>
                         <div className="text text-right text-xs"> Last message:{' '} {lastMessage}</div>
                         <div className="text text-right text-xs">{new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</div>
-
                     </div>
                 </div>
                 <Footer />
