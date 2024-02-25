@@ -25,7 +25,7 @@ enum WebsocketClientType {
 
 interface ISocketInfo {
     isAuthorized: boolean,
-    autoCloseTimer: NodeJS.Timeout,
+    autoCloseTimer?: NodeJS.Timeout,
     client: WebsocketClientType,
     userId?: number,
     deviceId?: number,
@@ -226,6 +226,8 @@ wsServer.on(
                     if (type === "monitor") {
                         const deviceId = msgParts[1];
                         socketInfo.deviceId = parseInt(deviceId);
+                        clearTimeout(socketInfo.autoCloseTimer);
+                        socketInfo.autoCloseTimer = undefined;
                         socket.send('registered for monitoring');
                         return;
                     }
