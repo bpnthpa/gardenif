@@ -3,7 +3,7 @@
 import { actionMonitorDevice } from "@/actions";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function DevicePage({ params }: { params: { id: string } }) {
@@ -27,8 +27,9 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
         ws.onopen = (e) => {
             setConnectionState("opened");
-            const accessToken = stringToKeyValuePair(document.cookie,';','=').accessToken;
+            const accessToken = stringToKeyValuePair(document.cookie, ';', '=').accessToken;
             ws.send(`user;auth;${accessToken}`);
+            ws.send('monitor;' + deviceId);
             //console.log(`user;${accessToken}_monitor_${deviceId}`)
         }
 
@@ -48,6 +49,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
              * otherwise error message and connection closed
              */
             const msgParts: string[] = e.data.toString().split(";");
+            console.log(msgParts.toString());
             const type: string = msgParts[0];
             if (type === "sensorData") {
                 const unixtime: number = parseInt(msgParts[1]);
@@ -91,7 +93,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
     return (
         <>
-            <Header isSignedIn={isAuthorized} username={""}/>
+            <Header isSignedIn={isAuthorized} username={""} />
             <p>{`Connection state : ${connectionState}`}</p>
             <p>Sensor Data:
                 <p>unixtime:{' '} {new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</p>
@@ -106,6 +108,6 @@ export default function DevicePage({ params }: { params: { id: string } }) {
     )
 }
 
-function stringToKeyValuePair(s: string, firstSeperator: string, secondSeperator: string){
+function stringToKeyValuePair(s: string, firstSeperator: string, secondSeperator: string) {
     return Object.fromEntries(s.split(firstSeperator).map(keqv => keqv.trim().split("=")));
 }

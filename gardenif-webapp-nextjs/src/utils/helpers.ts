@@ -76,7 +76,7 @@ function validateData(data: any, type: ValidationDatatype) {
     }
 }
 
-export async function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
+export function validateDataMultiple(args: [data: any, type: ValidationDatatype][]) {
     try {
         for (const arg of args) {
             const validationResult = validateData(...arg);

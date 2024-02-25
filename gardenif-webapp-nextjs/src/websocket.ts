@@ -250,8 +250,20 @@ wsServer.on(
                     const deviceId = socketInfo.deviceId;
                     if (!deviceId)
                         return cleanupAndCloseSocket(socket, 'deviceId was not set!');
-                    if (!validateDataMultiple)
-                        getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send(msgParts));
+                    if (!validateDataMultiple([
+                        [msgParts[1], ValidationDatatype.NUMBER], // unixtime
+                        [msgParts[2], ValidationDatatype.NUMBER], // pump
+                        [msgParts[3], ValidationDatatype.NUMBER], // soilMoisture
+                        [msgParts[4], ValidationDatatype.NUMBER], // waterLevel
+                        [msgParts[5], ValidationDatatype.NUMBER], // temperature
+                        [msgParts[6], ValidationDatatype.NUMBER], // relativeHumidity
+                    ])) {
+                        socket.send("invalid data format found");
+                        getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send("error;invalid data format;" + msgParts));
+                        return;
+                    }
+                    socketInfo.autoCloseTimer?.refresh();
+                    getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send(msgParts));
                     return;
                 }
                 else {
