@@ -94,7 +94,7 @@ wsServer.on(
         socket.send("Please authorize:");
         socket.on(
             "message",
-            async (inMsg: string) => {
+            async (inMsg) => {
                 const socketInfo = socketInfoMap.get(socket);
                 if (!socketInfo) {
                     socket.send("unknown socket");
@@ -259,11 +259,12 @@ wsServer.on(
                         [msgParts[6], ValidationDatatype.NUMBER], // relativeHumidity
                     ])) {
                         socket.send("invalid data format found");
-                        getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send("error;invalid data format;" + msgParts));
+                        getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send("error;invalid data format;" + inMsg.toString()));
                         return;
                     }
+                    socket.send("ACK;" + inMsg.toString());
                     socketInfo.autoCloseTimer?.refresh();
-                    getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send(msgParts));
+                    getDeviceMonitoringSocketList(deviceId).forEach(socket => socket.send(inMsg.toString()));
                     return;
                 }
                 else {

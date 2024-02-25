@@ -20,6 +20,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
         temperature: 0,
         relativeHumidity: 0
     });
+    const [lastMessage, setLastMessage] = useState('');
 
     function connect() {
         const ws = new WebSocket(process.env.NEXT_PUBLIC_WS_PATH || '');
@@ -48,8 +49,9 @@ export default function DevicePage({ params }: { params: { id: string } }) {
              * user_<deviceId>_monitor_<accessToken>
              * otherwise error message and connection closed
              */
+            setLastMessage(e.data.toString());
             const msgParts: string[] = e.data.toString().split(";");
-            console.log(msgParts.toString());
+            console.log(msgParts);
             const type: string = msgParts[0];
             if (type === "sensorData") {
                 const unixtime: number = parseInt(msgParts[1]);
@@ -102,6 +104,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
                 <p> waterLevel:{' '} {deviceSensorData.waterLevel}</p>
                 <p> temperature:{' '} {deviceSensorData.temperature}</p>
                 <p> relativeHumidity:{' '} {deviceSensorData.relativeHumidity}</p>
+                <p> lastMessage:{' '} {lastMessage}</p>
             </p>
             <Footer />
         </>
