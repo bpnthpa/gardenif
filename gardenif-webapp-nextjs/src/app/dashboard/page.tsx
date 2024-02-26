@@ -204,7 +204,7 @@ export default function DashboardPage() {
                                                                         <button value={index} onClick={editDeviceHandler}>Edit</button>
                                                                         <button value={device.id} onClick={removeDeviceHandler}>Delete</button>
                                                                         <button value={device.id} onClick={generateDeviceTokenHander}>Token</button>
-                                                                        <button value={device.id} disabled={!device.isLive} onClick={monitorDeviceHandler}>Monitor</button>
+                                                                        <button value={device.id} onClick={monitorDeviceHandler}>Monitor</button>
                                                                     </td>
                                                                 </>
                                                         }
