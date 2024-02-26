@@ -95,7 +95,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
     return (
         <>
-            <div className="flex flex-col min-h-screen justify-between">
+            <div className="flex flex-col h-fit justify-between">
                 <Header isSignedIn={isAuthorized} username={""} />
 
                 <div className="border flex flex-col h-fit justify-start">
