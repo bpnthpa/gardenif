@@ -1,6 +1,6 @@
 'use client'
 
-import { actionMonitorDevice } from "@/actions";
+import { actionGetUsername, actionMonitorDevice } from "@/actions";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
     const deviceId = params.id;
     const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
     const [connectionState, setConnectionState] = useState('');
+    const [username, setUsername] = useState('');
     const [deviceSensorData, setDeviceSensorData] = useState({
         unixtime: 0,
         pump: 0,
@@ -21,6 +22,19 @@ export default function DevicePage({ params }: { params: { id: string } }) {
         relativeHumidity: 0
     });
     const [lastMessage, setLastMessage] = useState('');
+
+    async function fetchUsername() {
+        if (isAuthorized) {
+            const getUsernameResult = await actionGetUsername();
+            if (!getUsernameResult.success) {
+                alert('Could not find you, sign in again!');
+                router.push('/signout');
+            }
+            else {
+                setUsername(getUsernameResult.data);
+            }
+        }
+    }
 
     function connect() {
         const ws = new WebSocket(process.env.NEXT_PUBLIC_WS_PATH || '');
@@ -92,16 +106,20 @@ export default function DevicePage({ params }: { params: { id: string } }) {
         authorizeUserAndCheckDeviceBelongs();
     }, []);
 
+    useEffect(() => {
+        fetchUsername();
+    }, [isAuthorized]);
 
     return (
         <>
             <div className="flex flex-col h-screen justify-between">
 
-                <Header isSignedIn={isAuthorized} username={""} />
+                <Header isSignedIn={isAuthorized} username={username} />
 
-                <div className="  rounded-2xl p-4 flex flex-col bg-white">
+                <div className="font-bold text-xl text-center">Device</div>
+
+                <div className="rounded-xl p-1 m-1 flex flex-col bg-white">
                     <div className="text text-center font-bold text-xl">Sensor Data</div>
-
                     <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
                         <div className={` rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center + ${deviceSensorData.pump ? 'bg-green-400' : 'bg-red-400'}`} >
                             <div className="text">Pump</div>

@@ -53,11 +53,11 @@ body {
   }
 
   table tr th {
-    @apply text-center border rounded-xl
+    @apply text-center lg:p-3 md:p-2 sm:p-1 border rounded-xl
   }
 
   table tr td {
-    @apply text-start lg:p-3 md:p-2 sm:p-1  border rounded-xl
+    @apply text-start lg:p-3 md:p-2 sm:p-1 border rounded-xl
   }
 
   table td button {
