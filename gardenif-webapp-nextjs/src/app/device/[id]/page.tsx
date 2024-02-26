@@ -99,7 +99,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
                 <Header isSignedIn={isAuthorized} username={""} />
 
-                <div className=" border rounded-2xl p-4 flex flex-col">
+                <div className=" border rounded-2xl p-4 flex flex-col bg-white">
                     <div className="text text-center font-bold text-xl">Sensor Data</div>
 
                     <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
@@ -124,12 +124,11 @@ export default function DevicePage({ params }: { params: { id: string } }) {
                             <div className="text text-8xl font-thin">{deviceSensorData.relativeHumidity.toFixed(2).padStart(5, '0')}%</div>
                         </div>
                     </div>
-                </div>
-
-                <div>
-                    <div className="text text-right">{`Connection state : ${connectionState}`}</div>
-                    <div className="text text-right text-xs"> Last message:{' '} {lastMessage}</div>
-                    <div className="text text-right text-xs">{new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</div>
+                    <div>
+                        <div className="text text-right">{`Connection state : ${connectionState}`}</div>
+                        <div className="text text-right text-xs"> Last message:{' '} {lastMessage}</div>
+                        <div className="text text-right text-xs">{new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</div>
+                    </div>
                 </div>
 
                 <Footer />
