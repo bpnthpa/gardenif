@@ -49,7 +49,7 @@ body {
   }
 
   table {
-    @apply table table-auto border-separate border-spacing-1
+    @apply table table-auto border border-separate border-spacing-1
   }
 
   table tr {
@@ -61,9 +61,8 @@ body {
   }
 
   table tr td {
-    @apply text-start bg-green-50
+    @apply text-start bg-green-50 lg:p-3 md:p-2 sm:p-1
   }
-
 
   table td button {
     @apply border p-1 m-1 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200
