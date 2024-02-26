@@ -99,27 +99,27 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
                 <Header isSignedIn={isAuthorized} username={""} />
 
-                <div className=" border rounded-2xl p-4 flex flex-col bg-white">
+                <div className="  rounded-2xl p-4 flex flex-col bg-white">
                     <div className="text text-center font-bold text-xl">Sensor Data</div>
 
                     <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
-                        <div className={`border rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center + ${deviceSensorData.pump ? 'bg-green-400' : 'bg-red-400'}`} >
+                        <div className={` rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center + ${deviceSensorData.pump ? 'bg-green-400' : 'bg-red-400'}`} >
                             <div className="text">Pump</div>
                             <div className="text text-8xl font-thin">{deviceSensorData.pump ? 'ON' : 'OFF'}</div>
                         </div>
-                        <div className="border rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
+                        <div className=" rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
                             <div className="text">Soil Moisture</div>
                             <div className="text text-8xl font-thin">{deviceSensorData.soilMoisture.toFixed(2).padStart(5, '0')}%</div>
                         </div>
-                        <div className="border rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
+                        <div className=" rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
                             <div className="text">Water Level</div>
                             <div className="text text-8xl font-thin">{deviceSensorData.waterLevel.toFixed(2).padStart(5, '0')}%</div>
                         </div>
-                        <div className="border rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
+                        <div className=" rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
                             <div className="text">Temperature</div>
                             <div className="text text-8xl font-thin">{deviceSensorData.temperature.toFixed(2).padStart(5, '0')}&deg;c</div>
                         </div>
-                        <div className="border rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
+                        <div className=" rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center">
                             <div className="text">Relative Humidity</div>
                             <div className="text text-8xl font-thin">{deviceSensorData.relativeHumidity.toFixed(2).padStart(5, '0')}%</div>
                         </div>
