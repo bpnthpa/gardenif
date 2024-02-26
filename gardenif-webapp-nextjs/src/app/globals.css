@@ -53,10 +53,10 @@ body {
   }
 
   table tr {
-    @apply text-start border rounded-2xl bg-slate-50
+    @apply text-start border rounded-2xl bg-green-50
   }
 
   table td button {
-    @apply border p-1 m-1 rounded-xl default:bg-white hover:bg-slate-100 active:bg-slate-200
+    @apply border p-1 m-1 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200
   }
 }
