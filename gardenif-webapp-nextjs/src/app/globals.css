@@ -57,8 +57,6 @@ body {
   }
 
   table td button {
-    @apply border m-1
+    @apply border p-1 m-1 rounded-xl default:bg-white hover:bg-slate-100 active:bg-slate-200
   }
 }
-
-

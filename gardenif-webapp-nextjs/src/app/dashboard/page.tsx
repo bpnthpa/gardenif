@@ -167,12 +167,12 @@ export default function DashboardPage() {
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={username} />
 
-                <div className="flex flex-col  rounded-xl m-1  h-screen items-center">
+                <div className="flex flex-col rounded-xl m-1  h-screen items-center">
                     <div className="font-bold text-2xl text-center pb-8">Dashboard</div>
-                    <div className="bg-white rounded-2xl p-4">
+                    <div className="bg-white rounded-2xl p-4 text-xl font-light">
                         <table className="">
-                            <caption className="caption-top">Devices</caption>
-                            <thead className="">
+                            <caption className="caption-top text-lg font-bold">Devices</caption>
+                            <thead>
                                 <tr>
                                     <th>Id</th>
                                     <th>Name</th>
@@ -201,10 +201,10 @@ export default function DashboardPage() {
                                                                     <td >{device.id}</td>
                                                                     <td >{device.name}</td>
                                                                     <td >
-                                                                        <button value={index} className="border rounded p-1" onClick={editDeviceHandler}>Edit</button>
-                                                                        <button value={device.id} className="border rounded p-1" onClick={removeDeviceHandler}>Delete</button>
-                                                                        <button value={device.id} className="border rounded p-1" onClick={generateDeviceTokenHander}>Token</button>
-                                                                        <button value={device.id} className="border rounded p-1 disabled:bg-slate-100" disabled={!device.isLive} onClick={monitorDeviceHandler}>Monitor</button>
+                                                                        <button value={index} onClick={editDeviceHandler}>Edit</button>
+                                                                        <button value={device.id} onClick={removeDeviceHandler}>Delete</button>
+                                                                        <button value={device.id} onClick={generateDeviceTokenHander}>Token</button>
+                                                                        <button value={device.id} disabled={!device.isLive} onClick={monitorDeviceHandler}>Monitor</button>
                                                                     </td>
                                                                 </>
                                                         }
@@ -214,19 +214,18 @@ export default function DashboardPage() {
                                         }
                                     )
                                 }
-                                <tr>
-                                    <td className="border-none">
-                                        <input disabled />
-                                    </td>
-                                    <td className="border">
-                                        <input className="border-none" placeholder="New device name" pattern={PATTERNS.devicename.regex} title={PATTERNS.devicename.title} onChange={newDeviceNameChangeHandler} value={newDevicename} required />
-                                    </td>
-                                    <td className="border">
-                                        <button className="border rounded p-1" onClick={addNewDeviceHandler} disabled={!RegExp(PATTERNS.devicename.regex).test(newDevicename)}>Add</button>
-                                    </td>
-                                </tr>
                             </tbody>
+                            <tr>
+                                <td></td>
+                                <td>
+                                    <input className="border rounded p-1 mr-2 invalid:text-red-300" placeholder="New device name" pattern={PATTERNS.devicename.regex} title={PATTERNS.devicename.title} onChange={newDeviceNameChangeHandler} value={newDevicename} required />
+                                </td>
+                                <td>
+                                    <button className="border rounded p-1 disabled:bg-slate-100" onClick={addNewDeviceHandler} disabled={!RegExp(PATTERNS.devicename.regex).test(newDevicename)}>Add</button>
+                                </td>
+                            </tr>
                         </table>
+
                         <div aria-live="polite" className="italic text-red-500 text-center">{message}</div>
                     </div>
                 </div>
