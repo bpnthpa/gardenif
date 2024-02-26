@@ -35,7 +35,7 @@ export default function DashboardPage() {
         event.preventDefault();
         setEditedname(event.target.value);
     }
-    
+
     async function renameSaveHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
         const deviceId = event.currentTarget.value;
@@ -166,16 +166,18 @@ export default function DashboardPage() {
         <>
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={username} />
-                <>
-                    <div className="flex flex-col h-screen border rounded-xl m-1">
-                        <p className="text font-bold text-2xl text-center ">Dashboard</p>
-                        <p className="text font-bold text">Your Devices:</p>
 
-                        <table className="table table-auto">
-                            <thead>
-                                <th className="text-start">Id</th>
-                                <th className="text-start">Name</th>
-                                <th className="text-start">Action</th>
+                <div className="flex flex-col  rounded-xl m-1  h-screen items-center">
+                    <div className="font-bold text-2xl text-center pb-8">Dashboard</div>
+                    <div className="bg-white rounded-2xl p-4">
+                        <table className="">
+                            <caption className="caption-top">Devices</caption>
+                            <thead className="">
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Name</th>
+                                    <th>Action</th>
+                                </tr>
                             </thead>
                             <tbody>
                                 {
@@ -190,15 +192,15 @@ export default function DashboardPage() {
                                                                     <td>{device.id}</td>
                                                                     <td><input value={editedname} onChange={editednameChangeHandler} /></td>
                                                                     <td>
-                                                                        <button value={device.id} className="border rounded p-1" onClick={renameSaveHandler}>Save</button>
-                                                                        <button className="border rounded p-1" onClick={renameCancelHandler}>Cancel</button>
+                                                                        <button value={device.id} onClick={renameSaveHandler}>Save</button>
+                                                                        <button onClick={renameCancelHandler}>Cancel</button>
                                                                     </td>
                                                                 </>
                                                                 :
                                                                 <>
-                                                                    <td>{device.id}</td>
-                                                                    <td>{device.name}</td>
-                                                                    <td>
+                                                                    <td >{device.id}</td>
+                                                                    <td >{device.name}</td>
+                                                                    <td >
                                                                         <button value={index} className="border rounded p-1" onClick={editDeviceHandler}>Edit</button>
                                                                         <button value={device.id} className="border rounded p-1" onClick={removeDeviceHandler}>Delete</button>
                                                                         <button value={device.id} className="border rounded p-1" onClick={generateDeviceTokenHander}>Token</button>
@@ -213,21 +215,22 @@ export default function DashboardPage() {
                                     )
                                 }
                                 <tr>
-                                    <td>
-                                        <input disabled className="border-none" />
+                                    <td className="border-none">
+                                        <input disabled />
                                     </td>
-                                    <td>
+                                    <td className="border">
                                         <input className="border-none" placeholder="New device name" pattern={PATTERNS.devicename.regex} title={PATTERNS.devicename.title} onChange={newDeviceNameChangeHandler} value={newDevicename} required />
                                     </td>
-                                    <td>
+                                    <td className="border">
                                         <button className="border rounded p-1" onClick={addNewDeviceHandler} disabled={!RegExp(PATTERNS.devicename.regex).test(newDevicename)}>Add</button>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
-                        <p aria-live="polite" className="italic text-red-500 text-center">{message}</p>
+                        <div aria-live="polite" className="italic text-red-500 text-center">{message}</div>
                     </div>
-                </>
+                </div>
+
                 <Footer />
             </div >
         </>

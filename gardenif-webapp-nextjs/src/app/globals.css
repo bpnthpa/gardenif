@@ -47,20 +47,18 @@ body {
   form input {
     @apply border p-2 rounded-xl focus:outline-green-300
   }
+
+  table {
+    @apply table table-auto border-separate
+  }
+
+  table tr {
+    @apply text-start border rounded-2xl bg-slate-50
+  }
+
+  table td button {
+    @apply border m-1
+  }
 }
 
 
-
-/*
-  form {
-    @apply flex flex-col p-4 gap-2;
-  };
-  
-  input {
-    @apply border rounded invalid:text-red-300 focus:valid:outline-green-300 focus:invalid:outline-red-300;
-  }
-
-  div {
-    /*@apply text-green-400
-  }
-  */
