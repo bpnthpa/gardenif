@@ -95,14 +95,14 @@ export default function DevicePage({ params }: { params: { id: string } }) {
 
     return (
         <>
-            <div className="flex flex-col h-fit justify-between">
+            <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={""} />
 
-                <div className="border flex flex-col h-fit justify-start">
+                <div className="border flex flex-col h-fit">
                     <div className="text-end">{`Connection state : ${connectionState}`}</div>
                     <div className="border flex flex-col justify-between">
                         <div className="text text-center font-bold">Sensor Data</div>
-                        <div className="flex flex-wrap">
+                        <div className="grid lg:md:grid-cols-2 sm:grid-cols-1">
                             <div className={`border rounded-xl  p-4 m-4 flex flex-col justify-center items-center" + ${deviceSensorData.pump ? 'bg-green-400' : 'bg-red-400'}`} >
                                 <p className="text">Pump</p>
                                 <p className="text text-8xl">{deviceSensorData.pump ? 'ON' : 'OFF'}</p>
