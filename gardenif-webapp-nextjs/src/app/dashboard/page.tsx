@@ -221,7 +221,7 @@ export default function DashboardPage() {
                                     <input className="border rounded p-1 mr-2 invalid:text-red-300" placeholder="New device name" pattern={PATTERNS.devicename.regex} title={PATTERNS.devicename.title} onChange={newDeviceNameChangeHandler} value={newDevicename} required />
                                 </td>
                                 <td>
-                                    <button className="border rounded p-1 disabled:bg-slate-100" onClick={addNewDeviceHandler} disabled={!RegExp(PATTERNS.devicename.regex).test(newDevicename)}>Add</button>
+                                    <button className="border rounded-xl p-1 disabled:bg-slate-100" onClick={addNewDeviceHandler} disabled={!RegExp(PATTERNS.devicename.regex).test(newDevicename)}>Add</button>
                                 </td>
                             </tr>
                         </table>
