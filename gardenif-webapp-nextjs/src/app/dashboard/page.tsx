@@ -167,7 +167,7 @@ export default function DashboardPage() {
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={isAuthorized} username={username} />
 
-                <div className="flex flex-col rounded-xl m-1  h-screen items-center">
+                <div className="flex flex-col rounded-xl m-1 items-center">
                     <div className="font-bold text-2xl text-center pb-8">Dashboard</div>
                     <div className="bg-white rounded-2xl p-4 font-light sm:text-sm md:text-lg lg:text-xl">
                         <table className="">
