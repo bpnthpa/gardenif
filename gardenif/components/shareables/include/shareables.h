@@ -5,7 +5,7 @@ extern "C"
 {
 #endif
 
-#include "esp_adc\adc_oneshot.h"
+#include "esp_adc/adc_oneshot.h"
 
 #define NUM_ADC_UNIT 2
 

@@ -53,7 +53,7 @@ esp_err_t csms_init(csms_config_t *csms_config, csms_handle_t *csms_handle)
     // ESP_LOGI(TAG,|);
     adc_oneshot_chan_cfg_t chan_cfg = {
         .bitwidth = ADC_BITWIDTH_DEFAULT,
-        .atten = ADC_ATTEN_DB_11,
+        .atten = ADC_ATTEN_DB_12,
     };
     ESP_ERR_CHECK_LOG_GOTO(adc_oneshot_config_channel(adc_handle, channel, &chan_cfg), "adc_oneshot_config_channel", error);
 
