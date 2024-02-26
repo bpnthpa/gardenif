@@ -49,19 +49,15 @@ body {
   }
 
   table {
-    @apply table table-auto border border-separate border-spacing-1
-  }
-
-  table tr {
-    @apply text-end bg-green-50
+    @apply table table-auto border-separate border-spacing-1
   }
 
   table tr th {
-    @apply text-center bg-green-50
+    @apply text-center border rounded-xl
   }
 
   table tr td {
-    @apply text-start bg-green-50 lg:p-3 md:p-2 sm:p-1
+    @apply text-start lg:p-3 md:p-2 sm:p-1  border rounded-xl
   }
 
   table td button {
