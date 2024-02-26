@@ -147,17 +147,16 @@ void app_main(void)
 
     ESP_CHECK_GOTO_ON_ERROR(websocket_client_start(CONFIG_WEBSOCKET_URI, ws_event_handler, (void *)0, &ws_client_handle), error);
 
-    // vTaskDelay(10000 / portTICK_PERIOD_MS);
+    vTaskDelay(10 * 1000 / portTICK_PERIOD_MS);
 
     char msg[256];
     sprintf(msg, "device;auth;%s", CONFIG_GARDENIF_SECRET_DEVICE_TOKEN);
-
     ESP_LOGI(TAG, "%s", msg);
     websocket_client_send_message(&ws_client_handle, msg, strlen(msg));
 
     while (1)
     {
-        vTaskDelay(5 * 1000 / portTICK_PERIOD_MS);
+        vTaskDelay(1 * 1000 / portTICK_PERIOD_MS);
 
         // data format
         // device;<token>;update;<unixtime>;<pump>;<soilmoisture>;<waterlevel>;<temperature>;<humidity>
