@@ -74,11 +74,11 @@ export default function SignUpPage() {
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={false} username={""} />
                 <>
-                    <div className="flex flex-row justify-center">
-                        <div className="flex flex-col justify-between items-center bg-white p-2 rounded-xl">
-                            <p className="font-extrabold">
+                    <div className="flex flex-row justify-center text-xl">
+                        <div className="flex flex-col justify-between items-center bg-white rounded-3xl p-4">
+                            <div className="text-xl font-extrabold pb-8">
                                 Sign up your account
-                            </p>
+                            </div>
                             <form className=""
                                 onSubmit={handleSubmit}
                             >
@@ -122,18 +122,14 @@ export default function SignUpPage() {
 
                                 />
                                 <p aria-live="polite" className="text text-red-500 italic text-center">{message}</p>
-                                <button className="rounded bg-green-300 hover:bg-green-400 active:bg-green-500"
+                                <button className=""
                                     type="submit"
                                 >
                                     Sign up
                                 </button>
                             </form>
                             <p>Already Registered?{' '}
-                                <Link className="text text-green-300 hover:text-green-400 active:text-green-500"
-                                    href="/signin"
-                                >
-                                    Sign in
-                                </Link>
+                                <Link className="text-green-300 hover:text-green-400 active:text-green-500" href="/signin">Sign in</Link>
                             </p>
                         </div>
                     </div>

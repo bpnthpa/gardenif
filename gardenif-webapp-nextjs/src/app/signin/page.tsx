@@ -55,47 +55,43 @@ export default function SignInPage() {
         <>
             <div className="flex flex-col h-screen justify-between">
                 <Header isSignedIn={false} username={""} />
-                <>
-                    <div className="flex flex-row justify-center">
-                        <div className="flex flex-col justify-between items-center bg-white p-2 rounded-xl">
-                            <p className="font-extrabold">
-                                Sign in to your account
-                            </p>
-                            <form className=""
-                                onSubmit={handleSubmit}
+
+                <div className="flex flex-row justify-center text-xl">
+                    <div className="flex flex-col justify-between items-center bg-white rounded-3xl p-4">
+                        <div className="text-xl font-extrabold pb-8">
+                            Sign in to your account
+                        </div>
+                        <form className=""
+                            onSubmit={handleSubmit}
+                        >
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={handleEmailChange}
+                                placeholder="Email address"
+                                required
+                            />
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={handlePasswordChange}
+                                placeholder="Password"
+                                required
+                            />
+                            <div aria-live="polite" className="text text-red-500 italic text-center">{message}</div>
+                            <button className="" type="submit">Sign in</button>
+                        </form>
+                        <div>
+                            Not Registered?{' '}
+                            <Link className="text-green-300 hover:text-green-400 active:text-green-500"
+                                href="/signup"
                             >
-                                <input className=""
-                                    type="email"
-                                    value={email}
-                                    onChange={handleEmailChange}
-                                    placeholder="Email address"
-                                    required
-                                />
-                                <input className=""
-                                    type="password"
-                                    value={password}
-                                    onChange={handlePasswordChange}
-                                    placeholder="Password"
-                                    required
-                                />
-                                <p aria-live="polite" className="text text-red-500 italic text-center">{message}</p>
-                                <button className="rounded bg-green-300 hover:bg-green-400 active:bg-green-500"
-                                    type="submit"
-                                >
-                                    Sign in
-                                </button>
-                            </form>
-                            <p>
-                                Not Registered?{' '}
-                                <Link className="text text-green-300 hover:text-green-400 active:text-green-500"
-                                    href="/signup"
-                                >
-                                    Sign up
-                                </Link>
-                            </p>
+                                Sign up
+                            </Link>
                         </div>
                     </div>
-                </>
+                </div>
+
                 <Footer />
             </div>
         </>

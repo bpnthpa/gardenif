@@ -33,20 +33,34 @@ body {
 
 @layer base {
   body {
-    @apply bg-white;
-  };
-  form {
-    @apply flex flex-col p-4 gap-2;
-  };
-  form input {
-    @apply border rounded invalid:text-red-300 focus:outline-green-300 focus:invalid:outline-red-300;
-  };
-  input {
-    @apply border rounded invalid:text-red-300 focus:outline-green-300 focus:invalid:outline-red-300;
+    @apply bg-green-400
   }
 
-  div {
-    /*@apply text-green-400*/
+  form {
+    @apply flex flex-col rounded-2xl gap-y-3;
+  }
+
+  form button {
+    @apply rounded-xl p-2 default:bg-green-300 hover:bg-green-400 active:bg-green-500
+  }
+
+  form input {
+    @apply border p-2 rounded-xl focus:outline-green-300
   }
 }
 
+
+
+/*
+  form {
+    @apply flex flex-col p-4 gap-2;
+  };
+  
+  input {
+    @apply border rounded invalid:text-red-300 focus:valid:outline-green-300 focus:invalid:outline-red-300;
+  }
+
+  div {
+    /*@apply text-green-400
+  }
+  */
