@@ -96,6 +96,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
     return (
         <>
             <div className="flex flex-col h-screen justify-between">
+
                 <Header isSignedIn={isAuthorized} username={""} />
 
                 <div className=" border rounded-2xl p-4 flex flex-col">
@@ -123,14 +124,14 @@ export default function DevicePage({ params }: { params: { id: string } }) {
                             <div className="text text-8xl font-thin">{deviceSensorData.relativeHumidity.toFixed(2).padStart(5, '0')}%</div>
                         </div>
                     </div>
-
-
                 </div>
+
                 <div>
                     <div className="text text-right">{`Connection state : ${connectionState}`}</div>
                     <div className="text text-right text-xs"> Last message:{' '} {lastMessage}</div>
                     <div className="text text-right text-xs">{new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</div>
                 </div>
+
                 <Footer />
 
             </div >
