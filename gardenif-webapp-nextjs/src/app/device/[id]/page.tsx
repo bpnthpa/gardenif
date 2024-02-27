@@ -37,7 +37,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
     }
 
     function connect() {
-        const ws = new WebSocket(process.env.NEXT_PUBLIC_WS_PATH || '');
+        const ws = new WebSocket(`ws://${window.location.hostname}:8080/ws/`);
         //console.log(deviceId + ' ' + accessToken);
 
         ws.onopen = (e) => {
@@ -65,7 +65,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
              */
             setLastMessage(e.data.toString());
             const msgParts: string[] = e.data.toString().split(";");
-            console.log(msgParts);
+            //console.log(msgParts);
             const type: string = msgParts[0];
             if (type === "sensorData") {
                 const unixtime: number = parseInt(msgParts[1]);

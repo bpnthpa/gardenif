@@ -13,6 +13,7 @@ let sequelize = new Sequelize(
     {
         dialect: "sqlite",
         dialectModule: sqlite3,
+        logging: (process.env.NODE_ENV !== "production"),
     }
 );
 
@@ -23,7 +24,8 @@ switch (process.env.DB_DIALECT) {
             {
                 dialect: 'sqlite',
                 dialectModule: sqlite3,
-                storage: process.env.DB_STORAGE!,
+                storage: process.env.DB_STORAGE! + '_' + process.env.NODE_ENV,
+                logging: (process.env.NODE_ENV !== "production"),
             },
         );
         break;
@@ -36,6 +38,7 @@ switch (process.env.DB_DIALECT) {
                 dialect: 'mariadb',
                 dialectModule: mariadb,
                 //logging: false,
+                logging: (process.env.NODE_ENV !== "production"),
             }
         );
         break;
