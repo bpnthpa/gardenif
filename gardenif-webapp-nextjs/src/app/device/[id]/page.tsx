@@ -37,7 +37,7 @@ export default function DevicePage({ params }: { params: { id: string } }) {
     }
 
     function connect() {
-        const ws = new WebSocket(`ws://${window.location.hostname}:3080/ws/`);
+        const ws = new WebSocket(`ws://${window.location.hostname}/ws/`);
         //console.log(deviceId + ' ' + accessToken);
 
         ws.onopen = (e) => {
