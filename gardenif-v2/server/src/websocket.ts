@@ -3,6 +3,7 @@ import { WebSocket, WebSocketServer } from "ws";
 import jwt from "jsonwebtoken";
 import { IDeviceTokenPayload, IUserTokenPayload, ValidationDatatype, validateDataMultiple } from "./utils";
 import { Device } from "./database";
+import { SECRETS } from "./secrets";
 
 /**
  * Requirements:
@@ -62,10 +63,10 @@ function socketTimeoutCallback(socket: WebSocket) {
 
 const wsServer = new WebSocketServer(
     {
-        port: 3080,
+        port: SECRETS.WS_PORT,
     }
     , () => {
-        console.log("websocket ready");
+        console.log("websocket ready at port: " + SECRETS.WS_PORT);
     }
 );
 
@@ -111,7 +112,7 @@ wsServer.on(
                         //authorize device token
                         let decodedToken: IDeviceTokenPayload;
                         try {
-                            decodedToken = jwt.verify(token, process.env.DEVICE_JWT_SECRET || randomBytes(10).toString()) as IDeviceTokenPayload;
+                            decodedToken = jwt.verify(token, SECRETS.DEVICE_JWT_SECRET || randomBytes(10).toString()) as IDeviceTokenPayload;
                         }
                         catch (e) {
                             cleanupAndCloseSocket(socket, "could not verify device token");
@@ -178,7 +179,7 @@ wsServer.on(
                         //authorize user token
                         let decodedToken: IUserTokenPayload;
                         try {
-                            decodedToken = jwt.verify(token, process.env.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
+                            decodedToken = jwt.verify(token, SECRETS.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
                         }
                         catch (e) {
                             cleanupAndCloseSocket(socket, "could not verify user token");

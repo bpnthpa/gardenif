@@ -9,7 +9,10 @@ import { ValidationDatatype, validateDataMultiple, CRYPTO, validateData, IUserTo
 import validator from "validator";
 import { Device, User } from "./database";
 import { randomBytes } from "crypto";
+import "./websocket";
 import { getConnectedDeviceList } from "./websocket";
+
+import { SECRETS } from "./secrets";
 
 const app = express();
 app.use(express.json());
@@ -130,7 +133,7 @@ app.post(
             const payload: IUserTokenPayload = {
                 userId: user.id
             };
-            const accessToken = jwt.sign(payload, process.env.JWT_SECRET || randomBytes(10).toString(), { expiresIn: process.env.JWT_EXPIRY || 0 });
+            const accessToken = jwt.sign(payload, SECRETS.JWT_SECRET || randomBytes(10).toString(), { expiresIn: SECRETS.JWT_EXPIRY || 0 });
             res.cookie("accessToken", accessToken, { sameSite: "strict" });
 
             return res.status(200).json({ accessToken: accessToken, message: "signed in successfully!" });
@@ -161,7 +164,7 @@ app.post(
             }
             let decodedAccessToken: IUserTokenPayload;
             try {
-                decodedAccessToken = jwt.verify(accessToken, process.env.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
+                decodedAccessToken = jwt.verify(accessToken, SECRETS.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
             }
             catch (e) {
                 res.clearCookie("accessToken");
@@ -205,7 +208,7 @@ app.post(
             }
             let decodedAccessToken: IUserTokenPayload;
             try {
-                decodedAccessToken = jwt.verify(accessToken, process.env.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
+                decodedAccessToken = jwt.verify(accessToken, SECRETS.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
             }
             catch (e) {
                 res.clearCookie("accessToken");
@@ -243,7 +246,7 @@ app.post(
             }
             let decodedAccessToken: IUserTokenPayload;
             try {
-                decodedAccessToken = jwt.verify(accessToken, process.env.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
+                decodedAccessToken = jwt.verify(accessToken, SECRETS.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
             }
             catch (e) {
                 res.clearCookie("accessToken");
@@ -283,7 +286,7 @@ app.post(
             }
             let decodedAccessToken: IUserTokenPayload;
             try {
-                decodedAccessToken = jwt.verify(accessToken, process.env.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
+                decodedAccessToken = jwt.verify(accessToken, SECRETS.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
             }
             catch (e) {
                 res.clearCookie("accessToken");
@@ -328,7 +331,7 @@ app.post(
             }
             let decodedAccessToken: IUserTokenPayload;
             try {
-                decodedAccessToken = jwt.verify(accessToken, process.env.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
+                decodedAccessToken = jwt.verify(accessToken, SECRETS.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
             }
             catch (e) {
                 res.clearCookie("accessToken");
@@ -365,7 +368,7 @@ app.post(
 
             const deviceToken = jwt.sign(
                 payload,
-                process.env.DEVICE_JWT_SECRET || randomBytes(10).toString()
+                SECRETS.DEVICE_JWT_SECRET || randomBytes(10).toString()
             );
 
             return res.status(200).json({ deviceToken: deviceToken, message: "device token generated successfully" });
@@ -373,5 +376,19 @@ app.post(
         catch (e) {
             return res.status(500).json({ message: "generateToken: something went wrong! unknown state" });
         }
+    }
+);
+
+
+app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname + "../../../gardenif-client/build/index.html"));
+});
+
+
+
+app.listen(
+    SECRETS.SERVER_PORT!,
+    () => {
+        console.log("Gardenif server ready at port: "+SECRETS.SERVER_PORT);
     }
 );

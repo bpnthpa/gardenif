@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
 import { JwtPayload } from "jsonwebtoken";
 import validator from "validator";
+import { SECRETS } from "./secrets";
 
 export const PATTERNS = {
     username: {
@@ -80,7 +81,7 @@ export function validateData(data: unknown, type: ValidationDatatype) {
                     return createValidationResult(false, "invalid password");
                 break;
             case ValidationDatatype.INVITECODE:
-                if (data !== (process.env.INVITE_CODE || randomBytes(10).toString())) {
+                if (data !== (SECRETS.INVITE_CODE || randomBytes(10).toString())) {
                     return createValidationResult(false, "invalid invite code");
                 }
                 break;

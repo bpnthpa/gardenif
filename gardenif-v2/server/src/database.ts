@@ -1,5 +1,6 @@
 import { DataTypes, Model, Sequelize } from "sequelize";
 import sqlite3 from "sqlite3";
+import { SECRETS } from "./secrets";
 
 /**
  * Seperate config for different database
@@ -10,8 +11,8 @@ const sequelize = new Sequelize(
     {
         dialect: "sqlite",
         dialectModule: sqlite3,
-        storage: process.env.DB_STORAGE! + "_" + process.env.NODE_ENV,
-        logging: (process.env.NODE_ENV !== "production"),
+        storage: SECRETS.DB_STORAGE! + "_" + SECRETS.NODE_ENV + "_sqlite3.db",
+        logging: () => SECRETS.NODE_ENV !== "production",
     },
 );
 
