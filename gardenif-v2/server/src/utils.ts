@@ -1,4 +1,5 @@
 import { randomBytes } from "crypto";
+import { JwtPayload } from "jsonwebtoken";
 import validator from "validator";
 
 export const PATTERNS = {
@@ -43,6 +44,14 @@ export interface IValidationResult {
 
 export function createValidationResult(success: boolean, message?: string, data?: unknown): IValidationResult {
     return { success, message, data };
+}
+
+export interface IUserTokenPayload extends JwtPayload {
+    userId: number
+}
+
+export interface IDeviceTokenPayload extends IUserTokenPayload {
+    deviceId: number;
 }
 
 

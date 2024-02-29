@@ -1,8 +1,8 @@
 import { randomBytes } from "crypto";
 import { WebSocket, WebSocketServer } from "ws";
-import jwt, { JwtPayload } from "jsonwebtoken";
-import validator from "validator";
-import { ValidationDatatype, validateDataMultiple } from "./utils";
+import jwt from "jsonwebtoken";
+import { IDeviceTokenPayload, IUserTokenPayload, ValidationDatatype, validateDataMultiple } from "./utils";
+import { Device } from "./database";
 
 /**
  * Requirements:
@@ -60,17 +60,6 @@ function socketTimeoutCallback(socket: WebSocket) {
     cleanupAndCloseSocket(socket);
 }
 
-interface IUserTokenPayload extends JwtPayload {
-    payload: string
-}
-
-interface IDeviceTokenPayload extends JwtPayload {
-    payload: {
-        id: string,
-        userId: string
-    }
-}
-
 const wsServer = new WebSocketServer(
     {
         port: 3080,
@@ -120,7 +109,7 @@ wsServer.on(
                         // first auth message from device
 
                         //authorize device token
-                        let decodedToken;
+                        let decodedToken: IDeviceTokenPayload;
                         try {
                             decodedToken = jwt.verify(token, process.env.DEVICE_JWT_SECRET || randomBytes(10).toString()) as IDeviceTokenPayload;
                         }
@@ -128,15 +117,15 @@ wsServer.on(
                             cleanupAndCloseSocket(socket, "could not verify device token");
                             return;
                         }
-                        if (!decodedToken.payload || !decodedToken.payload.id || !decodedToken.payload.userId) {
+                        if (!decodedToken.deviceId || !decodedToken.userId) {
                             cleanupAndCloseSocket(socket, "not a device token");
                             return;
                         }
 
-                        const { id, userId } = decodedToken.payload;
+                        const { deviceId, userId } = decodedToken;
 
                         const validationResult = validateDataMultiple([
-                            [id, ValidationDatatype.ID],
+                            [deviceId, ValidationDatatype.ID],
                             [userId, ValidationDatatype.ID]
                         ]);
 
@@ -145,30 +134,29 @@ wsServer.on(
                             return;
                         }
 
-                        /*
+
                         const rows = await Device.findAll({
                             where: {
-                                id: id,
+                                id: deviceId,
                                 userId: userId
                             }
                         });
- 
+
                         if (rows.length > 1) {
                             cleanupAndCloseSocket(socket, "multiple devices found. Contact admin!");
                             return;
                         }
- 
+
                         if (rows.length == 0) {
                             cleanupAndCloseSocket(socket, "no device found!");
                             return;
                         }
-                        */
 
                         //device authorized
                         clearTimeout(socketInfo.autoCloseTimer);
                         socketInfo.client = WebsocketClientType.DEVICE;
-                        socketInfo.deviceId = parseInt(id);
-                        socketInfo.userId = parseInt(userId);
+                        socketInfo.deviceId = deviceId;
+                        socketInfo.userId = userId;
                         socketInfo.isAuthorized = true;
                         socketInfo.autoCloseTimer = setTimeout(() => socketTimeoutCallback(socket), 1 * 60 * 1000);
                         socket.send("authorized");
@@ -177,9 +165,18 @@ wsServer.on(
                     // first auth message from user
                     if (from === "user") {
                         // first auth message from user
+                        const deviceIdString = msgParts[3];
+                        const validationResult = validateDataMultiple([
+                            [deviceIdString, ValidationDatatype.ID]
+                        ]);
+                        if (!validationResult.success) {
+                            cleanupAndCloseSocket(socket, "invalid payload data");
+                            return;
+                        }
+                        const deviceId = parseInt(deviceIdString);
 
                         //authorize user token
-                        let decodedToken;
+                        let decodedToken: IUserTokenPayload;
                         try {
                             decodedToken = jwt.verify(token, process.env.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
                         }
@@ -187,18 +184,24 @@ wsServer.on(
                             cleanupAndCloseSocket(socket, "could not verify user token");
                             return;
                         }
-                        if (!decodedToken.payload) {
+                        if (!decodedToken.userId || decodedToken.deviceId) {
                             cleanupAndCloseSocket(socket, "not a user token");
                             return;
                         }
+                        const userId = decodedToken.userId;
 
-                        const userId = parseInt(decodedToken.payload);
-
-                        const validationResult = validateDataMultiple([
-                            [userId, ValidationDatatype.ID]
-                        ]);
-                        if (!validationResult.success) {
-                            cleanupAndCloseSocket(socket, "invalid payload data");
+                        const rows = await Device.findAll({
+                            where: {
+                                id: deviceId,
+                                userId: userId
+                            }
+                        });
+                        if (rows.length > 1) {
+                            cleanupAndCloseSocket(socket, "multiple devices found. Contact admin");
+                            return;
+                        }
+                        if (rows.length === 0) {
+                            cleanupAndCloseSocket(socket, "No device found!");
                             return;
                         }
 
@@ -206,6 +209,7 @@ wsServer.on(
                         clearTimeout(socketInfo.autoCloseTimer);
                         socketInfo.client = WebsocketClientType.USER;
                         socketInfo.userId = userId;
+                        socketInfo.deviceId = deviceId;
                         socketInfo.isAuthorized = true;
                         socketInfo.autoCloseTimer = setTimeout(() => socketTimeoutCallback(socket), 1 * 60 * 1000);
                         socket.send("authorized");
@@ -216,37 +220,18 @@ wsServer.on(
                     return;
                 }
 
-
                 //socket already authorized
                 const type = msgParts[0];
-                if (type === "monitor") {
-                    if (socketInfo.client !== WebsocketClientType.USER) {
-                        cleanupAndCloseSocket(socket, "unknown user command");
-                        return;
-                    }
-                    const deviceIdString = msgParts[1];
-                    if (!deviceIdString) {
-                        cleanupAndCloseSocket(socket, "empty parameter");
-                        return;
-                    }
-                    if (!validator.isInt(deviceIdString)) {
-                        cleanupAndCloseSocket(socket, "invalid deviceId");
-                        return;
-                    }
-                    socketInfo.deviceId = parseInt(deviceIdString);
-                    clearTimeout(socketInfo.autoCloseTimer);
-                    socketInfo.autoCloseTimer = undefined;
-                    socket.send("registered for monitoring");
-                    return;
-                }
-                else if (type === "sensorData") {
+                if (type === "sensorData") {
                     if (socketInfo.client !== WebsocketClientType.DEVICE) {
-                        cleanupAndCloseSocket(socket, "unknown device command");
+                        cleanupAndCloseSocket(socket, "unknown command");
                         return;
                     }
                     const deviceId = socketInfo.deviceId;
-                    if (!deviceId)
-                        return cleanupAndCloseSocket(socket, "deviceId was not set!");
+                    if (!deviceId) {
+                        cleanupAndCloseSocket(socket, "deviceId was not set!");
+                        return;
+                    }
                     if (!validateDataMultiple([
                         [msgParts[1], ValidationDatatype.NUMBER], // unixtime
                         [msgParts[2], ValidationDatatype.NUMBER], // pump
