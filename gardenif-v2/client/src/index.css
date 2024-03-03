@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-
+/*
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -74,5 +74,40 @@ button:focus-visible {
 
   button {
     background-color: #f9f9f9;
+  }
+}
+*/
+
+@layer base {
+  body {
+    @apply bg-green-400
+  }
+
+  form {
+    @apply flex flex-col rounded-2xl gap-y-3;
+  }
+
+  form button {
+    @apply rounded-xl p-2 default:bg-green-300 hover:bg-green-400 active:bg-green-500
+  }
+
+  form input {
+    @apply border p-2 rounded-xl focus:outline-green-300
+  }
+
+  table {
+    @apply table table-auto border-separate border-spacing-1
+  }
+
+  table tr th {
+    @apply text-center lg:p-3 md:p-2 sm:p-1 border rounded-xl
+  }
+
+  table tr td {
+    @apply text-start lg:p-3 md:p-2 sm:p-1 border rounded-xl
+  }
+
+  table td button {
+    @apply border p-1 m-1 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200
   }
 }

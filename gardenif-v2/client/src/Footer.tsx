@@ -1,0 +1,7 @@
+export default function Footer() {
+    return (
+        <>
+            <div className="bg-white m-1 rounded-xl border flex justify-center">Footer</div>
+        </>
+    )
+}
