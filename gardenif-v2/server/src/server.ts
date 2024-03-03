@@ -11,6 +11,7 @@ import { Device, User } from "./database";
 import { randomBytes } from "crypto";
 import "./websocket";
 import { getConnectedDeviceList } from "./websocket";
+import { IUserData } from "./../../common/commonInterfaces";
 
 import { SECRETS } from "./secrets";
 
@@ -183,7 +184,12 @@ app.post(
                 return res.status(400).json({ message: "No user found!" });
             }
             const user = rows[0];
-            return res.status(200).json({ data: user })
+            const data: IUserData = {
+                id: user.id,
+                username: user.username
+            };
+
+            return res.status(200).json({ data: data });
         } catch (e) {
             res.clearCookie("accessToken");
             return res.status(500).json({ message: "getUser: something went wrong! unknown state" });

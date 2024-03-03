@@ -1,3 +1,5 @@
+import { IUserData } from "../../common/commonInterfaces";
+
 export const PATTERNS = {
     username: {
         regex: "^[A-Za-z][A-Za-z0-9_]{7,19}$",
@@ -15,12 +17,12 @@ export const PATTERNS = {
 
 
 
-interface IResult {
+interface IResult<T> {
     success: boolean,
     message: string,
-    data?: unknown
+    data?: T
 }
-function createResult(success: boolean, message: string, data?: unknown): IResult {
+function createResult<T>(success: boolean, message: string, data?: T): IResult<T> {
     return { success, message, data };
 }
 
@@ -38,7 +40,7 @@ export function parsedCookie(): IParsedCookie {
 
 
 
-export async function postData(url: string, data: unknown): Promise<IResult> {
+export async function postData(url: string, data: unknown): Promise<IResult<Response>> {
     try {
         const response = await fetch(url,
             {
@@ -54,7 +56,8 @@ export async function postData(url: string, data: unknown): Promise<IResult> {
         return createResult(false, "postData:something went wrong!");
     }
 }
-export async function actionSigninUser(email: string, password: string): Promise<IResult> {
+
+export async function actionSignInUser(email: string, password: string): Promise<IResult> {
     try {
         const postResult = await postData("/api/user/signin", { email, password });
         if (!postResult.success) {
@@ -76,21 +79,36 @@ export async function actionSignUpUser(username: string, email: string, password
             return postResult;
         }
         const response = postResult.data as Response;
-        const body: IResult = await response.json();
+        const body: IResult<IUserData> = await response.json();
         return createResult(response.ok, body.message, body.data);
     } catch (e) {
         return createResult(false, "actionSignUpUser:something went wrong!");
     }
 }
 
-export async function actionGetUser() {
+export async function actionSignOutUser() {
+    try {
+        const postResult = await postData("/api/user/signout", {});
+        if (!postResult.success) {
+            return postResult;
+        }
+        const response = postResult.data as Response;
+        const body = await response.json();
+        return createResult(response.ok, body.message, body.data);
+    } catch (e) {
+        return createResult(false, "actionGetUser:something went wrong!");
+    }
+}
+
+
+export async function actionGetUser(): Promise<IResult<IUserData>> {
     try {
         const postResult = await postData("/api/user", {});
         if (!postResult.success) {
             return postResult;
         }
         const response = postResult.data as Response;
-        const body: IResult = await response.json();
+        const body = await response.json();
         return createResult(response.ok, body.message, body.data);
     } catch (e) {
         return createResult(false, "actionGetUser:something went wrong!");

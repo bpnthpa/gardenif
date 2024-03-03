@@ -1,7 +1,18 @@
+import { useNavigate } from "react-router-dom";
 import Footer from "./Footer";
 import Header from "./Header";
+import { parsedCookie } from "./utils";
+import { useEffect } from "react";
 
 export default function Homepage() {
+    const navigate = useNavigate();
+
+
+    useEffect(() => {
+        if (parsedCookie().accessToken) {
+            navigate("/dashboard");
+        }
+    }, []);
 
     return (
         <>

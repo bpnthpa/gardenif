@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Footer from "./Footer";
 import Header from "./Header";
 import { PATTERNS, actionGetUser } from "./utils";
-
+import { IUserData } from "./../../common/commonInterfaces";
 
 interface IDeviceData {
     id: number,
@@ -26,16 +26,17 @@ export default function Dashboard() {
     const [editedname, setEditedname] = useState('');
 
 
-    async function authorizeAndFetchUserId() {
-
-        const authResult = await actionGetUser();
-        if (!authResult.success) {
+    async function getUser() {
+        const getUserResult = await actionGetUser();
+        if (!getUserResult.success) {
             alert('Not authorized, sign in again!');
             navigate('/signin');
         }
         else {
+            const data = getUserResult.data as IUserData;
             setIsAuthorized(true);
-            setUserId(authResult.data.payload);
+            setUserId(data.id);
+            setUsername(data.username);
         }
     }
 
@@ -61,7 +62,7 @@ export default function Dashboard() {
     }
 
     useEffect(() => {
-        authorizeAndFetchUserId();
+        getUser();
     }, []);
 
     useEffect(() => {
