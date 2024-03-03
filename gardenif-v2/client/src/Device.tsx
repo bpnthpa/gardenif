@@ -39,7 +39,9 @@ export default function Device() {
     }
 
     function connect() {
-        const wsPath = "ws://" + window.location.hostname + ":4080" + "/ws/";
+        //const wsPath = "ws://" + window.location.hostname + ":4080" + "/ws/";
+        const wsPath = "ws://" + window.location.hostname + "/ws/";
+
         console.log("connecting ws to " + wsPath);
         const ws = new WebSocket(wsPath);
         //console.log(deviceId + ' ' + accessToken);
