@@ -22,6 +22,7 @@ export default function Device() {
         relativeHumidity: 0
     });
     const [lastMessage, setLastMessage] = useState('');
+    const [lastMessageTime, setLastMessageTime] = useState(0);
 
     async function getUser() {
         const getUserResult = await actionGetUser();
@@ -38,9 +39,9 @@ export default function Device() {
     }
 
     function connect() {
-        const wsPath = `ws://${window.location.hostname}:4080/ws/`;
-        const ws = new WebSocket(wsPath);
+        const wsPath = "ws://" + window.location.hostname + ":4080" + "/ws/";
         console.log("connecting ws to " + wsPath);
+        const ws = new WebSocket(wsPath);
         //console.log(deviceId + ' ' + accessToken);
 
         ws.onopen = () => {
@@ -65,6 +66,8 @@ export default function Device() {
              * otherwise error message and connection closed
              */
             setLastMessage(e.data.toString());
+            setLastMessageTime(Date.now());
+
             const msgParts: string[] = e.data.toString().split(";");
             //console.log(msgParts);
             const type: string = msgParts[0];
@@ -110,7 +113,7 @@ export default function Device() {
                     <div className="rounded-xl p-1 m-1 flex flex-col bg-white">
                         <div className="text text-center font-bold text-xl">Sensor Data</div>
                         <div className="grid lg:grid-cols-3 md:grid-cols-2 sm:grid-cols-1">
-                            <div className={` rounded - xl  p - 4 m - 4 flex flex - col justify - self - center items - center + ${deviceSensorData.pump ? 'bg-green-400' : 'bg-red-400'} `} >
+                            <div className={`rounded-xl  p-4 m-4 flex flex-col justify-self-center items-center + ${deviceSensorData.pump ? 'bg-green-400' : 'bg-red-400'} `} >
                                 <div className="text">Pump</div>
                                 <div className="text text-8xl font-thin">{deviceSensorData.pump ? 'ON' : 'OFF'}</div>
                             </div>
@@ -132,14 +135,15 @@ export default function Device() {
                             </div>
                         </div>
                         <div>
-                            <div className="text text-right">{`Connection state: ${connectionState} `}</div>
+                            <div className="text text-right">Last sensor data recieved at: {new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</div>
+                            <div className="text text-right text-xs">{`Connection state: ${connectionState} `}</div>
                             <div className="text text-right text-xs"> Last message:{' '} {lastMessage}</div>
-                            <div className="text text-right text-xs">{new Date(deviceSensorData.unixtime * 1000).toLocaleString()}</div>
+                            <div className="text text-right text-xs">Recieved at: {new Date(lastMessageTime).toLocaleString()}</div>
                         </div>
                     </div>
                 </div>
-                <Footer />
 
+                <Footer />
             </div >
         </>
     )
