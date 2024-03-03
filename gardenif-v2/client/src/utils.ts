@@ -37,11 +37,10 @@ export function parsedCookie(): IParsedCookie {
 }
 
 
-export const FETCH_URL_BASE = "http://localhost:4000";
 
 export async function postData(url: string, data: unknown): Promise<IResult> {
     try {
-        const response = await fetch(FETCH_URL_BASE + url,
+        const response = await fetch(url,
             {
                 method: "POST",
                 headers: {
@@ -83,4 +82,19 @@ export async function actionSignUpUser(username: string, email: string, password
         return createResult(false, "actionSignUpUser:something went wrong!");
     }
 }
+
+export async function actionGetUser() {
+    try {
+        const postResult = await postData("/api/user", {});
+        if (!postResult.success) {
+            return postResult;
+        }
+        const response = postResult.data as Response;
+        const body: IResult = await response.json();
+        return createResult(response.ok, body.message, body.data);
+    } catch (e) {
+        return createResult(false, "actionGetUser:something went wrong!");
+    }
+}
+
 

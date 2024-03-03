@@ -153,6 +153,44 @@ app.post(
     }
 );
 
+
+app.post(
+    "/api/user",
+    async (req: Request, res: Response) => {
+        try {
+            const accessToken = req.cookies.accessToken;
+            if (!accessToken) {
+                return res.status(400).json({ message: "no accessToken" });
+            }
+            let decodedAccessToken: IUserTokenPayload;
+            try {
+                decodedAccessToken = jwt.verify(accessToken, SECRETS.JWT_SECRET || randomBytes(10).toString()) as IUserTokenPayload;
+            }
+            catch (e) {
+                res.clearCookie("accessToken");
+                return res.status(401).json({ message: "invalid token" });
+            }
+            const userId = decodedAccessToken.userId;
+            const rows = await User.findAll({
+                where: {
+                    id: userId
+                }
+            });
+            if (rows.length > 1) {
+                throw Error("multiple users found. Contact admin");
+            }
+            if (rows.length === 0) {
+                return res.status(400).json({ message: "No user found!" });
+            }
+            const user = rows[0];
+            return res.status(200).json({ data: user })
+        } catch (e) {
+            res.clearCookie("accessToken");
+            return res.status(500).json({ message: "getUser: something went wrong! unknown state" });
+        }
+    }
+);
+
 app.post(
     "/api/user/devices",
     async (req: Request, res: Response) => {
@@ -389,6 +427,6 @@ app.get("*", (req, res) => {
 app.listen(
     SECRETS.SERVER_PORT!,
     () => {
-        console.log("Gardenif server ready at port: "+SECRETS.SERVER_PORT);
+        console.log("Gardenif server ready at port: " + SECRETS.SERVER_PORT);
     }
 );
