@@ -171,7 +171,7 @@ wsServer.on(
                             [deviceIdString, ValidationDatatype.ID]
                         ]);
                         if (!validationResult.success) {
-                            cleanupAndCloseSocket(socket, "invalid payload data");
+                            cleanupAndCloseSocket(socket, "invalid device id");
                             return;
                         }
                         const deviceId = parseInt(deviceIdString);

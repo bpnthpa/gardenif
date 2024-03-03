@@ -5,6 +5,7 @@ import Signup from './SignUp'
 import Signin from './SignIn'
 import Dashboard from './Dashboard'
 import SignOut from './SignOut'
+import Device from './Device'
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/signin" element={<Signin />} />
           <Route path="/signout" element={<SignOut />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/device/:id" element={<Device />} />
         </Routes>
       </BrowserRouter>
     </>

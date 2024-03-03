@@ -185,4 +185,3 @@ export async function actionGenerateDeviceToken(deviceId: string) {
         return createResult(false, "actionGenerateDeviceToken:something went wrong!");
     }
 }
-
