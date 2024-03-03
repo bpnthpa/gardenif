@@ -212,7 +212,7 @@ wsServer.on(
                         socketInfo.userId = userId;
                         socketInfo.deviceId = deviceId;
                         socketInfo.isAuthorized = true;
-                        socketInfo.autoCloseTimer = setTimeout(() => socketTimeoutCallback(socket), 1 * 60 * 1000);
+                        //socketInfo.autoCloseTimer = setTimeout(() => socketTimeoutCallback(socket), 1 * 60 * 1000);
                         socket.send("authorized");
                         return;
                     }
