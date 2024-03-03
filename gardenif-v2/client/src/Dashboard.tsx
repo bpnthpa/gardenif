@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Footer from "./Footer";
 import Header from "./Header";
 import { PATTERNS, actionAddDevice, actionGenerateDeviceToken, actionGetDevices, actionGetUser, actionRemoveDevice, actionRenameDevice } from "./utils";
-import { IUserData } from "./../../common/commonInterfaces";
+import { IUserData } from "./../../server/src/commonInterfaces";
 
 interface IDeviceData {
     id: number,

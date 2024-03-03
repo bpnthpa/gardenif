@@ -12,12 +12,12 @@ export default function App() {
     <>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Homepage />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/signin" element={<Signin />} />
           <Route path="/signout" element={<SignOut />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/device/:id" element={<Device />} />
+          <Route path="*" element={<Homepage />} />
         </Routes>
       </BrowserRouter>
     </>

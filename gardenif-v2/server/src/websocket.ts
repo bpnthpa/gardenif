@@ -5,23 +5,12 @@ import { IDeviceTokenPayload, IUserTokenPayload, ValidationDatatype, validateDat
 import { Device } from "./database";
 import { SECRETS } from "./secrets";
 
-/**
- * Requirements:
- * open an websocket port
- * auth device on first message, then recieve data and send to monitoring clients
- * 
- */
-
-
 
 enum WebsocketClientType {
     UNKNOWN,
     DEVICE,
     USER
 }
-
-
-
 
 interface ISocketInfo {
     isAuthorized: boolean,

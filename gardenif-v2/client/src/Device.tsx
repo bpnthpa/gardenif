@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import Footer from "./Footer";
 import Header from "./Header";
 import { actionGetUser, parsedCookie } from "./utils";
-import { IUserData } from "../../common/commonInterfaces";
+import { IUserData } from "../../server/src/commonInterfaces";
 
 export default function Device() {
 

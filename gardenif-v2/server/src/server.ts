@@ -11,7 +11,7 @@ import { Device, User } from "./database";
 import { randomBytes } from "crypto";
 import "./websocket";
 import { getConnectedDeviceList } from "./websocket";
-import { IUserData } from "./../../common/commonInterfaces";
+import { IUserData } from "./commonInterfaces";
 
 import { SECRETS } from "./secrets";
 
@@ -22,7 +22,7 @@ if (process.env.NODE_ENV === "development") {
     app.use(helmet({
         contentSecurityPolicy: {
             directives: {
-                "connect-src": ["'self'", "ws://localhost:4080"]
+                "connect-src": ["'self'", "ws://localhost:" + SECRETS.WS_PORT]
             }
         }
     }));
@@ -42,7 +42,7 @@ app.use(
     express.static(
         path.join(
             __dirname,
-            "./../../../../client/dist"
+            "./../../client/dist"
         )
     )
 );
@@ -442,7 +442,7 @@ app.post(
 
 
 app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname + "./../../../../client/dist/index.html"));
+    res.sendFile(path.join(__dirname + "./../../client/dist/index.html"));
 });
 
 
