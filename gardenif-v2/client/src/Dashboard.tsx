@@ -2,7 +2,7 @@ import { useState, ChangeEvent, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Footer from "./Footer";
 import Header from "./Header";
-import { PATTERNS, actionGetUser } from "./utils";
+import { PATTERNS, actionAddDevice, actionGenerateDeviceToken, actionGetDevices, actionGetUser, actionRemoveDevice, actionRenameDevice } from "./utils";
 import { IUserData } from "./../../common/commonInterfaces";
 
 interface IDeviceData {
@@ -41,19 +41,6 @@ export default function Dashboard() {
     }
 
 
-    async function fetchUsername() {
-        if (isAuthorized) {
-            const getUsernameResult = await actionGetUsername();
-            if (!getUsernameResult.success) {
-                alert('Could not find you, sign in again!');
-                navigate('/signout');
-            }
-            else {
-                setUsername(getUsernameResult.data);
-            }
-        }
-    }
-
     async function fetchDeviceList() {
         if (isAuthorized) {
             const getDevicesResult = await actionGetDevices();
@@ -66,7 +53,6 @@ export default function Dashboard() {
     }, []);
 
     useEffect(() => {
-        fetchUsername();
         fetchDeviceList();
     }, [isAuthorized])
 
@@ -151,7 +137,7 @@ export default function Dashboard() {
             return;
         }
         setMessage('');
-        prompt("Please save this one time generated token securely: ", result.data);
+        prompt("Please save this one time generated token securely: ", result.data.deviceToken);
         return;
     }
 

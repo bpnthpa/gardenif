@@ -96,7 +96,7 @@ export async function actionSignOutUser() {
         const body = await response.json();
         return createResult(response.ok, body.message, body.data);
     } catch (e) {
-        return createResult(false, "actionGetUser:something went wrong!");
+        return createResult(false, "actionSignOutUser:something went wrong!");
     }
 }
 
@@ -115,4 +115,74 @@ export async function actionGetUser(): Promise<IResult<IUserData>> {
     }
 }
 
+
+export async function actionGetDevices() {
+    try {
+        const postResult = await postData("/api/user/devices", {});
+        if (!postResult.success) {
+            return postResult;
+        }
+        const response = postResult.data as Response;
+        const body = await response.json();
+        return createResult(response.ok, body.message, body.data);
+    } catch (e) {
+        return createResult(false, "actionGetDevices:something went wrong!");
+    }
+}
+
+export async function actionAddDevice(newDevicename: string) {
+    try {
+        const postResult = await postData("/api/user/device/add", { name: newDevicename });
+        if (!postResult.success) {
+            return postResult;
+        }
+        const response = postResult.data as Response;
+        const body = await response.json();
+        return createResult(response.ok, body.message, body.data);
+    } catch (e) {
+        return createResult(false, "actionAddDevice:something went wrong!");
+    }
+}
+
+export async function actionRenameDevice(deviceId: string, newName: string) {
+    try {
+        const postResult = await postData("/api/user/device/rename", { deviceId: deviceId, newName });
+        if (!postResult.success) {
+            return postResult;
+        }
+        const response = postResult.data as Response;
+        const body = await response.json();
+        return createResult(response.ok, body.message, body.data);
+    } catch (e) {
+        return createResult(false, "actionRenameDevice:something went wrong!");
+    }
+}
+
+export async function actionRemoveDevice(deviceId: string) {
+    try {
+        const postResult = await postData("/api/user/device/remove", { deviceId: deviceId });
+        if (!postResult.success) {
+            return postResult;
+        }
+        const response = postResult.data as Response;
+        const body = await response.json();
+        return createResult(response.ok, body.message, body.data);
+    } catch (e) {
+        return createResult(false, "actionRemoveDevice:something went wrong!");
+    }
+}
+
+export async function actionGenerateDeviceToken(deviceId: string) {
+    try {
+        const postResult = await postData("/api/user/device/token", { deviceId: deviceId });
+        if (!postResult.success) {
+            return postResult;
+        }
+        const response = postResult.data as Response;
+        const body = await response.json();
+        return createResult(response.ok, body.message, body);
+    } catch (e) {
+        return createResult(false, "actionGenerateDeviceToken:something went wrong!");
+    }
+}
 

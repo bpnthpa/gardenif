@@ -16,7 +16,6 @@ export default function App() {
           <Route path="/signin" element={<Signin />} />
           <Route path="/signout" element={<SignOut />} />
           <Route path="/dashboard" element={<Dashboard />} />
-
         </Routes>
       </BrowserRouter>
     </>
