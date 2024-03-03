@@ -16,7 +16,6 @@ export default function Dashboard() {
     const navigate = useNavigate();
 
     const [isAuthorized, setIsAuthorized] = useState(false);
-    const [userId, setUserId] = useState<number>();
     const [username, setUsername] = useState('');
     const [devices, setDevices] = useState<IDeviceData[]>();
     const [newDevicename, setNewDevicename] = useState('');
@@ -35,7 +34,6 @@ export default function Dashboard() {
         else {
             const data = getUserResult.data as IUserData;
             setIsAuthorized(true);
-            setUserId(data.id);
             setUsername(data.username);
         }
     }
@@ -44,7 +42,7 @@ export default function Dashboard() {
     async function fetchDeviceList() {
         if (isAuthorized) {
             const getDevicesResult = await actionGetDevices();
-            setDevices(getDevicesResult.data);
+            setDevices(getDevicesResult.data as IDeviceData[]);
         }
     }
 
@@ -128,6 +126,10 @@ export default function Dashboard() {
         }
     }
 
+    interface IDeviceTokenData {
+        deviceToken: string
+    }
+
     async function generateDeviceTokenHander(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
         event.preventDefault();
         const deviceId = event.currentTarget.value;
@@ -137,7 +139,8 @@ export default function Dashboard() {
             return;
         }
         setMessage('');
-        prompt("Please save this one time generated token securely: ", result.data.deviceToken);
+        const data = result.data as IDeviceTokenData;
+        prompt("Please save this one time generated token securely: ", data.deviceToken);
         return;
     }
 

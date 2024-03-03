@@ -1,4 +1,3 @@
-import { IUserData } from "../../common/commonInterfaces";
 
 export const PATTERNS = {
     username: {
@@ -17,12 +16,12 @@ export const PATTERNS = {
 
 
 
-interface IResult<T> {
+interface IResult {
     success: boolean,
     message: string,
-    data?: T
+    data?: unknown
 }
-function createResult<T>(success: boolean, message: string, data?: T): IResult<T> {
+function createResult<T>(success: boolean, message: string, data?: T): IResult {
     return { success, message, data };
 }
 
@@ -40,7 +39,7 @@ export function parsedCookie(): IParsedCookie {
 
 
 
-export async function postData(url: string, data: unknown): Promise<IResult<Response>> {
+export async function postData(url: string, data: unknown): Promise<IResult> {
     try {
         const response = await fetch(url,
             {
@@ -79,7 +78,7 @@ export async function actionSignUpUser(username: string, email: string, password
             return postResult;
         }
         const response = postResult.data as Response;
-        const body: IResult<IUserData> = await response.json();
+        const body: IResult = await response.json();
         return createResult(response.ok, body.message, body.data);
     } catch (e) {
         return createResult(false, "actionSignUpUser:something went wrong!");
@@ -101,7 +100,7 @@ export async function actionSignOutUser() {
 }
 
 
-export async function actionGetUser(): Promise<IResult<IUserData>> {
+export async function actionGetUser(): Promise<IResult> {
     try {
         const postResult = await postData("/api/user", {});
         if (!postResult.success) {

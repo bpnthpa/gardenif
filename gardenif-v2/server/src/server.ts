@@ -18,7 +18,23 @@ import { SECRETS } from "./secrets";
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
-app.use(helmet());
+if (process.env.NODE_ENV === "development") {
+    app.use(helmet({
+        contentSecurityPolicy: {
+            directives: {
+                "connect-src": ["'self'", "ws://localhost:4080"]
+            }
+        }
+    }));
+}
+else app.use(helmet(/*{
+    contentSecurityPolicy:{
+        directives: {
+            "connect-src":["'self'", `ws://\*.${process.env.WS_PATH}}`]
+        }
+        }
+    } */));
+
 app.use(nocache());
 
 app.use(
@@ -26,7 +42,7 @@ app.use(
     express.static(
         path.join(
             __dirname,
-            "../../client/build"
+            "./../../../../client/dist"
         )
     )
 );
@@ -426,7 +442,7 @@ app.post(
 
 
 app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname + "../../../gardenif-client/build/index.html"));
+    res.sendFile(path.join(__dirname + "./../../../../client/dist/index.html"));
 });
 
 
