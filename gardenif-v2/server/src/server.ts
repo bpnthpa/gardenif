@@ -422,7 +422,7 @@ app.post(
             }
 
             const payload: IDeviceTokenPayload = {
-                deviceId: deviceId,
+                deviceId: parseInt(deviceId),
                 userId: userId
             };
 
