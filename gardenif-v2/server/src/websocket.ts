@@ -23,7 +23,7 @@ interface ISocketInfo {
 const socketInfoMap = new Map<WebSocket, ISocketInfo>();
 
 function getConnectedDeviceList() {
-    return Array.from(socketInfoMap.values()).map(socketInfo => socketInfo.deviceId).filter(v => v);
+    return Array.from(socketInfoMap.values()).filter(socketInfo => socketInfo.client === WebsocketClientType.DEVICE && socketInfo.deviceId).map(socketInfo => socketInfo.deviceId);
 }
 
 
@@ -201,7 +201,7 @@ wsServer.on(
                         socketInfo.userId = userId;
                         socketInfo.deviceId = deviceId;
                         socketInfo.isAuthorized = true;
-                        //socketInfo.autoCloseTimer = setTimeout(() => socketTimeoutCallback(socket), 1 * 60 * 1000);
+                        socketInfo.autoCloseTimer = setTimeout(() => socketTimeoutCallback(socket), 10 * 60 * 1000);
                         socket.send("authorized");
                         return;
                     }

@@ -194,11 +194,11 @@ export default function Dashboard() {
                                                                         <button value={index} onClick={editDeviceHandler}>Edit</button>
                                                                         <button value={device.id} onClick={removeDeviceHandler}>Delete</button>
                                                                         <button value={device.id} onClick={generateDeviceTokenHander}>Token</button>
-                                                                        <button value={device.id} onClick={monitorDeviceHandler}>Monitor</button>
+                                                                        <button value={device.id} onClick={monitorDeviceHandler} className={device.isLive ? "border p-1 m-1 rounded-xl bg-green-100 hover:bg-green-200 active:bg-green-300" : ""} >Monitor</button>
                                                                     </td>
                                                                 </>
                                                         }
-                                                    </tr>
+                                                    </tr >
                                                 </>
                                             )
                                         }
