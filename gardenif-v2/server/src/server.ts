@@ -30,7 +30,7 @@ if (process.env.NODE_ENV === "development") {
 else app.use(helmet(/*{
     contentSecurityPolicy:{
         directives: {
-            "connect-src":["'self'", `ws://\*.${process.env.WS_PATH}}`]
+            "connect-src":["'self'", `ws://\*.${process.env.WS_PATH}}`] //uncomment and add ws://WS_PATH both with and without www
         }
         }
     } */));
