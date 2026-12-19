@@ -66,18 +66,24 @@
         }                                                              \
     }
 
-static void
-ws_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
+bool isAuthorized = false;
+bool isConnected = false;
+
+static void ws_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
-    /*
+
     esp_websocket_event_data_t *data = (esp_websocket_event_data_t *)event_data;
     switch (event_id)
     {
     case WEBSOCKET_EVENT_CONNECTED:
         ESP_LOGI(TAG, "WEBSOCKET_EVENT_CONNECTED");
+        isConnected = true;
         break;
     case WEBSOCKET_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "WEBSOCKET_EVENT_DISCONNECTED");
+        isConnected = false;
+        isAuthorized = false;
+
         log_error_if_nonzero("HTTP status code", data->error_handle.esp_ws_handshake_status_code);
         if (data->error_handle.error_type == WEBSOCKET_ERROR_TYPE_TCP_TRANSPORT)
         {
@@ -85,6 +91,7 @@ ws_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, vo
             log_error_if_nonzero("reported from tls stack", data->error_handle.esp_tls_stack_err);
             log_error_if_nonzero("captured as transport's socket errno", data->error_handle.esp_transport_sock_errno);
         }
+
         break;
     case WEBSOCKET_EVENT_DATA:
         ESP_LOGI(TAG, "WEBSOCKET_EVENT_DATA");
@@ -109,9 +116,9 @@ ws_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, vo
             log_error_if_nonzero("reported from tls stack", data->error_handle.esp_tls_stack_err);
             log_error_if_nonzero("captured as transport's socket errno", data->error_handle.esp_transport_sock_errno);
         }
+
         break;
     }
-    */
 }
 
 void app_main(void)
@@ -143,20 +150,31 @@ void app_main(void)
     ESP_CHECK_GOTO_ON_ERROR(clock_init(), error);
     clock_data_t clock_data;
 
-
-
-
-
-
     ws_client_handle_t ws_client_handle;
     ESP_CHECK_GOTO_ON_ERROR(websocket_client_start(CONFIG_WEBSOCKET_URI, ws_event_handler, (void *)0, &ws_client_handle), error);
 
-    // vTaskDelay(10000 / portTICK_PERIOD_MS);
-
     char msg[256];
+    /*sprintf(msg, "device;auth;%s", CONFIG_GARDENIF_SECRET_DEVICE_TOKEN);
+    ESP_LOGI(TAG, "%s", msg);
+    websocket_client_send_message(&ws_client_handle, msg, strlen(msg));
+    */
+
     while (1)
     {
-        vTaskDelay(1000 / portTICK_PERIOD_MS);
+        if (!isConnected)
+        {
+            continue;
+        }
+        if (!isAuthorized)
+        {
+            sprintf(msg, "device;auth;%s", CONFIG_GARDENIF_SECRET_DEVICE_TOKEN);
+            ESP_LOGI(TAG, "%s", msg);
+            websocket_client_send_message(&ws_client_handle, msg, strlen(msg));
+            vTaskDelay(1 * 1000 / portTICK_PERIOD_MS);
+            isAuthorized = isConnected;
+            continue;
+        }
+        vTaskDelay(1 * 1000 / portTICK_PERIOD_MS);
 
         // data format
         // device;<token>;update;<unixtime>;<pump>;<soilmoisture>;<waterlevel>;<temperature>;<humidity>
@@ -169,18 +187,17 @@ void app_main(void)
 
         sprintf(
             msg,
-            "device;%s;update;%ld;%d;%f;%f;%f;%f",
-            CONFIG_GARDENIF_SECRET_DEVICE_TOKEN,
+            "sensorData;%ld;%d;%f;%f;%f;%f",
             clock_data.unixtime,
             relay_data,
-            1.0 * csms_data.calibrated / 4096 * 100,
+            100.0 - 1.0 * csms_data.calibrated / 4096 * 100,
             1.0 * wls_data.calibrated / 4096 * 100,
             dht22_data.temperature,
             dht22_data.humidity);
 
         ESP_LOGI(TAG, "%s", msg);
         websocket_client_send_message(&ws_client_handle, msg, strlen(msg));
-       }
+    }
     return;
 
 error:

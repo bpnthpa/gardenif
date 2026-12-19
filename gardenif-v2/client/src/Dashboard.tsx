@@ -1,0 +1,229 @@
+import { useState, ChangeEvent, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import Footer from "./Footer";
+import Header from "./Header";
+import { PATTERNS, actionAddDevice, actionGenerateDeviceToken, actionGetDevices, actionGetUser, actionRemoveDevice, actionRenameDevice } from "./utils";
+import { IUserData } from "./../../server/src/commonInterfaces";
+
+interface IDeviceData {
+    id: number,
+    name: string,
+    isLive?: boolean
+}
+
+export default function Dashboard() {
+
+    const navigate = useNavigate();
+
+    const [isAuthorized, setIsAuthorized] = useState(false);
+    const [username, setUsername] = useState('');
+    const [devices, setDevices] = useState<IDeviceData[]>();
+    const [newDevicename, setNewDevicename] = useState('');
+    const [message, setMessage] = useState<string>();
+    const [messageTimeout, setMessageTimeout] = useState<number>();
+    const [isEditing, setIsEditing] = useState('');
+    const [editedname, setEditedname] = useState('');
+
+
+    async function getUser() {
+        const getUserResult = await actionGetUser();
+        if (!getUserResult.success) {
+            alert('Not authorized, sign in again!');
+            navigate('/signin');
+        }
+        else {
+            const data = getUserResult.data as IUserData;
+            setIsAuthorized(true);
+            setUsername(data.username);
+        }
+    }
+
+
+    async function fetchDeviceList() {
+        if (isAuthorized) {
+            const getDevicesResult = await actionGetDevices();
+            setDevices(getDevicesResult.data as IDeviceData[]);
+        }
+    }
+
+    useEffect(() => {
+        getUser();
+    }, []);
+
+    useEffect(() => {
+        fetchDeviceList();
+    }, [isAuthorized])
+
+    function editDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): void {
+        event.preventDefault();
+        const indexString = event.currentTarget.value;
+        setIsEditing(indexString);
+        setEditedname(devices![parseInt(indexString)].name);
+    }
+    function editednameChangeHandler(event: ChangeEvent<HTMLInputElement>): void {
+        event.preventDefault();
+        setEditedname(event.target.value);
+    }
+
+    async function renameSaveHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const deviceId = event.currentTarget.value;
+        const result = await actionRenameDevice(deviceId, editedname);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+        }
+        else {
+            setIsEditing('');
+            setEditedname('');
+            setMessage('');
+            await fetchDeviceList();
+        }
+    }
+    function renameCancelHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): void {
+        event.preventDefault();
+        setIsEditing('');
+        setEditedname('');
+        setMessage('');
+    }
+
+
+
+    function newDeviceNameChangeHandler(event: ChangeEvent<HTMLInputElement>): void {
+        event.preventDefault();
+        setNewDevicename(event.target.value);
+    }
+
+
+    function setTimedOutMessage(message: string | undefined) {
+        if (messageTimeout) clearTimeout(messageTimeout);
+        setMessage(message);
+        setMessageTimeout(window.setTimeout(() => { setMessage('') }, 2000));
+    }
+
+    async function addNewDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const result = await actionAddDevice(newDevicename);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+        }
+        else {
+            setMessage('');
+            setNewDevicename('');
+            await fetchDeviceList();
+        }
+    }
+
+    async function removeDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const deviceId = event.currentTarget.value;
+        const result = await actionRemoveDevice(deviceId);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+        }
+        else {
+            setMessage('');
+            await fetchDeviceList();
+        }
+    }
+
+    interface IDeviceTokenData {
+        deviceToken: string
+    }
+
+    async function generateDeviceTokenHander(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const deviceId = event.currentTarget.value;
+        const result = await actionGenerateDeviceToken(deviceId);
+        if (!result.success) {
+            setTimedOutMessage(result.message);
+            return;
+        }
+        setMessage('');
+        const data = result.data as IDeviceTokenData;
+        prompt("Please save this one time generated token securely: ", data.deviceToken);
+        return;
+    }
+
+    async function monitorDeviceHandler(event: React.MouseEvent<HTMLButtonElement, MouseEvent>): Promise<void> {
+        event.preventDefault();
+        const deviceId = event.currentTarget.value;
+        navigate('/device/' + deviceId);
+        return;
+    }
+
+
+    return (
+        <>
+            <div className="flex flex-col h-screen justify-between">
+                <Header isSignedIn={isAuthorized} username={username} />
+
+                <div className="flex flex-col rounded-xl m-1 items-center">
+                    <div className="font-bold text-2xl text-center pb-8">Dashboard</div>
+                    <div className="bg-white rounded-2xl p-4 font-light sm:text-sm md:text-lg lg:text-xl">
+                        <table className="">
+                            <caption className="caption-top text-xl font-bold">Devices</caption>
+                            <thead>
+                                <tr>
+                                    <th>Id</th>
+                                    <th>Name</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {
+                                    devices?.map(
+                                        (device, index) => {
+                                            return (
+                                                <>
+                                                    <tr>
+                                                        {
+                                                            isEditing === index.toString() ?
+                                                                <>
+                                                                    <td>{device.id}</td>
+                                                                    <td><input value={editedname} onChange={editednameChangeHandler} /></td>
+                                                                    <td>
+                                                                        <button value={device.id} onClick={renameSaveHandler}>Save</button>
+                                                                        <button onClick={renameCancelHandler}>Cancel</button>
+                                                                    </td>
+                                                                </>
+                                                                :
+                                                                <>
+                                                                    <td >{device.id}</td>
+                                                                    <td >{device.name}</td>
+                                                                    <td >
+                                                                        <button value={index} onClick={editDeviceHandler}>Edit</button>
+                                                                        <button value={device.id} onClick={removeDeviceHandler}>Delete</button>
+                                                                        <button value={device.id} onClick={generateDeviceTokenHander}>Token</button>
+                                                                        <button value={device.id} onClick={monitorDeviceHandler} className={device.isLive ? "border p-1 m-1 rounded-xl bg-green-100 hover:bg-green-200 active:bg-green-300" : ""} >Monitor</button>
+                                                                    </td>
+                                                                </>
+                                                        }
+                                                    </tr >
+                                                </>
+                                            )
+                                        }
+                                    )
+                                }
+                            </tbody>
+                            <tr>
+                                <td></td>
+                                <td>
+                                    <input className="border rounded p-1 mr-2 invalid:text-red-300" placeholder="New device name" pattern={PATTERNS.devicename.regex} title={PATTERNS.devicename.title} onChange={newDeviceNameChangeHandler} value={newDevicename} required />
+                                </td>
+                                <td>
+                                    <button className="border rounded-xl p-1 disabled:bg-slate-100" onClick={addNewDeviceHandler} disabled={!RegExp(PATTERNS.devicename.regex).test(newDevicename)}>Add</button>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div aria-live="polite" className="italic text-red-500 text-center">{message}</div>
+                    </div>
+                </div>
+
+                <Footer />
+            </div >
+        </>
+    )
+}
+
+
